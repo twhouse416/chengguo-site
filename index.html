@@ -1,799 +1,1477 @@
+<!--
+  ⚠️ 這個檔案由 scripts/build-site.js 自動產生，請勿直接編輯。
+  要修改內容請改 scripts/ 底下的樣板，或在後台編輯 data/ 裡的資料。
+  直接改這個檔案，下次自動建置時會被覆蓋。
+-->
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="referrer" content="no-referrer">
-<title>CGSYS｜同步儀表板與我的買方（同仁專用）</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/png" href="assets/logo-icon-v2.png" />
+<title>高雄美術館、農十六、巨蛋、中都房仲｜商耕四區｜澄果團隊</title>
+<meta name="description" content="高雄在地房仲，商耕美術館特區、農十六特區、瑞豐巨蛋與中都重劃區四個生活圈十年以上。提供免費房屋估價、成交行情分析、售屋策略規劃、房地合一稅概算，以及首購與換屋購屋建議。" />
+<meta name="keywords" content="高雄美術館房仲,農十六房仲,高雄房仲推薦,免費房屋估價,美術館特區房價,農十六房價,高雄房屋出售,售屋流程,房地合一稅,瑞豐巨蛋,中都重劃區,台灣房屋澄果團隊" />
+<link rel="canonical" href="https://k7.com.tw/" />
+
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="台灣房屋 澄果團隊" />
+<meta property="og:title" content="高雄美術館、農十六、巨蛋、中都房仲｜商耕四區｜澄果團隊" />
+<meta property="og:description" content="高雄在地房仲，商耕美術館特區、農十六特區、瑞豐巨蛋與中都重劃區四個生活圈十年以上。提供免費房屋估價、成交行情分析、售屋策略規劃、房地合一稅概算，以及首購與換屋購屋建議。" />
+<meta property="og:url" content="https://k7.com.tw/" />
+<meta property="og:image" content="https://k7.com.tw/assets/area-01-artmuseum.jpg" />
+<meta property="og:locale" content="zh_TW" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="高雄美術館、農十六、巨蛋、中都房仲｜商耕四區｜澄果團隊" />
+<meta name="twitter:description" content="高雄在地房仲，商耕美術館特區、農十六特區、瑞豐巨蛋與中都重劃區四個生活圈十年以上。提供免費房屋估價、成交行情分析、售屋策略規劃、房地合一稅概算，以及首購與換屋購屋建議。" />
+<meta name="twitter:image" content="https://k7.com.tw/assets/area-01-artmuseum.jpg" />
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","@id":"https://k7.com.tw/#organization","name":"台灣房屋 澄果團隊","legalName":"澄果資產有限公司","url":"https://k7.com.tw/","logo":"https://k7.com.tw/assets/logo-full.png","image":"https://k7.com.tw/assets/team-office.jpg","telephone":"+886-7-9766977","address":{"@type":"PostalAddress","streetAddress":"鼓山區青海路416號","addressLocality":"高雄市","postalCode":"804","addressCountry":"TW"},"areaServed":[{"@type":"Place","name":"高雄市鼓山區美術館特區"},{"@type":"Place","name":"高雄市鼓山區農十六特區"},{"@type":"Place","name":"高雄市左營區瑞豐巨蛋生活圈"},{"@type":"Place","name":"高雄市三民區中都重劃區"}],"sameAs":["https://store.twhg.com.tw/TE80","https://www.facebook.com/TWhouseo8","https://www.instagram.com/twhouse_o8","https://www.youtube.com/@%E5%8F%B0%E7%81%A3%E6%88%BF%E5%B1%8B%E6%BE%84%E6%9E%9C%E5%9C%98%E9%9A%8A","https://maps.app.goo.gl/PXYrpUnyNcRFhpgR7","https://www.rtube.com.tw/@twhouse416"],"alternateName":"台灣房屋美術青海特許加盟店","identifier":{"@type":"PropertyValue","propertyID":"統一編號","value":"91072050"},"vatID":"91072050","brand":{"@type":"Brand","name":"台灣房屋","url":"https://www.twhg.com.tw/"},"parentOrganization":{"@type":"Organization","name":"台灣房屋","url":"https://www.twhg.com.tw/"},"foundingDate":"2009","numberOfEmployees":{"@type":"QuantitativeValue","value":13},"knowsAbout":["高雄市鼓山區美術館特區房價","高雄市鼓山區農十六特區房價","高雄市左營區瑞豐巨蛋生活圈房價","高雄市三民區中都重劃區房價","內政部不動產交易實價登錄判讀","高雄市國民中小學學區劃分","房地合一稅與重購退稅","新青安貸款資格與額度","中古屋與新成屋的選屋評估"],"description":"商耕高雄鼓山美術館特區、農十六特區、左營瑞豐巨蛋生活圈與三民區中都重劃區10年以上，累計服務件數超過150件。提供區域房價分析、免費房屋估價、售屋策略規劃、首購購屋建議與換屋規劃。","knowsLanguage":"zh-TW","geo":{"@type":"GeoCoordinates","latitude":22.651829,"longitude":120.284574},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"21:00"}],"hasMap":"https://maps.app.goo.gl/PXYrpUnyNcRFhpgR7","hasOfferCatalog":{"@type":"OfferCatalog","name":"服務項目","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"免費房屋估價","description":"依同社區近期成交案例、樓層面向、屋況與車位條件提供售價區間，不收費且無須先簽委託。"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"成交行情分析","description":"以內政部實價登錄資料分析區域與社區成交行情。"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"售屋策略規劃","description":"訂價、開價空間、上架時機與帶看安排的客製化規劃。"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"稅費概算","description":"房地合一稅、土地增值稅與重購退稅概算。"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"首購購屋規劃","description":"總價帶評估、新青安貸款試算、看屋陪同與議價策略。"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"換屋規劃","description":"舊屋估價、稅務時程、資金缺口與兩案時程銜接規劃。"}}]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://k7.com.tw/","url":"https://k7.com.tw/","inLanguage":"zh-TW","name":"台灣房屋 澄果團隊｜高雄美術館特區、農十六、瑞豐巨蛋、中都房仲","dateModified":"2026-11-23","primaryImageOfPage":{"@type":"ImageObject","url":"https://k7.com.tw/assets/team-office.jpg"},"isPartOf":{"@id":"https://k7.com.tw/#website"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://k7.com.tw/#website","name":"台灣房屋 澄果團隊","url":"https://k7.com.tw/","inLanguage":"zh-TW","publisher":{"@id":"https://k7.com.tw/#organization"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"高雄美術館特區的房仲該怎麼挑？","acceptedAnswer":{"@type":"Answer","text":"建議看三件事：是不是真的長期在這個商圈成交、能不能提出同社區的實際成交比對、以及願不願意誠實說明物件的缺點。澄果團隊商耕高雄美術館特區、農十六特區、瑞豐・巨蛋與中都重劃區四個生活圈十年以上，截至 115 年 7 月，約 58% 的成交業績來自這兩大商圈。"}},{"@type":"Question","name":"農十六特區適合現在賣房嗎？","acceptedAnswer":{"@type":"Answer","text":"要看你的持有時間、稅務條件與資金規劃，沒有一體適用的答案。持有未滿 2 年的房地合一稅率是 45%，超過 10 年則降到 15%；若設籍居住連續滿 6 年，還有課稅所得 400 萬元以下免稅的自住優惠。建議先做稅費概算，再決定時機。"}},{"@type":"Question","name":"房屋估價需要收費嗎？","acceptedAnswer":{"@type":"Answer","text":"澄果團隊的房屋估價完全免費，也不需要先簽委託。我們會依同社區近期成交案例、樓層面向、屋況與車位條件提供售價區間，並說明判斷依據。"}},{"@type":"Question","name":"房屋出售的流程有哪些？","acceptedAnswer":{"@type":"Answer","text":"大致是：估價與訂價 → 簽委託 → 準備文件與屋況整理 → 上架行銷與帶看 → 議價與簽約 → 用印、完稅 → 交屋。其中稅費概算建議在訂價階段就先做，才能算出實際淨到手的金額。"}},{"@type":"Question","name":"高雄美術館特區的房價怎麼看？","acceptedAnswer":{"@type":"Answer","text":"美術館特區緊鄰內惟埤文化園區，綠地與景觀是核心價值，在四大生活圈中總價門檻最高。內政部實價登錄每月 1、11、21 日批次公告，本站隔天自動更新首頁行情區塊，顯示近一年電梯住宅與透天各自的每坪單價中位數、常見單價區間與常見總價，可以先抓範圍。"}},{"@type":"Question","name":"農十六和美術館特區差在哪裡？","acceptedAnswer":{"@type":"Answer","text":"兩區都在高雄市鼓山區，但成交結構很不一樣。依內政部實價登錄，2026 年至今美術館特區的電梯住宅成交約 22% 是屋齡 5 年內的新成屋，農十六特區一筆都沒有，幾乎是純中古屋市場，所以兩區的整體單價不能直接比。要比價格就比同一個屋齡層：屋齡 15 年以上的電梯住宅，美術館特區單價中位數約每坪 33.5 萬元、農十六特區約 34.6 萬元。生活型態上，美術館特區買的是生活品質，有大面積綠地與開闊景觀；農十六特區買的是生活機能，商圈、學校、醫療與採買動線集中。至於車位、公設與屋況，同一區內社區之間的差異往往比兩區之間更大。"}},{"@type":"Question","name":"房地合一稅怎麼算？","acceptedAnswer":{"@type":"Answer","text":"課稅所得 =（成交價 − 取得成本 − 必要費用 − 土地漲價總數額），再依持有期間套用稅率：2 年以內 45%、超過 2 年未逾 5 年 35%、超過 5 年未逾 10 年 20%、超過 10 年 15%。符合自住條件者，課稅所得 400 萬元以下免稅、超過部分課 10%。本站有房地合一稅試算工具可以先估算。"}},{"@type":"Question","name":"換屋可以申請重購退稅嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。新舊房地的移轉登記日間隔須在 2 年以內，先買後賣或先賣後買都適用，新舊屋也都須符合自住規定。新屋價格大於或等於舊屋售價可全額退還，較低則按比例退還。要注意退稅後新屋有 5 年閉鎖期，不得出租、營業或再移轉。"}},{"@type":"Question","name":"房子大概多久可以成交？","acceptedAnswer":{"@type":"Answer","text":"受訂價、屋況、社區去化速度與當下市場氣氛影響，差異相當大。訂價是否貼近市場通常是最關鍵的因素——開價偏離行情太多，前期帶看量就會明顯不足。我們會在委託前先說明合理的時間預期。"}},{"@type":"Question","name":"新青安 3.0 的條件是什麼？","acceptedAnswer":{"@type":"Answer","text":"自 2026 年 8 月 1 日起實施。額度依家庭狀況分級：一般首購 1,000 萬、申請日前 2 年內結婚 1,200 萬、育有未成年子女 1,500 萬。新增三道門檻：申貸年齡未滿 50 歲且年齡加年限不超過 80、本人年所得不超過 200 萬、房屋總價上限（高雄為 2,000 萬）。並改為一生限貸一次。"}}]}</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/tailwind.css" />
 <style>
-:root{--bg:#f3f5f4;--sf:#fff;--ink:#1b2a2f;--mut:#5a6b70;--line:#d5dcdb;--ac:#0f766e;--acbg:#dff1ee;--warn:#b45309;--wbg:#fdf3e3;--code:#e8eeed;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a1d;--sf:#17252a;--ink:#e6eeee;--mut:#9bb0b3;--line:#2b3d42;--ac:#4fd1c5;--acbg:#173b3a;--warn:#f0b35a;--wbg:#2a2214;--code:#1f3036;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#101a1d;--sf:#17252a;--ink:#e6eeee;--mut:#9bb0b3;--line:#2b3d42;--ac:#4fd1c5;--acbg:#173b3a;--warn:#f0b35a;--wbg:#2a2214;--code:#1f3036;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
-main{max-width:980px;margin:0 auto;padding:28px 16px 70px}
-h1{font-size:clamp(24px,4.5vw,32px);margin:0 0 6px;line-height:1.3}
-h2{font-size:18px;margin:0 0 8px}
-.sub{color:var(--mut);margin:0 0 18px}
-#drop{border:2px dashed var(--line);border-radius:8px;padding:20px;text-align:center;background:var(--sf);cursor:pointer}
-#drop.over,#drop:focus-visible{border-color:var(--ac);background:var(--acbg);outline:none}
-#drop b{color:var(--ac)}
-.tabs{display:flex;gap:4px;margin:22px 0 14px;border-bottom:2px solid var(--line)}
-.tabs button{font:inherit;font-weight:500;background:none;border:0;padding:10px 16px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px}
-.tabs button[aria-selected="true"]{color:var(--ac);border-bottom-color:var(--ac)}
-.tabs button:focus-visible{outline:2px solid var(--ac)}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--sf)}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-th{background:var(--code);font-weight:500}
-tr:last-child td{border-bottom:0}
-.tag{display:inline-block;font-size:12.5px;padding:1px 8px;border-radius:10px;background:var(--wbg);color:var(--warn)}
-.ok{background:var(--acbg);color:var(--ac)}
-.tag.seen{background:none;color:#c62828;padding:0 0 0 6px;font-weight:500;font-size:14px}
-.red{color:#c62828;font-weight:500;font-size:14px}
-select.redsel{color:#c62828}
-:root[data-theme="dark"] .tag.seen,:root[data-theme="dark"] .red,:root[data-theme="dark"] select.redsel{color:#ff8a80}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.seen,:root:not([data-theme="light"]) .red,:root:not([data-theme="light"]) select.redsel{color:#ff8a80}}
-.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:14px}
-label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:2px}
-select,input[type=number]{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--sf);color:var(--ink);min-width:120px}
-.chk{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink)}
-.grid{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:14px}
-@media (max-width:720px){.grid{grid-template-columns:1fr}}
-.list{border:1px solid var(--line);border-radius:6px;background:var(--sf);max-height:520px;overflow:auto}
-.buyer{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 12px;cursor:pointer;color:var(--ink)}
-.buyer[aria-pressed="true"]{background:var(--acbg)}
-.buyer small{display:block;color:var(--mut)}
-.sec{position:sticky;top:0;z-index:1;background:var(--code);font-size:13px;font-weight:500;padding:5px 12px;color:var(--mut);border-bottom:1px solid var(--line);cursor:pointer}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
-.tile{font:inherit;text-align:left;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:10px;padding:22px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:130px}
-.tile:hover,.tile:focus-visible{border-color:var(--ac);outline:none}
-.tile b{font-size:20px}
-.tile span{color:var(--mut);font-size:14px}
-.info{background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:12px}
-.info dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px;margin:0}
-.info dt{font-size:12.5px;color:var(--mut)}
-.info dd{margin:0;overflow-wrap:anywhere}
-.info dl>div{min-width:0}
-.info .wide{grid-column:1/-1}
-.info .wide dd{font-size:16px;font-weight:500}
-.buyer:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
-.card{border:1px solid var(--line);border-radius:6px;background:var(--sf);padding:12px 14px;margin-bottom:10px}
-.card h3{margin:0 0 2px;font-size:16px}
-.card p{margin:2px 0;color:var(--mut);font-size:14px}
-.card.seen{background:#ececec}
-.card.off{background:#fde4e4}
-:root[data-theme="dark"] .card.seen{background:#2a3538}
-:root[data-theme="dark"] .card.off{background:#3d2427}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card.seen{background:#2a3538}:root:not([data-theme="light"]) .card.off{background:#3d2427}}
-.need{background:var(--code);border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:14px}
-textarea{width:100%;min-height:170px;font:inherit;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--sf);color:var(--ink);resize:vertical}
-button.pri{font:inherit;font-weight:500;background:var(--ac);color:#fff;border:0;border-radius:6px;padding:8px 16px;cursor:pointer}
-:root[data-theme="dark"] button.pri{color:#06201e}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri{color:#06201e}}
-button.pri:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.empty{color:var(--mut);padding:18px}
-.stabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.stabs button{font:inherit;font-weight:500;padding:8px 16px;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:6px;cursor:pointer}
-.stabs button[aria-selected="true"]{background:var(--ac);color:var(--bg);border-color:var(--ac)}
-.stabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.tw2{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
-.lst{width:100%;border-collapse:collapse;font-size:16px;background:var(--sf)}
-.lst th{background:var(--code);text-align:left;font-weight:500;padding:10px 12px;white-space:nowrap;position:sticky;top:0}
-.lst td{padding:10px 12px;line-height:1.55;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
-.lst tr.row{cursor:pointer}
-.lst tr.row:hover td{background:var(--code)}
-.lst tr.dt td{background:var(--bg);padding:8px 10px}
-.lst tr.has td{background:#fde4e4}
-:root[data-theme="dark"] .lst tr.has td{background:#3d2427}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lst tr.has td{background:#3d2427}}
-.mut{display:block;color:var(--mut);font-size:14.5px}
-.org{color:var(--warn);font-weight:500;font-size:13px}
-.gry{color:var(--mut);font-size:13px}
-.srch{min-width:200px;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--sf);color:var(--ink)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
-.kpi{background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column}
-.kpi span{font-size:13px;color:var(--mut)}
-.kpi b{font-size:24px;line-height:1.3}
-.kpi small{font-size:12.5px;color:var(--mut)}
-.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.box{background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
-.box h3{margin:0 0 8px;font-size:15px}
-.br{display:grid;grid-template-columns:minmax(80px,130px) 1fr 36px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
-.br span{overflow-wrap:anywhere}
-.br b{text-align:right;font-weight:500}
-.tr{background:var(--code);border-radius:3px;height:14px}
-.tr i{display:block;height:100%;background:var(--ac);border-radius:3px}
-a{color:var(--ac)}
-.note{background:var(--wbg);border-left:4px solid var(--warn);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0;font-size:14px}
-[hidden]{display:none!important}
+  html { scroll-behavior: smooth; }
+  /* 錨點跳轉時預留 sticky header 的高度，避免標題被蓋住 */
+  section[id], article[id] { scroll-margin-top: 84px; }
+  body { background:#F4F4F2; -webkit-font-smoothing:antialiased; }
+  ::selection { background:#FD7305; color:#fff; }
+  .display { font-weight:900; letter-spacing:-0.02em; line-height:1.25; }
+  :focus-visible { outline:2px solid #FD7305; outline-offset:2px; }
+  /* hidden 屬性預設是 display:none，但會被 Tailwind 的 flex/grid 等 display 類別蓋過。
+     加上這條確保 hidden 一定生效。 */
+  [hidden] { display: none !important; }
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .faq-plus { transform: rotate(45deg); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 </style>
 </head>
-<body>
-<main>
-<h1>同步儀表板與我的買方</h1>
-<p class="sub">選擇公司資料夾或把 CSV 拖進來就能用。檔案只在這台電腦的瀏覽器裡處理，不會上傳到網站或任何伺服器。</p>
+<body class="font-sans text-ink">
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:top-3 focus:left-3 focus:bg-ink focus:text-white focus:px-4 focus:py-2 focus:rounded-sm">跳到主要內容</a>
+<header class="sticky top-0 z-50 bg-paper/95 backdrop-blur-sm border-b border-line">
+  <div class="max-w-6xl mx-auto px-6 h-[68px] flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-3 shrink-0 mr-6">
+      <img src="assets/logo-icon-v2.png" alt="" width="36" height="36" class="w-9 h-9 object-contain" />
+      <span class="leading-tight">
+        <span class="block font-mono text-[11px] tracking-[0.2em] text-inkFaint">TAIWAN REALTY</span>
+        <span class="block text-[17px] font-bold tracking-tight text-ink">澄果團隊</span>
+      </span>
+    </a>
+    <nav class="hidden xl:flex items-center gap-3 text-[15px] text-inkSoft whitespace-nowrap">
+      <a href="#services" class="hover:text-ink transition">服務項目</a>
+      <a href="#areas" class="hover:text-ink transition">生活圈行情</a>
+      <a href="communities/" class="hover:text-ink transition">社區行情</a>
+      <a href="#tools" class="hover:text-ink transition">試算工具</a>
+      <a href="#buyers" class="hover:text-ink transition">買方需求</a>
+      <a href="#faq" class="hover:text-ink transition">常見問題</a>
+      <a href="notes/" class="hover:text-ink transition">知識文章</a>
+      <a href="videos/" class="hover:text-ink transition">影片</a>
+      <a href="https://store.twhg.com.tw/TE80" target="_blank" rel="noopener noreferrer"
+      class="inline-flex items-center gap-1.5 text-[15px] font-medium text-orangeDeep hover:text-orange whitespace-nowrap">
+      看在售物件
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5" aria-hidden="true">
+        <path d="M7 17L17 7M17 7H9M17 7v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    </nav>
+    
+    <div class="hidden xl:flex items-center gap-4 shrink-0">
+      <a href="https://lin.ee/Y7D8Ygk" target="_blank" rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 px-4 py-3 text-[15px] font-medium rounded-sm bg-[#06C755] text-white hover:opacity-90 transition whitespace-nowrap">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="w-5 h-5"><path d="M12 2C6.48 2 2 5.73 2 10.32c0 4.11 3.55 7.55 8.35 8.2.32.07.77.22.88.5.1.25.07.65.03.9l-.14.85c-.4.25-.2.98.86.53 1.06-.44 5.72-3.37 7.8-5.77C21.4 13.7 22 12.06 22 10.32 22 5.73 17.52 2 12 2zM8.1 13.1H6.05c-.3 0-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54s.54.24.54.54v3.55H8.1c.3 0 .54.24.54.54s-.24.54-.54.54zm2.13-.54c0 .3-.24.54-.54.54s-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54s.54.24.54.54v4.09zm4.9 0c0 .23-.15.44-.37.51a.6.6 0 0 1-.17.03.53.53 0 0 1-.43-.22l-2.1-2.85v2.53c0 .3-.24.54-.54.54s-.54-.24-.54-.54V8.47c0-.23.15-.44.37-.51a.55.55 0 0 1 .6.19l2.1 2.86V8.47c0-.3.25-.54.55-.54s.53.24.53.54v4.09zm3.3-2.59c.3 0 .54.24.54.54s-.24.55-.54.55h-1.51v.96h1.51c.3 0 .54.24.54.54s-.24.54-.54.54h-2.05c-.3 0-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54h2.05c.3 0 .54.24.54.54s-.24.55-.54.55h-1.51v.95h1.51z"/></svg>LINE 諮詢</a>
+      <a href="tel:079766977" class="inline-flex items-center px-4 py-3 text-[15px] font-medium rounded-sm bg-orange text-white hover:bg-orangeDeep transition whitespace-nowrap">來電諮詢 07-9766977</a>
+    </div>
+    <button id="menuBtn" aria-label="開啟選單" aria-expanded="false"
+      class="xl:hidden w-9 h-9 flex items-center justify-center border border-line rounded-sm">
+      <span class="text-lg leading-none">☰</span>
+    </button>
+  </div>
+  <div id="mobileMenu" hidden
+    class="xl:hidden bg-surface border-t border-line overflow-y-auto overscroll-contain"
+    style="max-height:calc(100vh - 68px)">
+    <div class="px-6 py-4">
+      <nav class="grid grid-cols-2 gap-x-4">
+        <a href="#services" class="menu-link text-[16px] text-inkSoft py-2.5 border-b border-line">服務項目</a>
+        <a href="#areas" class="menu-link text-[16px] text-inkSoft py-2.5 border-b border-line">生活圈行情</a>
+        <a href="communities/" class="menu-link text-[16px] text-inkSoft py-2.5 border-b border-line">社區行情</a>
+        <a href="#tools" class="menu-link text-[16px] text-inkSoft py-2.5 border-b border-line">試算工具</a>
+        <a href="#buyers" class="menu-link text-[16px] text-inkSoft py-2.5 border-b border-line">買方需求</a>
+        <a href="#faq" class="menu-link text-[16px] text-inkSoft py-2.5 border-b border-line">常見問題</a>
+        <a href="notes/" class="menu-link text-[16px] text-inkSoft py-2.5 border-b border-line">知識文章</a>
+        <a href="videos/" class="menu-link text-[16px] text-inkSoft py-2.5 border-b border-line">影片</a>
+        <a href="#about" class="menu-link text-[16px] text-inkSoft py-2.5 border-b border-line">關於團隊</a>
+        <a href="deals/" class="menu-link text-[16px] text-inkSoft py-2.5 border-b border-line">近期成交</a>
+      </nav>
+      <div class="py-3"><a href="https://store.twhg.com.tw/TE80" target="_blank" rel="noopener noreferrer"
+      class="inline-flex items-center gap-1.5 text-[15px] font-medium text-orangeDeep hover:text-orange whitespace-nowrap">
+      看在售物件
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5" aria-hidden="true">
+        <path d="M7 17L17 7M17 7H9M17 7v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a></div>
+      <a href="tel:079766977" class="flex items-center justify-center px-6 py-3 text-[15px] font-medium rounded-sm bg-orange text-white">來電諮詢 07-9766977</a>
+      <a href="https://lin.ee/Y7D8Ygk" target="_blank" rel="noopener noreferrer"
+        class="flex items-center justify-center gap-1.5 mt-2 px-6 py-3 text-[15px] font-medium rounded-sm bg-[#06C755] text-white">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="w-5 h-5"><path d="M12 2C6.48 2 2 5.73 2 10.32c0 4.11 3.55 7.55 8.35 8.2.32.07.77.22.88.5.1.25.07.65.03.9l-.14.85c-.4.25-.2.98.86.53 1.06-.44 5.72-3.37 7.8-5.77C21.4 13.7 22 12.06 22 10.32 22 5.73 17.52 2 12 2zM8.1 13.1H6.05c-.3 0-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54s.54.24.54.54v3.55H8.1c.3 0 .54.24.54.54s-.24.54-.54.54zm2.13-.54c0 .3-.24.54-.54.54s-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54s.54.24.54.54v4.09zm4.9 0c0 .23-.15.44-.37.51a.6.6 0 0 1-.17.03.53.53 0 0 1-.43-.22l-2.1-2.85v2.53c0 .3-.24.54-.54.54s-.54-.24-.54-.54V8.47c0-.23.15-.44.37-.51a.55.55 0 0 1 .6.19l2.1 2.86V8.47c0-.3.25-.54.55-.54s.53.24.53.54v4.09zm3.3-2.59c.3 0 .54.24.54.54s-.24.55-.54.55h-1.51v.96h1.51c.3 0 .54.24.54.54s-.24.54-.54.54h-2.05c-.3 0-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54h2.05c.3 0 .54.24.54.54s-.24.55-.54.55h-1.51v.95h1.51z"/></svg>LINE 諮詢</a>
+      <div class="pt-4 pb-1"><div class="flex items-center gap-2">
+    <a href="https://www.facebook.com/TWhouseo8" target="_blank" rel="noopener noreferrer" aria-label="澄果團隊 Facebook" title="Facebook" class="w-10 h-10 flex items-center justify-center border rounded-sm transition border-line text-inkSoft hover:text-orangeDeep hover:border-orange">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="w-[19px] h-[19px]"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.5-3.91 3.77-3.91 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.78-1.63 1.57v1.89h2.78l-.44 2.91h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94z"/></svg>
+    </a>
+    <a href="https://www.instagram.com/twhouse_o8" target="_blank" rel="noopener noreferrer" aria-label="澄果團隊 Instagram" title="Instagram" class="w-10 h-10 flex items-center justify-center border rounded-sm transition border-line text-inkSoft hover:text-orangeDeep hover:border-orange">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-[19px] h-[19px]">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none" /></svg>
+    </a>
+  </div></div>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section id="top" class="border-b border-line">
+  <div class="max-w-6xl mx-auto px-6 pt-16 pb-16 grid lg:grid-cols-12 gap-12 items-center">
+    <div class="lg:col-span-6">
+      <div class="font-mono text-[11px] tracking-[0.18em] text-orangeDeep uppercase mb-5">高雄 · 鼓山 / 左營 / 三民</div>
+      <h1 class="display text-[34px] md:text-[46px] text-ink">高雄美術館・農十六房仲<br />為您解決家的大小事</h1>
+      <p class="mt-7 text-[17px] text-inkSoft leading-[2] max-w-xl">
+        商耕高雄美術館特區、農十六特區、瑞豐巨蛋與中都重劃區十年以上。
+        提供房屋出售規劃、免費房屋估價、成交行情分析與首購換屋建議，
+        用內政部實價登錄的實際成交數字，協助買賣雙方在談價之前先掌握市場。
+      </p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a href="tel:079766977" class="inline-flex items-center px-7 py-3.5 text-[15px] font-medium rounded-sm bg-orange text-white hover:bg-orangeDeep transition">來電諮詢 07-9766977</a>
+        <a href="#services" class="inline-flex items-center px-7 py-3.5 text-[15px] font-medium rounded-sm border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-white transition">我要賣房 / 我要買房</a>
+      </div>
+    </div>
+    <div class="lg:col-span-6"><div class="relative w-full aspect-[3/2] rounded-sm overflow-hidden bg-ink" data-hero-video data-id="4CbIq8b-Wes">
+        <div data-hero-frame class="absolute inset-0"></div>
+        <img data-hero-poster src="assets/videos/4CbIq8b-Wes.jpg" alt="美術館特區介紹"
+          class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
+          width="1280" height="720" fetchpriority="high" decoding="async" />
+        <button type="button" data-hero-play
+          class="absolute inset-0 w-full h-full flex items-center justify-center group"
+          aria-label="播放影片：美術館特區介紹">
+          <span class="absolute inset-0 bg-ink/25 group-hover:bg-ink/10 transition"></span>
+          <span class="relative flex items-center justify-center w-[68px] h-[48px] rounded-md bg-ink/75 group-hover:bg-orange transition">
+            <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M2 2 L20 12 L2 22 Z" fill="#fff"/></svg>
+          </span>
+        </button>
+        <div class="absolute left-0 right-0 bottom-0 flex items-end justify-between gap-3 p-4 pointer-events-none">
+          <span data-hero-caption class="text-white text-[14px] leading-snug drop-shadow max-w-[70%]">美術館特區介紹</span>
+          <a href="https://www.youtube.com/watch?v=4CbIq8b-Wes" target="_blank" rel="noopener noreferrer"
+            class="pointer-events-auto shrink-0 inline-block py-1.5 font-mono text-[12px] text-white/90 hover:text-white underline underline-offset-4">在 YouTube 上觀看</a>
+        </div>
+      </div>
+      <p class="mt-3 font-mono text-[12px] text-inkFaint">
+        <a href="videos/" class="inline-block py-1.5 hover:text-orangeDeep">看更多社區與行情影片 →</a>
+      </p>
+      <script>
+        (function () {
+          var box = document.querySelector("[data-hero-video]");
+          if (!box) return;
+          var id = box.dataset.id;
+          var frame = box.querySelector("[data-hero-frame]");
+          var poster = box.querySelector("[data-hero-poster]");
+          var btn = box.querySelector("[data-hero-play]");
+          var player = null, revealed = false, timer = null;
 
-<div id="home" class="tiles">
-<button class="tile" id="go1" type="button"><b>同步儀表板</b><span id="s1"></span><span>設定資料來源與自動檢查更新</span></button>
-<button class="tile" id="go2" type="button"><b>買方</b><span id="s2"></span><span>買方清單、配對案件、LINE 訊息</span></button>
-<button class="tile" id="go3" type="button"><b>庫存儀表板</b><span id="s3"></span><span>庫存件數、價格、業務、商圈、即將到期</span></button>
-</div>
-<div id="back" class="bar" hidden><button class="pri" id="bk" type="button">← 返回</button><h2 id="vt" style="margin:0"></h2></div>
-<section id="p1" hidden>
-<div id="drop" tabindex="0" role="button" aria-label="選擇 CSV 檔案">
-<b>拖曳 CSV 到這裡，或點此選擇</b><br>
-<span class="sub">可一次選多個：AICase.csv、Buyer.csv 為配對必要檔案</span>
-<input id="file" type="file" accept=".csv" multiple hidden>
-</div>
+          function reveal() {
+            if (revealed) return;
+            revealed = true;
+            clearTimeout(timer);
+            poster.style.opacity = "0";
+            /* 封面圖淡出後才移除，避免中間閃一下 */
+            setTimeout(function () { poster.hidden = true; }, 700);
+          }
 
-<div class="bar" id="fsbar" style="margin-top:12px" hidden>
-<button class="pri" id="fspick" type="button">選擇資料夾（讀取全部 CSV）</button>
-<input id="fsdir" type="file" webkitdirectory multiple hidden>
-<button class="pri" id="fsres" type="button" hidden></button>
-<button class="pri" id="fsre" type="button" hidden>重新檢查</button>
-<label class="chk"><input id="fsauto" type="checkbox">自動檢查檔案時間，每 <input id="fsint" type="number" value="30" min="5" style="min-width:70px;width:70px"> 秒（有更新的檔才重讀）</label>
-<span id="fsst" class="sub" style="margin:0"></span>
-</div>
+          /* 沒播成就把播放器整個拿掉——被擋住的驗證畫面沒必要留在頁面上 */
+          function giveUp() {
+            if (revealed) return;
+            try { if (player && player.destroy) player.destroy(); } catch (e) {}
+            frame.innerHTML = "";
+            player = null;
+          }
 
-<div id="dash"><p class="empty">尚未載入檔案。</p></div>
+          /* 按播放鍵：換成有控制列、有聲音的正常播放器 */
+          btn.addEventListener("click", function () {
+            clearTimeout(timer);
+            try { if (player && player.destroy) player.destroy(); } catch (e) {}
+            var f = document.createElement("iframe");
+            f.className = "absolute inset-0 w-full h-full";
+            f.src = "https://www.youtube-nocookie.com/embed/" + id +
+              "?autoplay=1&playsinline=1&rel=0&modestbranding=1";
+            f.title = btn.getAttribute("aria-label") || "";
+            f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+            f.setAttribute("allowfullscreen", "");
+            f.referrerPolicy = "strict-origin-when-cross-origin";
+            frame.innerHTML = "";
+            frame.appendChild(f);
+            poster.hidden = true;
+            btn.hidden = true;
+            revealed = true;
+          });
+
+          /* 手機用行動網路時常擋自動播放，省得白載入一次播放器 */
+          var save = navigator.connection && navigator.connection.saveData;
+          if (save) return;
+
+          function start() {
+            player = new YT.Player(frame, {
+              videoId: id,
+              playerVars: {
+                autoplay: 1, mute: 1, loop: 1, playlist: id, controls: 0,
+                modestbranding: 1, playsinline: 1, rel: 0, disablekb: 1,
+              },
+              events: {
+                onReady: function (e) { try { e.target.playVideo(); } catch (x) {} },
+                onStateChange: function (e) { if (e.data === 1) reveal(); },
+                onError: giveUp,
+              },
+            });
+            timer = setTimeout(giveUp, 6000);
+          }
+
+          if (window.YT && window.YT.Player) { start(); return; }
+          var prev = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = function () {
+            if (typeof prev === "function") prev();
+            start();
+          };
+          var tag = document.createElement("script");
+          tag.src = "https://www.youtube.com/iframe_api";
+          tag.async = true;
+          tag.onerror = giveUp;
+          document.head.appendChild(tag);
+        })();
+      </script></div>
+  </div>
 </section>
-
-<section id="p2" hidden>
-<div id="needfiles" class="note" hidden>配對需要先載入 AICase.csv 與 Buyer.csv。</div>
-<div id="mb" hidden>
-<div class="bar">
-<label>店別<select id="store"></select></label>
-<label>業務（完整姓名比對）<select id="emp"></select></label>
-<label>預算上下浮 %<input id="bfl" type="number" value="15" min="0" max="100"></label>
-<label>主建物上下浮 坪<input id="afl" type="number" value="5" min="0"></label>
-<label>屋齡上下浮 年<input id="gfl" type="number" value="5" min="0"></label>
-<label class="chk"><input id="active" type="checkbox" checked>只看持續看屋、斡旋中</label>
-<label class="chk"><input id="hideExp" type="checkbox" checked>排除過期案件</label>
-<label class="chk"><input id="incTrack" type="checkbox">含追蹤／同業物件（非 TE0 開頭）</label>
-</div>
-<div class="bar" id="typebar" role="group" aria-label="建物類型"></div>
-<div class="grid">
-<div class="list" id="blist"></div>
-<div id="res"></div>
-</div>
-</div>
+<section id="summary" class="bg-surface border-b border-line">
+  <div class="max-w-6xl mx-auto px-6 py-16">
+    <div class="grid lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-5">
+        <div class="font-mono text-[12px] tracking-[0.18em] text-orangeDeep uppercase mb-3">Why Us</div>
+        <h2 class="display text-2xl md:text-[28px]">為什麼屋主與買方選擇澄果團隊</h2>
+        <p class="mt-5 text-[16px] text-inkSoft leading-[1.95]">
+          我們長期商耕高雄的四個生活圈——鼓山區的美術館特區與農十六特區、左營區的瑞豐・巨蛋，以及三民區的中都重劃區。
+          不追求服務全高雄，而是把這四個商圈做深、做精。
+          累積下來的在地成交經驗，讓我們熟悉各社區行情、買方需求與市場變化。
+        </p>
+      </div>
+      <div class="lg:col-span-7">
+        <ul class="grid sm:grid-cols-2 gap-x-8 gap-y-3">
+          <li class="flex gap-3 text-[15px] text-ink leading-[1.85] py-2 border-b border-line">
+            <span class="text-orange shrink-0 font-bold">✓</span><span>商耕高雄美術館特區、農十六特區、瑞豐巨蛋與中都重劃區</span></li>
+          <li class="flex gap-3 text-[15px] text-ink leading-[1.85] py-2 border-b border-line">
+            <span class="text-orange shrink-0 font-bold">✓</span><span>截至 115 年 7 月，約 58% 成交業績來自美術館特區與農十六</span></li>
+          <li class="flex gap-3 text-[15px] text-ink leading-[1.85] py-2 border-b border-line">
+            <span class="text-orange shrink-0 font-bold">✓</span><span>免費房屋估價與成交行情分析</span></li>
+          <li class="flex gap-3 text-[15px] text-ink leading-[1.85] py-2 border-b border-line">
+            <span class="text-orange shrink-0 font-bold">✓</span><span>房地合一稅、土地增值稅概算</span></li>
+          <li class="flex gap-3 text-[15px] text-ink leading-[1.85] py-2 border-b border-line">
+            <span class="text-orange shrink-0 font-bold">✓</span><span>客製化售屋策略規劃</span></li>
+          <li class="flex gap-3 text-[15px] text-ink leading-[1.85] py-2 border-b border-line">
+            <span class="text-orange shrink-0 font-bold">✓</span><span>首購預算評估與換屋時程規劃</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mt-14 pt-10 border-t border-line">
+      <div>
+        <div class="font-mono text-[38px] font-semibold leading-none text-ink">58<span class="text-[15px] font-normal text-inkSoft ml-1">%</span></div>
+        <div class="text-[14px] text-inkSoft mt-3 leading-snug">成交集中美術館、農十六</div>
+        <div class="font-mono text-[12px] text-inkFaint mt-1">截至 115 年 7 月</div>
+      </div>
+      <div>
+        <div class="font-mono text-[38px] font-semibold leading-none text-ink">10<span class="text-[15px] font-normal text-inkSoft ml-1">年以上</span></div>
+        <div class="text-[14px] text-inkSoft mt-3 leading-snug">商耕四大生活圈</div>
+        
+      </div>
+      <div>
+        <div class="font-mono text-[38px] font-semibold leading-none text-ink">150<span class="text-[15px] font-normal text-inkSoft ml-1">件以上</span></div>
+        <div class="text-[14px] text-inkSoft mt-3 leading-snug">累計服務件數</div>
+        
+      </div>
+      <div>
+        <div class="font-mono text-[38px] font-semibold leading-none text-ink">15<span class="text-[15px] font-normal text-inkSoft ml-1">項</span></div>
+        <div class="text-[14px] text-inkSoft mt-3 leading-snug">歷年評鑑與競賽獲獎</div>
+        
+      </div>
+    </div>
+  </div>
 </section>
+<section id="services" class="max-w-6xl mx-auto px-6 py-20">
+  <div class="mb-10">
+    <div class="font-mono text-[11px] tracking-[0.18em] text-orangeDeep uppercase mb-3">Services</div>
+    <h2 class="display text-2xl md:text-[28px] text-ink">賣房、首購、換屋，各有各的關卡</h2>
+    <p class="mt-4 text-[16px] text-inkSoft leading-[1.9] max-w-3xl">不論你現在站在哪一個位置，我們把會遇到的事情列出來，你可以先看哪一段最需要人幫忙。</p>
+    <div class="mt-6 h-px bg-line"></div>
+  </div>
+  <div class="grid md:grid-cols-3 gap-px bg-line border border-line rounded-sm overflow-hidden">
+    <div class="bg-surface p-8 flex flex-col">
+      <div class="font-mono text-[12px] tracking-[0.18em] text-inkFaint uppercase">Sell</div>
+      <h3 class="display text-xl mt-2 mb-3">我要賣房</h3>
+      <p class="text-[15px] text-inkSoft leading-relaxed mb-7">先知道值多少，再決定賣不賣。估價不收費，也不必馬上委託。</p>
+      <ul class="space-y-3 text-[15px] text-ink/80 leading-relaxed mb-8 flex-1">
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">01</span>
+          <span>免費房屋估價：同社區近期成交比對，不只給一個數字</span></li>
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">02</span>
+          <span>成交行情分析：樓層、面向、車位、屋況如何影響價格</span></li>
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">03</span>
+          <span>房地合一稅、土地增值稅概算，先算清楚淨到手金額</span></li>
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">04</span>
+          <span>客製化售屋策略：訂價、開價空間、上架時機與帶看安排</span></li>
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">05</span>
+          <span>換屋屋主的兩案時程銜接規劃</span></li>
+      </ul>
+      
+      <a href="https://lin.ee/Y7D8Ygk" target="_blank" rel="noopener noreferrer"
+        class="font-mono text-[15px] text-orangeDeep hover:underline">請澄果幫我估價 →</a>
+    </div>
+    <div class="bg-surface p-8 flex flex-col">
+      <div class="font-mono text-[12px] tracking-[0.18em] text-inkFaint uppercase">First Home</div>
+      <h3 class="display text-xl mt-2 mb-3">我要買房（首購）</h3>
+      <p class="text-[15px] text-inkSoft leading-relaxed mb-7">第一次買房，我們把每個步驟拆開講清楚。</p>
+      <ul class="space-y-3 text-[15px] text-ink/80 leading-relaxed mb-8 flex-1">
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">01</span>
+          <span>依收入與自備款，先抓出合理的總價帶</span></li>
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">02</span>
+          <span>新青安 3.0 資格、額度與月付試算</span></li>
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">03</span>
+          <span>四區比較：學區、通勤、機能怎麼取捨</span></li>
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">04</span>
+          <span>看屋陪同、實價登錄比對、議價策略</span></li>
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">05</span>
+          <span>貸款送件到交屋，全程有人可以問</span></li>
+      </ul>
+      
+      <a href="https://lin.ee/Y7D8Ygk" target="_blank" rel="noopener noreferrer"
+        class="font-mono text-[15px] text-orangeDeep hover:underline">聊聊我的預算能買哪一區 →</a>
+    </div>
+    <div class="bg-surface p-8 flex flex-col">
+      <div class="font-mono text-[12px] tracking-[0.18em] text-inkFaint uppercase">Trade Up</div>
+      <h3 class="display text-xl mt-2 mb-3">我要換屋</h3>
+      <p class="text-[15px] text-inkSoft leading-relaxed mb-7">先買後賣還是先賣後買，數字先算清楚再決定。</p>
+      <ul class="space-y-3 text-[15px] text-ink/80 leading-relaxed mb-8 flex-1">
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">01</span>
+          <span>舊屋合理售價評估（社區行情＋實價登錄比對）</span></li>
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">02</span>
+          <span>房地合一稅、重購退稅試算，抓出稅務時程</span></li>
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">03</span>
+          <span>資金缺口與過渡期方案盤點</span></li>
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">04</span>
+          <span>新屋條件排序：坪數、格局、學區的取捨</span></li>
+        <li class="flex gap-3 pb-3 border-b border-line last:border-0">
+          <span class="font-mono text-[12px] text-orangeDeep pt-1 shrink-0">05</span>
+          <span>兩案時程銜接，避免空窗期或雙重負擔</span></li>
+      </ul>
+      
+      <a href="https://lin.ee/Y7D8Ygk" target="_blank" rel="noopener noreferrer"
+        class="font-mono text-[15px] text-orangeDeep hover:underline">請澄果評估換屋時機 →</a>
+    </div>
+  </div>
+</section>
+<section id="areas" class="max-w-6xl mx-auto px-6 py-20">
+  <div class="mb-10">
+    <div class="font-mono text-[11px] tracking-[0.18em] text-orangeDeep uppercase mb-3">Market Data</div>
+    <h2 class="display text-2xl md:text-[28px] text-ink">四個主力生活圈，現在的行情</h2>
+    <p class="mt-4 text-[16px] text-inkSoft leading-[1.9] max-w-3xl">近一年實際成交的每坪單價中位數與常見價格區間。電梯住宅與透天分開計算，兩者的單價不能直接比較。</p>
+    <div class="mt-6 h-px bg-line"></div>
+  </div>
 
-<section id="p3" hidden>
-<div class="stabs" id="stabs"></div>
-<div class="bar" id="sbar"></div>
-<div id="slist"></div>
+  
+  <details class="mb-10 -mt-4 border border-line rounded-sm bg-surface">
+    <summary class="px-6 py-4 cursor-pointer text-[15px] font-medium hover:text-orangeDeep transition">
+      這些數字是怎麼算出來的？
+    </summary>
+    <div class="px-6 pb-6 -mt-1 space-y-4 text-[15px] text-inkSoft leading-[1.9]">
+      <p><strong class="text-ink font-bold">常見單價區間</strong>：把近一年的成交由低到高排列，去掉最高與最低各四分之一後的範圍。實際成交仍可能高於或低於這個區間。</p>
+      <p><strong class="text-ink font-bold">單價中位數</strong>：把近一年的成交由低到高排列，取正中間那一筆，不是平均。中位數不受少數高價或低價案影響，比較接近「一般物件大概多少錢」。不限屋齡，新舊物件一起計算。</p>
+      <p><strong class="text-ink font-bold">常見總價</strong>：成交總價由低到高排列後正中間那一筆，含車位。兩區單價接近時，總價才看得出坪數與產品的差別。</p>
+      <p><strong class="text-ink font-bold">新案交屋的影響</strong>：數字包含新成屋交屋後的第一手過戶，一手價通常高於同區中古行情。某一區近期若有新案集中交屋，中位數就會被帶高——對照「筆數／門牌數」可以判斷：門牌數少而筆數多，代表成交集中在少數幾棟。</p>
+      <p><strong class="text-ink font-bold">為什麼透天要分開算</strong>：透天的總價含土地、坪數只算建物，單價的意義與電梯住宅不同。</p>
+      <p>同一區內屋齡、樓層、格局與座向的差異都會造成落差，這些數字僅供抓範圍用。要看個別社區的逐筆成交，請進各社區頁。</p>
+    </div>
+  </details>
+  <div class="grid sm:grid-cols-2 gap-6">
+    <article class="flex flex-col border border-line rounded-sm bg-surface overflow-hidden">
+      <img src="assets/area-01-artmuseum.jpg" alt="美術館特區（高雄市鼓山區）空拍" width="900" height="507" class="w-full aspect-[3/2] object-cover shrink-0" loading="lazy" />
+      <div class="flex flex-col flex-1 p-7">
+        <div class="font-mono text-[12px] tracking-wider text-inkFaint">鼓山區</div>
+        <h3 class="text-xl font-bold mt-1 mb-2.5 tracking-tight">美術館特區</h3>
+        <p class="text-[15px] text-inkSoft leading-[1.85]">公園綠帶與美術館園區環繞，學區成熟，四區中總價門檻最高。</p>
+        <div class="mt-auto pt-5 divide-y divide-line">
+          <div class="py-2">
+      <div class="flex items-baseline justify-between gap-3">
+        <span class="font-mono text-[12px] text-inkFaint shrink-0">電梯住宅</span>
+        <span class="font-mono text-[26px] font-semibold text-ink leading-none">36.1<span class="text-[12px] font-normal text-inkSoft ml-1">萬/坪</span></span>
+      </div>
+      <div class="mt-2">
+        <div class="relative h-[3px] bg-line rounded-sm">
+          <div class="absolute h-[3px] bg-orange/35 rounded-sm" style="left:42.857142857142854%;width:21.428571428571427%"></div>
+          <div class="absolute w-[3px] h-[11px] bg-ink -top-[4px] rounded-sm" style="left:calc(53.92857142857144% - 1.5px)"></div>
+        </div>
+        <div class="font-mono text-[11px] text-inkSoft mt-1.5" title="近一年成交由低到高排列，去掉最高與最低各四分之一後的範圍。實際成交仍可能高於或低於此區間。">常見單價 33–39 萬・313 筆・231 個門牌</div>
+        <div class="font-mono text-[11px] text-inkFaint mt-0.5" title="把近一年的成交總價由低到高排列，取正中間那一筆。比平均數不容易被少數豪宅拉高。">常見總價 1,800 萬</div>
+      </div>
+      
+      
+    </div>
+          <div class="py-2">
+      <div class="flex items-baseline justify-between gap-3">
+        <span class="font-mono text-[12px] text-inkFaint shrink-0">透天</span>
+        <span class="font-mono text-[20px] font-semibold text-ink leading-none">39.1<span class="text-[12px] font-normal text-inkSoft ml-1">萬/坪</span></span>
+      </div>
+      <div class="mt-2">
+        <div class="relative h-[3px] bg-line rounded-sm">
+          <div class="absolute h-[3px] bg-orange/35 rounded-sm" style="left:57.14285714285714%;width:21.428571428571427%"></div>
+          <div class="absolute w-[3px] h-[11px] bg-ink -top-[4px] rounded-sm" style="left:calc(64.64285714285715% - 1.5px)"></div>
+        </div>
+        <div class="font-mono text-[11px] text-inkSoft mt-1.5" title="近一年成交由低到高排列，去掉最高與最低各四分之一後的範圍。實際成交仍可能高於或低於此區間。">常見單價 37–43 萬・7 筆・7 個門牌</div>
+        <div class="font-mono text-[11px] text-inkFaint mt-0.5" title="把近一年的成交總價由低到高排列，取正中間那一筆。比平均數不容易被少數豪宅拉高。">常見總價 2,500 萬</div>
+      </div>
+      
+      
+    </div>
+        </div>
+        <a href="areas/art-museum/"
+              class="mt-5 -mb-1 inline-flex items-center justify-between gap-3 border-t border-line pt-4 font-mono text-[13px] text-orangeDeep hover:underline">
+              <span>看美術館行情與社區</span><span aria-hidden="true">→</span>
+            </a>
+      </div>
+    </article>
+    <article class="flex flex-col border border-line rounded-sm bg-surface overflow-hidden">
+      <img src="assets/area-02-nong16.jpg" alt="農十六特區（高雄市鼓山區）空拍" width="900" height="600" class="w-full aspect-[3/2] object-cover shrink-0" loading="lazy" />
+      <div class="flex flex-col flex-1 p-7">
+        <div class="font-mono text-[12px] tracking-wider text-inkFaint">鼓山區</div>
+        <h3 class="text-xl font-bold mt-1 mb-2.5 tracking-tight">農十六特區</h3>
+        <p class="text-[15px] text-inkSoft leading-[1.85]">重劃區規劃完整、機能集中；近年成交幾乎都是中古屋，單價不受新案交屋拉抬。</p>
+        <div class="mt-auto pt-5 divide-y divide-line">
+          <div class="py-2">
+      <div class="flex items-baseline justify-between gap-3">
+        <span class="font-mono text-[12px] text-inkFaint shrink-0">電梯住宅</span>
+        <span class="font-mono text-[26px] font-semibold text-ink leading-none">34.8<span class="text-[12px] font-normal text-inkSoft ml-1">萬/坪</span></span>
+      </div>
+      <div class="mt-2">
+        <div class="relative h-[3px] bg-line rounded-sm">
+          <div class="absolute h-[3px] bg-orange/35 rounded-sm" style="left:35.714285714285715%;width:25%"></div>
+          <div class="absolute w-[3px] h-[11px] bg-ink -top-[4px] rounded-sm" style="left:calc(49.28571428571428% - 1.5px)"></div>
+        </div>
+        <div class="font-mono text-[11px] text-inkSoft mt-1.5" title="近一年成交由低到高排列，去掉最高與最低各四分之一後的範圍。實際成交仍可能高於或低於此區間。">常見單價 31–38 萬・148 筆・109 個門牌</div>
+        <div class="font-mono text-[11px] text-inkFaint mt-0.5" title="把近一年的成交總價由低到高排列，取正中間那一筆。比平均數不容易被少數豪宅拉高。">常見總價 1,250 萬</div>
+      </div>
+      
+      
+    </div>
+          <div class="py-2">
+      <div class="flex items-baseline justify-between gap-3">
+        <span class="font-mono text-[12px] text-inkFaint shrink-0">透天</span>
+        <span class="font-mono text-[20px] font-semibold text-ink leading-none">29.6<span class="text-[12px] font-normal text-inkSoft ml-1">萬/坪</span></span>
+      </div>
+      <div class="mt-2">
+        <div class="relative h-[3px] bg-line rounded-sm">
+          <div class="absolute h-[3px] bg-orange/35 rounded-sm" style="left:0%;width:60.71428571428571%"></div>
+          <div class="absolute w-[3px] h-[11px] bg-ink -top-[4px] rounded-sm" style="left:calc(30.714285714285722% - 1.5px)"></div>
+        </div>
+        <div class="font-mono text-[11px] text-inkSoft mt-1.5" title="近一年成交由低到高排列，去掉最高與最低各四分之一後的範圍。實際成交仍可能高於或低於此區間。">常見單價 21–38 萬・9 筆・9 個門牌</div>
+        <div class="font-mono text-[11px] text-inkFaint mt-0.5" title="把近一年的成交總價由低到高排列，取正中間那一筆。比平均數不容易被少數豪宅拉高。">常見總價 1,980 萬</div>
+      </div>
+      
+      
+    </div>
+        </div>
+        <a href="areas/nong16/"
+              class="mt-5 -mb-1 inline-flex items-center justify-between gap-3 border-t border-line pt-4 font-mono text-[13px] text-orangeDeep hover:underline">
+              <span>看農十六行情與社區</span><span aria-hidden="true">→</span>
+            </a>
+      </div>
+    </article>
+    <article class="flex flex-col border border-line rounded-sm bg-surface overflow-hidden">
+      <img src="assets/area-03-ruifeng.jpg" alt="瑞豐・巨蛋（高雄市左營區）空拍" width="900" height="600" class="w-full aspect-[3/2] object-cover shrink-0" loading="lazy" />
+      <div class="flex flex-col flex-1 p-7">
+        <div class="font-mono text-[12px] tracking-wider text-inkFaint">左營區</div>
+        <h3 class="text-xl font-bold mt-1 mb-2.5 tracking-tight">瑞豐・巨蛋</h3>
+        <p class="text-[15px] text-inkSoft leading-[1.85]">巨蛋商圈與捷運紅線交會，生活機能密集，通勤族接受度高。</p>
+        <div class="mt-auto pt-5 divide-y divide-line">
+          <div class="py-2">
+      <div class="flex items-baseline justify-between gap-3">
+        <span class="font-mono text-[12px] text-inkFaint shrink-0">電梯住宅</span>
+        <span class="font-mono text-[26px] font-semibold text-ink leading-none">32.5<span class="text-[12px] font-normal text-inkSoft ml-1">萬/坪</span></span>
+      </div>
+      <div class="mt-2">
+        <div class="relative h-[3px] bg-line rounded-sm">
+          <div class="absolute h-[3px] bg-orange/35 rounded-sm" style="left:21.428571428571427%;width:32.142857142857146%"></div>
+          <div class="absolute w-[3px] h-[11px] bg-ink -top-[4px] rounded-sm" style="left:calc(41.07142857142857% - 1.5px)"></div>
+        </div>
+        <div class="font-mono text-[11px] text-inkSoft mt-1.5" title="近一年成交由低到高排列，去掉最高與最低各四分之一後的範圍。實際成交仍可能高於或低於此區間。">常見單價 27–36 萬・93 筆・64 個門牌</div>
+        <div class="font-mono text-[11px] text-inkFaint mt-0.5" title="把近一年的成交總價由低到高排列，取正中間那一筆。比平均數不容易被少數豪宅拉高。">常見總價 1,430 萬</div>
+      </div>
+      
+      
+    </div>
+          <div class="py-2">
+      <div class="flex items-baseline justify-between gap-3">
+        <span class="font-mono text-[12px] text-inkFaint shrink-0">透天</span>
+        <span class="font-mono text-[20px] font-semibold text-ink leading-none">43.6<span class="text-[12px] font-normal text-inkSoft ml-1">萬/坪</span></span>
+      </div>
+      <div class="mt-2">
+        <div class="relative h-[3px] bg-line rounded-sm">
+          <div class="absolute h-[3px] bg-orange/35 rounded-sm" style="left:78.57142857142857%;width:21.428571428571427%"></div>
+          <div class="absolute w-[3px] h-[11px] bg-ink -top-[4px] rounded-sm" style="left:calc(80.71428571428572% - 1.5px)"></div>
+        </div>
+        <div class="font-mono text-[11px] text-inkSoft mt-1.5" title="近一年成交由低到高排列，去掉最高與最低各四分之一後的範圍。實際成交仍可能高於或低於此區間。">常見單價 43–49 萬・6 筆・6 個門牌</div>
+        <div class="font-mono text-[11px] text-inkFaint mt-0.5" title="把近一年的成交總價由低到高排列，取正中間那一筆。比平均數不容易被少數豪宅拉高。">常見總價 2,624 萬</div>
+      </div>
+      
+      
+    </div>
+        </div>
+        <a href="areas/ruifeng-arena/"
+              class="mt-5 -mb-1 inline-flex items-center justify-between gap-3 border-t border-line pt-4 font-mono text-[13px] text-orangeDeep hover:underline">
+              <span>看瑞豐巨蛋行情與社區</span><span aria-hidden="true">→</span>
+            </a>
+      </div>
+    </article>
+    <article class="flex flex-col border border-line rounded-sm bg-surface overflow-hidden">
+      <img src="assets/area-04-zhongdu.jpg" alt="中都重劃區（高雄市三民區）空拍" width="900" height="600" class="w-full aspect-[3/2] object-cover shrink-0" loading="lazy" />
+      <div class="flex flex-col flex-1 p-7">
+        <div class="font-mono text-[12px] tracking-wider text-inkFaint">三民區</div>
+        <h3 class="text-xl font-bold mt-1 mb-2.5 tracking-tight">中都重劃區</h3>
+        <p class="text-[15px] text-inkSoft leading-[1.85]">愛河與中都濕地公園相鄰，新興換屋區，總價門檻相對親民。</p>
+        <div class="mt-auto pt-5 divide-y divide-line">
+          <div class="py-2">
+      <div class="flex items-baseline justify-between gap-3">
+        <span class="font-mono text-[12px] text-inkFaint shrink-0">電梯住宅</span>
+        <span class="font-mono text-[26px] font-semibold text-ink leading-none">39.0<span class="text-[12px] font-normal text-inkSoft ml-1">萬/坪</span></span>
+      </div>
+      <div class="mt-2">
+        <div class="relative h-[3px] bg-line rounded-sm">
+          <div class="absolute h-[3px] bg-orange/35 rounded-sm" style="left:57.14285714285714%;width:17.857142857142858%"></div>
+          <div class="absolute w-[3px] h-[11px] bg-ink -top-[4px] rounded-sm" style="left:calc(64.28571428571429% - 1.5px)"></div>
+        </div>
+        <div class="font-mono text-[11px] text-inkSoft mt-1.5" title="近一年成交由低到高排列，去掉最高與最低各四分之一後的範圍。實際成交仍可能高於或低於此區間。">常見單價 37–42 萬・273 筆・69 個門牌</div>
+        <div class="font-mono text-[11px] text-inkFaint mt-0.5" title="把近一年的成交總價由低到高排列，取正中間那一筆。比平均數不容易被少數豪宅拉高。">常見總價 1,582 萬</div>
+      </div>
+      
+      <p class="font-mono text-[11px] text-orangeDeep mt-1">含新案交屋一手成交，高於中古行情</p>
+    </div>
+          <div class="flex items-baseline justify-between gap-3 py-2">
+        <span class="font-mono text-[12px] text-inkFaint shrink-0">透天</span>
+        <span class="font-mono text-[12px] text-inkFaint">近一年僅 1 筆成交，不足以估算</span>
+      </div>
+        </div>
+        <a href="areas/zhongdu/"
+              class="mt-5 -mb-1 inline-flex items-center justify-between gap-3 border-t border-line pt-4 font-mono text-[13px] text-orangeDeep hover:underline">
+              <span>看中都行情與社區</span><span aria-hidden="true">→</span>
+            </a>
+      </div>
+    </article>
+  </div>
+  <div class="mt-8 pt-4 border-t border-line flex justify-between font-mono text-[11px] text-inkFaint">
+    <span>21 萬/坪</span><span>四區共用刻度｜直線為該區單價中位數</span><span>49 萬/坪</span>
+  </div>
+  <p class="mt-4 font-mono text-[11px] text-inkFaint">
+    
+    資料更新於 <time datetime="2026-11-23">2026/11/23</time>・來源：內政部不動產交易實價查詢服務網
+  </p>
+</section>
+<section id="listings" class="bg-ink text-white/80">
+  <div class="max-w-6xl mx-auto px-6 py-20">
+    <div class="font-mono text-[12px] tracking-[0.18em] text-orange uppercase mb-4">Listings</div>
+    <h2 class="display text-[28px] md:text-[36px] text-white leading-tight">在售物件，都在台灣房屋官網</h2>
+    <p class="mt-6 text-[17px] leading-[2] max-w-3xl">
+      澄果團隊的所有委託案件都刊登在台灣房屋官方系統，物件狀態即時同步——
+      你看到的一定是還在市場上的房子，不會點進來才發現已經成交。
+    </p>
+
+    <ul class="mt-10 grid md:grid-cols-3 gap-x-8">
+      <li class="flex gap-3 text-[16px] leading-[1.9] py-4 border-t border-white/15">
+        <span class="text-orange shrink-0 font-bold">✓</span><span>完整照片、格局圖與物件明細</span></li>
+      <li class="flex gap-3 text-[16px] leading-[1.9] py-4 border-t border-white/15">
+        <span class="text-orange shrink-0 font-bold">✓</span><span>價格、坪數、屋齡、車位條件一次看清楚</span></li>
+      <li class="flex gap-3 text-[16px] leading-[1.9] py-4 border-t border-white/15">
+        <span class="text-orange shrink-0 font-bold">✓</span><span>可直接線上預約看屋，或來電由我們安排</span></li>
+    </ul>
+
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="https://store.twhg.com.tw/TE80" target="_blank" rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 px-8 py-4 text-[16px] font-bold rounded-sm bg-orange text-white hover:bg-orangeDeep transition">
+        前往看在售物件
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4" aria-hidden="true">
+          <path d="M7 17L17 7M17 7H9M17 7v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="https://lin.ee/Y7D8Ygk" target="_blank" rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 px-8 py-4 text-[16px] font-medium rounded-sm bg-[#06C755] text-white hover:opacity-90 transition">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="w-5 h-5"><path d="M12 2C6.48 2 2 5.73 2 10.32c0 4.11 3.55 7.55 8.35 8.2.32.07.77.22.88.5.1.25.07.65.03.9l-.14.85c-.4.25-.2.98.86.53 1.06-.44 5.72-3.37 7.8-5.77C21.4 13.7 22 12.06 22 10.32 22 5.73 17.52 2 12 2zM8.1 13.1H6.05c-.3 0-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54s.54.24.54.54v3.55H8.1c.3 0 .54.24.54.54s-.24.54-.54.54zm2.13-.54c0 .3-.24.54-.54.54s-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54s.54.24.54.54v4.09zm4.9 0c0 .23-.15.44-.37.51a.6.6 0 0 1-.17.03.53.53 0 0 1-.43-.22l-2.1-2.85v2.53c0 .3-.24.54-.54.54s-.54-.24-.54-.54V8.47c0-.23.15-.44.37-.51a.55.55 0 0 1 .6.19l2.1 2.86V8.47c0-.3.25-.54.55-.54s.53.24.53.54v4.09zm3.3-2.59c.3 0 .54.24.54.54s-.24.55-.54.55h-1.51v.96h1.51c.3 0 .54.24.54.54s-.24.54-.54.54h-2.05c-.3 0-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54h2.05c.3 0 .54.24.54.54s-.24.55-.54.55h-1.51v.95h1.51z"/></svg>LINE 諮詢
+      </a>
+      <a href="tel:079766977"
+        class="inline-flex items-center px-8 py-4 text-[16px] font-medium rounded-sm border border-white/30 text-white hover:bg-white hover:text-ink transition">
+        直接來電 07-9766977
+      </a>
+    </div>
+
+    <p class="mt-6 font-mono text-[13px] text-white/45 leading-relaxed">
+      想找的條件在官網上沒看到？很多屋主的委託還在準備階段，用 LINE 或來電告訴我們需求，我們幫你留意。
+    </p>
+  </div>
+</section>
+<section id="experience" class="bg-surface border-y border-line">
+  <div class="max-w-6xl mx-auto px-6 py-20 grid lg:grid-cols-12 gap-12">
+    <div class="lg:col-span-5">
+      <div class="font-mono text-[12px] tracking-[0.18em] text-orangeDeep uppercase mb-3">Experience</div>
+      <h2 class="display text-2xl md:text-[28px]">我們如何協助屋主規劃售屋</h2>
+      <div class="mt-6 h-px bg-line"></div>
+      <svg viewBox="0 0 320 300" fill="none" class="w-full max-w-[320px] mt-8" role="img"
+        aria-label="同一社區不同樓層與條件的成交單價落差示意圖">
+        <rect x="20" y="20" width="150" height="250" fill="#FFFFFF" stroke="#16191D" stroke-width="1.5"/>
+        <g><rect x="30" y="32" width="130" height="30" fill="#F4F4F2" stroke="#DEDCD7" stroke-width="1"/>
+          <rect x="40" y="40" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/><rect x="70" y="40" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/><rect x="100" y="40" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/><rect x="130" y="40" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/></g><g><rect x="30" y="72" width="130" height="30" fill="#FCEFE3" stroke="#FD7305" stroke-width="1.5"/>
+          <rect x="40" y="80" width="18" height="14" fill="#FD7305" fill-opacity="0.5"/><rect x="70" y="80" width="18" height="14" fill="#FD7305" fill-opacity="0.5"/><rect x="100" y="80" width="18" height="14" fill="#FD7305" fill-opacity="0.5"/><rect x="130" y="80" width="18" height="14" fill="#FD7305" fill-opacity="0.5"/></g><g><rect x="30" y="112" width="130" height="30" fill="#F4F4F2" stroke="#DEDCD7" stroke-width="1"/>
+          <rect x="40" y="120" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/><rect x="70" y="120" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/><rect x="100" y="120" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/><rect x="130" y="120" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/></g><g><rect x="30" y="152" width="130" height="30" fill="#F4F4F2" stroke="#DEDCD7" stroke-width="1"/>
+          <rect x="40" y="160" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/><rect x="70" y="160" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/><rect x="100" y="160" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/><rect x="130" y="160" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/></g><g><rect x="30" y="192" width="130" height="30" fill="#FCEFE3" stroke="#FD7305" stroke-width="1.5"/>
+          <rect x="40" y="200" width="18" height="14" fill="#FD7305" fill-opacity="0.5"/><rect x="70" y="200" width="18" height="14" fill="#FD7305" fill-opacity="0.5"/><rect x="100" y="200" width="18" height="14" fill="#FD7305" fill-opacity="0.5"/><rect x="130" y="200" width="18" height="14" fill="#FD7305" fill-opacity="0.5"/></g><g><rect x="30" y="232" width="130" height="30" fill="#F4F4F2" stroke="#DEDCD7" stroke-width="1"/>
+          <rect x="40" y="240" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/><rect x="70" y="240" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/><rect x="100" y="240" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/><rect x="130" y="240" width="18" height="14" fill="#DEDCD7" fill-opacity="0.8"/></g>
+        <g font-family="'IBM Plex Mono', monospace">
+          <path d="M170 87 H210" stroke="#FD7305" stroke-width="1.5"/><circle cx="170" cy="87" r="3.5" fill="#FD7305"/>
+          <text x="218" y="82" font-size="19" font-weight="600" fill="#16191D">42.5</text>
+          <text x="218" y="99" font-size="11" fill="#666D75">高樓層・面公園</text>
+          <path d="M170 207 H210" stroke="#FD7305" stroke-width="1.5"/><circle cx="170" cy="207" r="3.5" fill="#FD7305"/>
+          <text x="218" y="202" font-size="19" font-weight="600" fill="#16191D">35.8</text>
+          <text x="218" y="219" font-size="11" fill="#666D75">低樓層・面路</text>
+          <path d="M300 92 V202" stroke="#DEDCD7" stroke-width="1"/>
+          <path d="M296 98 L300 92 L304 98 M296 196 L300 202 L304 196" stroke="#DEDCD7" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <text x="288" y="152" font-size="11" fill="#AD4F00" text-anchor="end">價差</text>
+          <text x="288" y="166" font-size="11" fill="#AD4F00" text-anchor="end">6.7 萬/坪</text>
+        </g>
+        <text x="20" y="292" font-family="'Noto Sans TC', sans-serif" font-size="12" fill="#666D75">同一社區，條件不同，單價就不同</text>
+      </svg>
+    </div>
+    <div class="lg:col-span-7 space-y-6">
+      <p class="text-[17px] text-inkSoft leading-[2]">多年來服務美術館特區、農十六、瑞豐・巨蛋與中都重劃區，我們發現即使是同一個社區，不同樓層、面向、屋況、車位配置與當下的市場供需，都可能讓成交價出現明顯落差。</p>
+      <p class="text-[17px] text-inkSoft leading-[2]">因此我們不會直接套用區域平均行情來估價。實際做法是先比對同社區、條件相近的近期成交案例，再參考目前的帶看反應與買方需求結構，給出更貼近市場的售價區間與策略建議。</p>
+      <p class="text-[17px] text-inkSoft leading-[2]">同樣的邏輯也用在買方身上。我們會把你要看的物件放回它所在的社區行情裡比較，讓你知道這個開價是偏高、合理，還是有議價空間——而不是憑感覺出價。</p>
+      <p class="font-mono text-[13px] text-inkFaint leading-relaxed">左圖數字為示意，實際落差依社區與物件條件而異。</p>
+      <div class="pt-2"><a href="tel:079766977" class="inline-flex items-center px-7 py-3.5 text-[15px] font-medium rounded-sm bg-orange text-white hover:bg-orangeDeep transition">來電諮詢 07-9766977</a></div>
+    </div>
+  </div>
+</section>
+<section id="about" class="bg-surface border-y border-line">
+  <div class="max-w-6xl mx-auto px-6 py-20 grid lg:grid-cols-12 gap-12">
+    <div class="lg:col-span-4">
+      <img src="assets/team-office.jpg" alt="台灣房屋 澄果團隊門市外觀" width="900" height="1125" class="w-full aspect-[4/5] object-cover rounded-sm" loading="lazy" />
+    </div>
+    <div class="lg:col-span-8">
+      <div class="font-mono text-[12px] tracking-[0.18em] text-orangeDeep uppercase mb-3">About</div>
+      <h2 class="display text-2xl md:text-[28px]">在同一片生活圈裡，待得夠久</h2>
+      <div class="mt-6 h-px bg-line"></div>
+      <p class="mt-8 text-[17px] text-inkSoft leading-[1.9]">
+        澄果團隊長期商耕鼓山美術館特區、農十六特區、左營瑞豐巨蛋生活圈與三民區中都重劃區。
+        我們提供區域房價分析、市場趨勢、社區條件比較，以及首購購屋建議與換屋規劃，
+        協助買賣雙方在同一組數據上討論，而不是各說各話。
+      </p>
+      <details class="mt-8 group">
+        <summary class="font-mono text-[12px] text-orangeDeep inline-flex items-center gap-2 select-none">
+          歷年獲獎紀錄（15 項）<span class="transition group-open:rotate-180 text-[10px]">▼</span>
+        </summary>
+        <ul class="mt-4 grid sm:grid-cols-2 gap-x-8 gap-y-1.5 font-mono text-[12px] text-inkSoft">
+          <li class="flex gap-2"><span class="text-line">—</span><span>104年度評鑑優質</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>104年度第2季團隊績效第3名</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>106年度評鑑優質</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>107年度評鑑優質</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>107年度第1季團隊績效第2名</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>107年度上半季戰力精進第1名</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>108年度評鑑優質</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>108年度第1季團隊績效第3名</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>109年度評鑑優質</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>110年度評鑑優質</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>820全國房仲日捐血競賽亞軍</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>111年度評鑑優質</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>111第3季王者之王獎第3名</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>112年度評鑑優質</span></li>
+          <li class="flex gap-2"><span class="text-line">—</span><span>113年度評鑑優質</span></li>
+        </ul>
+      </details>
+      <div class="mt-9"><a href="tel:079766977" class="inline-flex items-center px-7 py-3.5 text-[15px] font-medium rounded-sm bg-orange text-white hover:bg-orangeDeep transition">來電諮詢澄果團隊</a></div>
+    </div>
+  </div>
+</section>
+<section id="knowledge" class="bg-surface border-y border-line">
+  <div class="max-w-6xl mx-auto px-6 py-20">
+    <div class="mb-10">
+    <div class="font-mono text-[11px] tracking-[0.18em] text-orangeDeep uppercase mb-3">Notes</div>
+    <h2 class="display text-2xl md:text-[28px] text-ink">買房前，先把該懂的事搞懂</h2>
+    <p class="mt-4 text-[16px] text-inkSoft leading-[1.9] max-w-3xl">首購與換屋最常卡住的幾個問題，我們整理成好讀的說明。</p>
+    <div class="mt-6 h-px bg-line"></div>
+  </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+      <article class="border-t-2 border-ink pt-5">
+        <a href="notes/earnest-money-vs-offer-letter.html" class="block mb-4">
+          <img src="assets/articles/cover-earnest-offer.svg" alt="斡旋金與要約書的差別｜出價前要懂的七件事" loading="lazy" width="1200" height="800"
+            class="w-full aspect-[3/2] object-cover bg-paper rounded-sm border border-line" /></a>
+        <div class="font-mono text-[12px] tracking-wider text-orangeDeep mb-3">首購</div>
+        <h3 class="text-[17px] font-bold leading-snug mb-3 tracking-tight">
+          <a href="notes/earnest-money-vs-offer-letter.html" class="hover:text-orangeDeep transition">斡旋金還是要約書？出價前要懂的 7 個差別</a></h3>
+        <p class="text-[15px] text-inkSoft leading-[1.85]">看中房子要出價時，仲介會拿出兩種文件之一：斡旋金收據，或要約書。前者要先付一筆錢，後者不用。很多買方是在簽完之後才搞懂差別。本文對照內政部版要約書範本與不動產經紀業管理條例，說明兩者的法律效果、能不能反悔、仲介有哪些義務，以及出價前應該先確認什麼。</p>
+        <a href="notes/earnest-money-vs-offer-letter.html" class="inline-block py-1.5 font-mono text-[12px] text-orangeDeep mt-5 hover:underline">閱讀全文 →</a>
+      </article>
+      <article class="border-t-2 border-ink pt-5">
+        <a href="notes/home-inspection-and-handover.html" class="block mb-4">
+          <img src="assets/articles/cover-handover.svg" alt="交屋前驗屋與點交清單｜瑕疵通知期限與賣方義務" loading="lazy" width="1200" height="800"
+            class="w-full aspect-[3/2] object-cover bg-paper rounded-sm border border-line" /></a>
+        <div class="font-mono text-[12px] tracking-wider text-orangeDeep mb-3">首購</div>
+        <h3 class="text-[17px] font-bold leading-snug mb-3 tracking-tight">
+          <a href="notes/home-inspection-and-handover.html" class="hover:text-orangeDeep transition">交屋前驗屋要看什麼？點交清單與 6 個月瑕疵期限</a></h3>
+        <p class="text-[15px] text-inkSoft leading-[1.85]">點交是成交流程的最後一關，也是最容易出事的一關。鑰匙拿到之後才發現漏水、設備壞了、前屋主戶籍沒遷走，處理難度完全不同。本文對照民法瑕疵擔保規定與成屋買賣定型化契約，說明點交當天該檢查什麼、賣方有哪些法定義務、發現瑕疵要在多久內通知，以及買方可以主張什麼。</p>
+        <a href="notes/home-inspection-and-handover.html" class="inline-block py-1.5 font-mono text-[12px] text-orangeDeep mt-5 hover:underline">閱讀全文 →</a>
+      </article>
+      <article class="border-t-2 border-ink pt-5">
+        <a href="notes/home-buying-process-overview.html" class="block mb-4">
+          <img src="assets/articles/cover-process.svg" alt="高雄買房流程五個階段與四筆價款" loading="lazy" width="1200" height="800"
+            class="w-full aspect-[3/2] object-cover bg-paper rounded-sm border border-line" /></a>
+        <div class="font-mono text-[12px] tracking-wider text-orangeDeep mb-3">首購</div>
+        <h3 class="text-[17px] font-bold leading-snug mb-3 tracking-tight">
+          <a href="notes/home-buying-process-overview.html" class="hover:text-orangeDeep transition">高雄買房流程怎麼走？5 個階段、4 筆款與每一步的查核</a></h3>
+        <p class="text-[15px] text-inkSoft leading-[1.85]">從看屋到拿到鑰匙，中間有五個階段、四筆價款，每一筆款都對應一個該完成的動作。本文對照成屋買賣定型化契約的付款約定，把整條流程攤開：每一步要做什麼、錢在什麼時點付出去、哪些事必須在付款之前確認，並連到站上對應的細節文章。</p>
+        <a href="notes/home-buying-process-overview.html" class="inline-block py-1.5 font-mono text-[12px] text-orangeDeep mt-5 hover:underline">閱讀全文 →</a>
+      </article>
+      <article class="border-t-2 border-ink pt-5">
+        <a href="notes/escrow-guarantee-explained.html" class="block mb-4">
+          <img src="assets/articles/cover-escrow.svg" alt="履約保證是什麼｜它擋掉的三種風險與它不管的事" loading="lazy" width="1200" height="800"
+            class="w-full aspect-[3/2] object-cover bg-paper rounded-sm border border-line" /></a>
+        <div class="font-mono text-[12px] tracking-wider text-orangeDeep mb-3">首購</div>
+        <h3 class="text-[17px] font-bold leading-snug mb-3 tracking-tight">
+          <a href="notes/escrow-guarantee-explained.html" class="hover:text-orangeDeep transition">履約保證是什麼？法規沒強制，但它擋掉三種風險</a></h3>
+        <p class="text-[15px] text-inkSoft leading-[1.85]">成交時會看到一筆「履約保證費」，多數人付了但不知道它在保什麼。先講一個多數人不知道的事實：成屋買賣定型化契約的應記載事項裡，沒有「履約保證」這一項。法規規定的是價金的撥付方式；履約保證是業界在法規之外另外提供的機制。本文說明它擋掉哪三種風險、哪些事它不管，以及法規本身已經給了什麼保護。</p>
+        <a href="notes/escrow-guarantee-explained.html" class="inline-block py-1.5 font-mono text-[12px] text-orangeDeep mt-5 hover:underline">閱讀全文 →</a>
+      </article>
+      <article class="border-t-2 border-ink pt-5">
+        <a href="notes/moving-day-gap-when-trading-up.html" class="block mb-4">
+          <img src="assets/articles/cover-moveup-gap.svg" alt="換屋兩邊交屋日銜接｜契約可以先留的五個彈性" loading="lazy" width="1200" height="800"
+            class="w-full aspect-[3/2] object-cover bg-paper rounded-sm border border-line" /></a>
+        <div class="font-mono text-[12px] tracking-wider text-orangeDeep mb-3">換屋</div>
+        <h3 class="text-[17px] font-bold leading-snug mb-3 tracking-tight">
+          <a href="notes/moving-day-gap-when-trading-up.html" class="hover:text-orangeDeep transition">換屋兩邊交屋日對不上？契約能先留的 5 個彈性</a></h3>
+        <p class="text-[15px] text-inkSoft leading-[1.85]">換屋真正卡住的不是決定先買或先賣，是舊屋已經交屋、新家還沒好，或新家下來了、舊屋還沒賣。這些在簽約前就能先處理。本文對照成屋買賣定型化契約，說明交屋日的三種寫法、可以先寫進契約的五個彈性、賣方短期借住要約什麼，以及一個最常被排錯的時點——舊屋的尾款不是交屋當天就能全額動用。</p>
+        <a href="notes/moving-day-gap-when-trading-up.html" class="inline-block py-1.5 font-mono text-[12px] text-orangeDeep mt-5 hover:underline">閱讀全文 →</a>
+      </article>
+      <article class="border-t-2 border-ink pt-5">
+        <a href="notes/zhongdu-area-guide.html" class="block mb-4">
+          <img src="assets/area-04-zhongdu.jpg" alt="高雄中都重劃區（三民區）空拍，愛河與中都濕地公園旁的新大樓群" loading="lazy" width="900" height="600"
+            class="w-full aspect-[3/2] object-cover bg-paper rounded-sm border border-line" /></a>
+        <div class="font-mono text-[12px] tracking-wider text-orangeDeep mb-3">選屋</div>
+        <h3 class="text-[17px] font-bold leading-snug mb-3 tracking-tight">
+          <a href="notes/zhongdu-area-guide.html" class="hover:text-orangeDeep transition">高雄中都重劃區買房指南｜18 個社區、2,833 筆成交紀錄的完整分析</a></h3>
+        <p class="text-[15px] text-inkSoft leading-[1.85]">中都的住家成交單價中位 36.8 萬／坪，是高雄四大生活圈最高；但總價常見區間只有 1,018 到 1,674 萬，是四區最窄。原因是這一區幾乎只賣一種產品：屋齡 5 年內、30 到 50 坪的 2 到 3 房新大樓。本文用逐筆實價登錄拆解行情、走勢該怎麼讀、房型與總價帶、公設比、路段、社區與學區。</p>
+        <a href="notes/zhongdu-area-guide.html" class="inline-block py-1.5 font-mono text-[12px] text-orangeDeep mt-5 hover:underline">閱讀全文 →</a>
+      </article>
+    </div>
+    <div class="mt-12">
+      <a href="notes/" class="inline-flex items-center px-7 py-3.5 text-[15px] font-medium rounded-sm border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-white transition">看所有文章</a>
+    </div>
+  </div>
+</section>
+<section id="tools" class="max-w-6xl mx-auto px-6 py-20">
+  <div class="mb-10">
+    <div class="font-mono text-[11px] tracking-[0.18em] text-orangeDeep uppercase mb-3">Tools</div>
+    <h2 class="display text-2xl md:text-[28px] text-ink">先算清楚，再做決定</h2>
+    <p class="mt-4 text-[16px] text-inkSoft leading-[1.9] max-w-3xl">不需要留資料就能用。首購與換屋最常用到的四個工具：學區、房貸、新青安與房地合一稅。</p>
+    <div class="mt-6 h-px bg-line"></div>
+  </div>
+  <div class="grid sm:grid-cols-2 gap-6">
+    <a href="tools/school-zone/" class="sm:aspect-square flex flex-col border border-line rounded-sm bg-surface p-8 hover:bg-tint hover:border-orange transition">
+      <div class="font-mono text-[12px] tracking-[0.18em] text-inkFaint">01</div>
+      <h3 class="text-[22px] font-bold mt-3 mb-3 tracking-tight">學區查詢</h3>
+      <p class="text-[16px] text-inkSoft leading-[1.9]">選行政區與里別，查出對應的國小學區。</p>
+      <div class="flex-1 min-h-[130px] flex items-center justify-center py-6"><div class="w-full max-w-[260px]"><svg viewBox="0 0 220 130" fill="none" class="w-full h-full" aria-hidden="true">
+    <rect x="1" y="1" width="218" height="128" stroke="#C9C6C0" stroke-width="1"/>
+    <path d="M0 44 H220 M0 88 H220 M56 0 V130 M112 0 V130 M168 0 V130" stroke="#C9C6C0" stroke-width="1"/>
+    <path d="M56 44 H168 V88 H56 Z" fill="#FD7305" fill-opacity="0.08" stroke="#FD7305" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <g stroke="#16191D" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M92 74 V58 L104 50 L116 58 V74 Z" fill="#fff"/><path d="M100 74 V64 H108 V74"/><path d="M104 50 V44"/>
+      <path d="M104 44 H112 V48 H104" fill="#FD7305" stroke="none"/></g>
+    <g transform="translate(150,26)"><path d="M0 18 C0 18 -8 8 -8 2 A8 8 0 1 1 8 2 C8 8 0 18 0 18 Z" fill="#FD7305"/><circle cx="0" cy="2" r="3" fill="#fff"/></g>
+  </svg></div></div>
+      <span class="font-mono text-[13px] text-orangeDeep">開始使用 →</span>
+    </a>
+    <a href="tools/mortgage/" class="sm:aspect-square flex flex-col border border-line rounded-sm bg-surface p-8 hover:bg-tint hover:border-orange transition">
+      <div class="font-mono text-[12px] tracking-[0.18em] text-inkFaint">02</div>
+      <h3 class="text-[22px] font-bold mt-3 mb-3 tracking-tight">房貸試算</h3>
+      <p class="text-[16px] text-inkSoft leading-[1.9]">總價、成數、年限一改，月付金馬上跟著跑。</p>
+      <div class="flex-1 min-h-[130px] flex items-center justify-center py-6"><div class="w-full max-w-[260px]"><svg viewBox="0 0 220 130" fill="none" class="w-full h-full" aria-hidden="true">
+    <path d="M12 118 H208" stroke="#C9C6C0" stroke-width="1"/>
+    <rect x="12" y="84" width="24" height="14.28" fill="#FD7305" fill-opacity="0.85"/>
+       <rect x="12" y="98.28" width="24" height="19.72" fill="#16191D" fill-opacity="0.12" stroke="#16191D" stroke-width="1" stroke-opacity="0.3"/><rect x="50" y="66" width="24" height="21.84" fill="#FD7305" fill-opacity="0.85"/>
+       <rect x="50" y="87.84" width="24" height="30.159999999999997" fill="#16191D" fill-opacity="0.12" stroke="#16191D" stroke-width="1" stroke-opacity="0.3"/><rect x="88" y="48" width="24" height="29.4" fill="#FD7305" fill-opacity="0.85"/>
+       <rect x="88" y="77.4" width="24" height="40.599999999999994" fill="#16191D" fill-opacity="0.12" stroke="#16191D" stroke-width="1" stroke-opacity="0.3"/><rect x="126" y="30" width="24" height="36.96" fill="#FD7305" fill-opacity="0.85"/>
+       <rect x="126" y="66.96000000000001" width="24" height="51.04" fill="#16191D" fill-opacity="0.12" stroke="#16191D" stroke-width="1" stroke-opacity="0.3"/><rect x="164" y="14" width="24" height="43.68" fill="#FD7305" fill-opacity="0.85"/>
+       <rect x="164" y="57.68" width="24" height="60.31999999999999" fill="#16191D" fill-opacity="0.12" stroke="#16191D" stroke-width="1" stroke-opacity="0.3"/>
+    <path d="M12 62 H208" stroke="#16191D" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="208" cy="62" r="3" fill="#16191D"/>
+  </svg></div></div>
+      <span class="font-mono text-[13px] text-orangeDeep">開始使用 →</span>
+    </a>
+    <a href="tools/qingan/" class="sm:aspect-square flex flex-col border border-line rounded-sm bg-surface p-8 hover:bg-tint hover:border-orange transition">
+      <div class="font-mono text-[12px] tracking-[0.18em] text-inkFaint">03</div>
+      <h3 class="text-[22px] font-bold mt-3 mb-3 tracking-tight">新青安 3.0 試算</h3>
+      <p class="text-[16px] text-inkSoft leading-[1.9]">先看資格過不過，再算補貼退場後月付怎麼變。</p>
+      <div class="flex-1 min-h-[130px] flex items-center justify-center py-6"><div class="w-full max-w-[260px]"><svg viewBox="0 0 220 130" fill="none" class="w-full h-full" aria-hidden="true">
+    <path d="M14 116 H206" stroke="#C9C6C0" stroke-width="1"/><path d="M14 116 V16" stroke="#C9C6C0" stroke-width="1"/>
+    <rect x="20" y="88" width="66" height="28" fill="#FD7305" fill-opacity="0.14"/><path d="M20 88 H86" stroke="#FD7305" stroke-width="2.5"/>
+    <path d="M86 88 V76 H116 V64 H146 V52 H176 V40 H206" stroke="#16191D" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="86" cy="76" r="3" fill="#fff" stroke="#16191D" stroke-width="1.5"/><circle cx="116" cy="64" r="3" fill="#fff" stroke="#16191D" stroke-width="1.5"/><circle cx="146" cy="52" r="3" fill="#fff" stroke="#16191D" stroke-width="1.5"/><circle cx="176" cy="40" r="3" fill="#fff" stroke="#16191D" stroke-width="1.5"/>
+    <circle cx="20" cy="88" r="3.5" fill="#FD7305"/>
+  </svg></div></div>
+      <span class="font-mono text-[13px] text-orangeDeep">開始使用 →</span>
+    </a>
+    <a href="tools/property-tax/" class="sm:aspect-square flex flex-col border border-line rounded-sm bg-surface p-8 hover:bg-tint hover:border-orange transition">
+      <div class="font-mono text-[12px] tracking-[0.18em] text-inkFaint">04</div>
+      <h3 class="text-[22px] font-bold mt-3 mb-3 tracking-tight">房地合一稅試算</h3>
+      <p class="text-[16px] text-inkSoft leading-[1.9]">換屋賣舊屋前，先抓出稅負與時程。</p>
+      <div class="flex-1 min-h-[130px] flex items-center justify-center py-6"><div class="w-full max-w-[260px]"><svg viewBox="0 0 220 130" fill="none" class="w-full h-full" aria-hidden="true">
+    <g stroke="#16191D" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M30 82 V54 L54 36 L78 54 V82 Z" fill="#fff"/><path d="M46 82 V66 H62 V82"/></g>
+    <path d="M104 40 H200 M104 62 H200 M104 84 H200" stroke="#C9C6C0" stroke-width="1"/>
+    <rect x="104" y="34" width="76" height="12" fill="#FD7305" fill-opacity="0.9"/>
+    <rect x="104" y="56" width="54" height="12" fill="#FD7305" fill-opacity="0.55"/>
+    <rect x="104" y="78" width="30" height="12" fill="#FD7305" fill-opacity="0.28"/>
+    <path d="M104 106 H200" stroke="#16191D" stroke-width="1.5"/>
+    <path d="M194 101 L200 106 L194 111" stroke="#16191D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="54" cy="100" r="3.5" fill="#FD7305"/>
+  </svg></div></div>
+      <span class="font-mono text-[13px] text-orangeDeep">開始使用 →</span>
+    </a>
+  </div>
+</section>
+<section id="deals" class="bg-surface border-t border-line">
+  <div class="max-w-6xl mx-auto px-6 py-20">
+    <div class="mb-10">
+    <div class="font-mono text-[11px] tracking-[0.18em] text-orangeDeep uppercase mb-3">Closed</div>
+    <h2 class="display text-2xl md:text-[28px] text-ink">賀成交</h2>
+    <p class="mt-4 text-[16px] text-inkSoft leading-[1.9] max-w-3xl">感謝每一組信任澄果團隊的屋主與買方。</p>
+    <div class="mt-6 h-px bg-line"></div>
+  </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+      <figure>
+    <img src="assets/deals/20261121-澄果團隊金色賀成交海報-urc3.jpg" alt="其他區域 恆上凱悅　恆上凱悅景觀三房平車 成交" loading="lazy" width="1400" height="788"
+      class="w-full h-auto rounded-sm border border-line bg-paper" />
+    <figcaption class="mt-4">
+      <div class="font-mono text-[11px] tracking-wider text-inkFaint">
+        其他區域
+      </div>
+      <div class="text-[14px] text-ink mt-1">恆上凱悅　恆上凱悅景觀三房平車</div>
+    </figcaption>
+  </figure>
+      <figure>
+    <img src="assets/deals/20261120-澄果團隊賀成交冠軍車墅榮耀-bifw.jpg" alt="美術館特區 透天車墅　美術館站旁稀有邊間車墅 成交" loading="lazy" width="1400" height="788"
+      class="w-full h-auto rounded-sm border border-line bg-paper" />
+    <figcaption class="mt-4">
+      <div class="font-mono text-[11px] tracking-wider text-inkFaint">
+        美術館特區
+      </div>
+      <div class="text-[14px] text-ink mt-1">透天車墅　美術館站旁稀有邊間車墅</div>
+    </figcaption>
+  </figure>
+      <figure>
+    <img src="assets/deals/20261013-澄果團隊金色賀成交宣傳海報-ug2u.jpg" alt="美術館特區 美術館旁2+1房 成交" loading="lazy" width="1400" height="788"
+      class="w-full h-auto rounded-sm border border-line bg-paper" />
+    <figcaption class="mt-4">
+      <div class="font-mono text-[11px] tracking-wider text-inkFaint">
+        美術館特區
+      </div>
+      <div class="text-[14px] text-ink mt-1">美術館旁2+1房</div>
+    </figcaption>
+  </figure>
+      <figure>
+    <img src="assets/deals/20260909-賀成交-白天鵝借件-t7p4.jpg" alt="美術館特區 美術館輕屋齡兩房平車 成交" loading="lazy" width="1400" height="788"
+      class="w-full h-auto rounded-sm border border-line bg-paper" />
+    <figcaption class="mt-4">
+      <div class="font-mono text-[11px] tracking-wider text-inkFaint">
+        美術館特區
+      </div>
+      <div class="text-[14px] text-ink mt-1">美術館輕屋齡兩房平車</div>
+    </figcaption>
+  </figure>
+      <figure>
+    <img src="assets/deals/20260825-賀成交0821-4c57.jpg" alt="美術館特區 梵谷　美術館對流管理電梯二房 成交" loading="lazy" width="900" height="507"
+      class="w-full h-auto rounded-sm border border-line bg-paper" />
+    <figcaption class="mt-4">
+      <div class="font-mono text-[11px] tracking-wider text-inkFaint">
+        美術館特區
+      </div>
+      <div class="text-[14px] text-ink mt-1">梵谷　美術館對流管理電梯二房</div>
+    </figcaption>
+  </figure>
+      <figure>
+    <img src="assets/deal-01.jpg" alt="美術館特區 白天鵝　白天鵝高樓層景觀三房平車 成交" loading="lazy" width="900" height="600"
+      class="w-full h-auto rounded-sm border border-line bg-paper" />
+    <figcaption class="mt-4">
+      <div class="font-mono text-[11px] tracking-wider text-inkFaint">
+        美術館特區
+      </div>
+      <div class="text-[14px] text-ink mt-1">白天鵝　白天鵝高樓層景觀三房平車</div>
+    </figcaption>
+  </figure>
+    </div>
+    <div class="mt-12">
+      <a href="deals/" class="inline-flex items-center px-7 py-3.5 text-[15px] font-medium rounded-sm border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-white transition">
+        看全部 9 筆成交紀錄
+      </a>
+    </div>
+  </div>
+</section>
+<section id="buyers" class="bg-surface border-y border-line">
+  <div class="max-w-6xl mx-auto px-6 py-20">
+    <div class="mb-10">
+    <div class="font-mono text-[11px] tracking-[0.18em] text-orangeDeep uppercase mb-3">Buyers</div>
+    <h2 class="display text-2xl md:text-[28px] text-ink">這些承租方，正在找你的房子</h2>
+    <p class="mt-4 text-[16px] text-inkSoft leading-[1.9] max-w-3xl">以下是澄果團隊近期正在服務的承租需求。如果你的房子條件相符，歡迎來電，我們可以直接為你評估。</p>
+    <div class="mt-6 h-px bg-line"></div>
+  </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <article class="border border-line rounded-sm bg-paper p-7 flex flex-col">
+        <div class="flex items-baseline justify-between gap-3 mb-4">
+          <span class="font-mono text-[12px] tracking-[0.18em] text-orangeDeep">01</span>
+          <span class="flex items-baseline gap-3">
+            <span class="font-mono text-[11px] px-2 py-0.5 border rounded-sm border-orange text-orangeDeep">承租需求</span>
+            <span class="font-mono text-[12px] text-inkFaint">2026.10</span>
+          </span>
+        </div>
+        <h3 class="text-[19px] font-bold tracking-tight leading-snug mb-5">主要區域美術館或農十六或是客單價可以接受的商圈</h3>
+        <dl class="space-y-3 mb-5">
+          <div class="flex gap-4 pb-3 border-b border-line">
+            <dt class="font-mono text-[12px] text-inkFaint w-12 shrink-0 pt-1">坪數</dt>
+            <dd class="text-[15px] text-ink">使用100坪</dd></div>
+          <div class="flex gap-4 pb-3 border-b border-line">
+            <dt class="font-mono text-[12px] text-inkFaint w-12 shrink-0 pt-1">租金</dt>
+            <dd class="font-mono text-[17px] font-semibold text-ink">20-40萬/月</dd></div>
+        </dl>
+        <ul class="space-y-2 mb-6 flex-1">
+          <li class="flex gap-2.5 text-[15px] text-inkSoft leading-[1.8]"><span class="text-orange shrink-0">・</span><span>經營燒烤店</span></li><li class="flex gap-2.5 text-[15px] text-inkSoft leading-[1.8]"><span class="text-orange shrink-0">・</span><span>店面型</span></li>
+        </ul>
+        <a href="tel:079766977" class="font-mono text-[14px] text-orangeDeep hover:underline mt-auto">我的房子符合，來電洽詢 →</a>
+      </article>
+    </div>
+    <div class="mt-12 flex flex-wrap items-center gap-6">
+      <a href="tel:079766977" class="inline-flex items-center px-7 py-3.5 text-[15px] font-medium rounded-sm bg-orange text-white hover:bg-orangeDeep transition">免費估價 07-9766977</a>
+      <p class="text-[15px] text-inkSoft leading-[1.9]">沒有完全符合的也沒關係，買方與租客的條件通常都有調整空間。先估價，再決定要賣還是出租。</p>
+    </div>
+  </div>
+</section>
+<section id="faq" class="max-w-6xl mx-auto px-6 py-20">
+  <div class="mb-10">
+    <div class="font-mono text-[11px] tracking-[0.18em] text-orangeDeep uppercase mb-3">FAQ</div>
+    <h2 class="display text-2xl md:text-[28px] text-ink">常見問題</h2>
+    <p class="mt-4 text-[16px] text-inkSoft leading-[1.9] max-w-3xl">買方與屋主最常問的十個問題。找不到答案的，直接來電問我們最快。</p>
+    <div class="mt-6 h-px bg-line"></div>
+  </div>
+  <div class="border-t border-line">
+    <details class="border-b border-line group">
+      <summary class="w-full flex items-start justify-between gap-6 py-6 text-left">
+        <h3 class="text-[17px] md:text-[18px] font-bold leading-snug tracking-tight group-hover:text-orangeDeep transition">高雄美術館特區的房仲該怎麼挑？</h3>
+        <span class="faq-plus font-mono text-[20px] text-orangeDeep shrink-0 leading-none mt-1 transition-transform">＋</span>
+      </summary>
+      <p class="text-[16px] text-inkSoft leading-[2] pb-7 pr-12 max-w-4xl">建議看三件事：是不是真的長期在這個商圈成交、能不能提出同社區的實際成交比對、以及願不願意誠實說明物件的缺點。澄果團隊商耕高雄美術館特區、農十六特區、瑞豐・巨蛋與中都重劃區四個生活圈十年以上，截至 115 年 7 月，約 58% 的成交業績來自這兩大商圈。</p>
+    </details>
+    <details class="border-b border-line group">
+      <summary class="w-full flex items-start justify-between gap-6 py-6 text-left">
+        <h3 class="text-[17px] md:text-[18px] font-bold leading-snug tracking-tight group-hover:text-orangeDeep transition">農十六特區適合現在賣房嗎？</h3>
+        <span class="faq-plus font-mono text-[20px] text-orangeDeep shrink-0 leading-none mt-1 transition-transform">＋</span>
+      </summary>
+      <p class="text-[16px] text-inkSoft leading-[2] pb-7 pr-12 max-w-4xl">要看你的持有時間、稅務條件與資金規劃，沒有一體適用的答案。持有未滿 2 年的房地合一稅率是 45%，超過 10 年則降到 15%；若設籍居住連續滿 6 年，還有課稅所得 400 萬元以下免稅的自住優惠。建議先做稅費概算，再決定時機。</p>
+    </details>
+    <details class="border-b border-line group">
+      <summary class="w-full flex items-start justify-between gap-6 py-6 text-left">
+        <h3 class="text-[17px] md:text-[18px] font-bold leading-snug tracking-tight group-hover:text-orangeDeep transition">房屋估價需要收費嗎？</h3>
+        <span class="faq-plus font-mono text-[20px] text-orangeDeep shrink-0 leading-none mt-1 transition-transform">＋</span>
+      </summary>
+      <p class="text-[16px] text-inkSoft leading-[2] pb-7 pr-12 max-w-4xl">澄果團隊的房屋估價完全免費，也不需要先簽委託。我們會依同社區近期成交案例、樓層面向、屋況與車位條件提供售價區間，並說明判斷依據。</p>
+    </details>
+    <details class="border-b border-line group">
+      <summary class="w-full flex items-start justify-between gap-6 py-6 text-left">
+        <h3 class="text-[17px] md:text-[18px] font-bold leading-snug tracking-tight group-hover:text-orangeDeep transition">房屋出售的流程有哪些？</h3>
+        <span class="faq-plus font-mono text-[20px] text-orangeDeep shrink-0 leading-none mt-1 transition-transform">＋</span>
+      </summary>
+      <p class="text-[16px] text-inkSoft leading-[2] pb-7 pr-12 max-w-4xl">大致是：估價與訂價 → 簽委託 → 準備文件與屋況整理 → 上架行銷與帶看 → 議價與簽約 → 用印、完稅 → 交屋。其中稅費概算建議在訂價階段就先做，才能算出實際淨到手的金額。</p>
+    </details>
+    <details class="border-b border-line group">
+      <summary class="w-full flex items-start justify-between gap-6 py-6 text-left">
+        <h3 class="text-[17px] md:text-[18px] font-bold leading-snug tracking-tight group-hover:text-orangeDeep transition">高雄美術館特區的房價怎麼看？</h3>
+        <span class="faq-plus font-mono text-[20px] text-orangeDeep shrink-0 leading-none mt-1 transition-transform">＋</span>
+      </summary>
+      <p class="text-[16px] text-inkSoft leading-[2] pb-7 pr-12 max-w-4xl">美術館特區緊鄰內惟埤文化園區，綠地與景觀是核心價值，在四大生活圈中總價門檻最高。內政部實價登錄每月 1、11、21 日批次公告，本站隔天自動更新首頁行情區塊，顯示近一年電梯住宅與透天各自的每坪單價中位數、常見單價區間與常見總價，可以先抓範圍。</p>
+    </details>
+    <details class="border-b border-line group">
+      <summary class="w-full flex items-start justify-between gap-6 py-6 text-left">
+        <h3 class="text-[17px] md:text-[18px] font-bold leading-snug tracking-tight group-hover:text-orangeDeep transition">農十六和美術館特區差在哪裡？</h3>
+        <span class="faq-plus font-mono text-[20px] text-orangeDeep shrink-0 leading-none mt-1 transition-transform">＋</span>
+      </summary>
+      <p class="text-[16px] text-inkSoft leading-[2] pb-7 pr-12 max-w-4xl">兩區都在高雄市鼓山區，但成交結構很不一樣。依內政部實價登錄，2026 年至今美術館特區的電梯住宅成交約 22% 是屋齡 5 年內的新成屋，農十六特區一筆都沒有，幾乎是純中古屋市場，所以兩區的整體單價不能直接比。要比價格就比同一個屋齡層：屋齡 15 年以上的電梯住宅，美術館特區單價中位數約每坪 33.5 萬元、農十六特區約 34.6 萬元。生活型態上，美術館特區買的是生活品質，有大面積綠地與開闊景觀；農十六特區買的是生活機能，商圈、學校、醫療與採買動線集中。至於車位、公設與屋況，同一區內社區之間的差異往往比兩區之間更大。</p>
+    </details>
+    <details class="border-b border-line group">
+      <summary class="w-full flex items-start justify-between gap-6 py-6 text-left">
+        <h3 class="text-[17px] md:text-[18px] font-bold leading-snug tracking-tight group-hover:text-orangeDeep transition">房地合一稅怎麼算？</h3>
+        <span class="faq-plus font-mono text-[20px] text-orangeDeep shrink-0 leading-none mt-1 transition-transform">＋</span>
+      </summary>
+      <p class="text-[16px] text-inkSoft leading-[2] pb-7 pr-12 max-w-4xl">課稅所得 =（成交價 − 取得成本 − 必要費用 − 土地漲價總數額），再依持有期間套用稅率：2 年以內 45%、超過 2 年未逾 5 年 35%、超過 5 年未逾 10 年 20%、超過 10 年 15%。符合自住條件者，課稅所得 400 萬元以下免稅、超過部分課 10%。本站有房地合一稅試算工具可以先估算。</p>
+    </details>
+    <details class="border-b border-line group">
+      <summary class="w-full flex items-start justify-between gap-6 py-6 text-left">
+        <h3 class="text-[17px] md:text-[18px] font-bold leading-snug tracking-tight group-hover:text-orangeDeep transition">換屋可以申請重購退稅嗎？</h3>
+        <span class="faq-plus font-mono text-[20px] text-orangeDeep shrink-0 leading-none mt-1 transition-transform">＋</span>
+      </summary>
+      <p class="text-[16px] text-inkSoft leading-[2] pb-7 pr-12 max-w-4xl">可以。新舊房地的移轉登記日間隔須在 2 年以內，先買後賣或先賣後買都適用，新舊屋也都須符合自住規定。新屋價格大於或等於舊屋售價可全額退還，較低則按比例退還。要注意退稅後新屋有 5 年閉鎖期，不得出租、營業或再移轉。</p>
+    </details>
+    <details class="border-b border-line group">
+      <summary class="w-full flex items-start justify-between gap-6 py-6 text-left">
+        <h3 class="text-[17px] md:text-[18px] font-bold leading-snug tracking-tight group-hover:text-orangeDeep transition">房子大概多久可以成交？</h3>
+        <span class="faq-plus font-mono text-[20px] text-orangeDeep shrink-0 leading-none mt-1 transition-transform">＋</span>
+      </summary>
+      <p class="text-[16px] text-inkSoft leading-[2] pb-7 pr-12 max-w-4xl">受訂價、屋況、社區去化速度與當下市場氣氛影響，差異相當大。訂價是否貼近市場通常是最關鍵的因素——開價偏離行情太多，前期帶看量就會明顯不足。我們會在委託前先說明合理的時間預期。</p>
+    </details>
+    <details class="border-b border-line group">
+      <summary class="w-full flex items-start justify-between gap-6 py-6 text-left">
+        <h3 class="text-[17px] md:text-[18px] font-bold leading-snug tracking-tight group-hover:text-orangeDeep transition">新青安 3.0 的條件是什麼？</h3>
+        <span class="faq-plus font-mono text-[20px] text-orangeDeep shrink-0 leading-none mt-1 transition-transform">＋</span>
+      </summary>
+      <p class="text-[16px] text-inkSoft leading-[2] pb-7 pr-12 max-w-4xl">自 2026 年 8 月 1 日起實施。額度依家庭狀況分級：一般首購 1,000 萬、申請日前 2 年內結婚 1,200 萬、育有未成年子女 1,500 萬。新增三道門檻：申貸年齡未滿 50 歲且年齡加年限不超過 80、本人年所得不超過 200 萬、房屋總價上限（高雄為 2,000 萬）。並改為一生限貸一次。</p>
+    </details>
+  </div>
 </section>
 </main>
+<a id="lineFab" href="https://lin.ee/Y7D8Ygk" target="_blank" rel="noopener noreferrer"
+  aria-label="用 LINE 詢問"
+  class="xl:hidden fixed right-4 bottom-4 z-40 w-14 h-14 flex items-center justify-center rounded-full bg-[#06C755] text-white shadow-lg transition-opacity duration-300">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="w-8 h-8"><path d="M12 2C6.48 2 2 5.73 2 10.32c0 4.11 3.55 7.55 8.35 8.2.32.07.77.22.88.5.1.25.07.65.03.9l-.14.85c-.4.25-.2.98.86.53 1.06-.44 5.72-3.37 7.8-5.77C21.4 13.7 22 12.06 22 10.32 22 5.73 17.52 2 12 2zM8.1 13.1H6.05c-.3 0-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54s.54.24.54.54v3.55H8.1c.3 0 .54.24.54.54s-.24.54-.54.54zm2.13-.54c0 .3-.24.54-.54.54s-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54s.54.24.54.54v4.09zm4.9 0c0 .23-.15.44-.37.51a.6.6 0 0 1-.17.03.53.53 0 0 1-.43-.22l-2.1-2.85v2.53c0 .3-.24.54-.54.54s-.54-.24-.54-.54V8.47c0-.23.15-.44.37-.51a.55.55 0 0 1 .6.19l2.1 2.86V8.47c0-.3.25-.54.55-.54s.53.24.53.54v4.09zm3.3-2.59c.3 0 .54.24.54.54s-.24.55-.54.55h-1.51v.96h1.51c.3 0 .54.24.54.54s-.24.54-.54.54h-2.05c-.3 0-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54h2.05c.3 0 .54.24.54.54s-.24.55-.54.55h-1.51v.95h1.51z"/></svg>
+</a>
+<script>
+  /* 捲到頁尾就把浮動按鈕淡出，避免蓋住頁尾的按鈕 */
+  (function () {
+    var fab = document.getElementById("lineFab");
+    var foot = document.querySelector("footer");
+    if (!fab || !foot || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        fab.style.opacity = e.isIntersecting ? "0" : "1";
+        fab.style.pointerEvents = e.isIntersecting ? "none" : "auto";
+      });
+    }, { rootMargin: "0px" }).observe(foot);
+  })();
+</script>
+<footer id="contact" class="bg-ink text-white/75">
+  <div class="max-w-6xl mx-auto px-6 py-16 grid md:grid-cols-12 gap-10">
+    <div class="md:col-span-7">
+      <h2 class="display text-2xl text-white">先聊聊，不用急著決定</h2>
+      <p class="mt-5 text-[16px] leading-[2] max-w-md">
+        不論是想知道自己的預算能買哪一區，或是手上房子現在值多少，都可以先問。我們會用實際成交資料回答你。
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="tel:079766977" class="inline-flex items-center px-7 py-3.5 text-[15px] font-medium rounded-sm bg-orange text-white hover:bg-orangeDeep transition">來電諮詢 07-9766977</a>
+        <a href="https://lin.ee/Y7D8Ygk" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-7 py-3.5 text-[15px] font-medium rounded-sm bg-[#06C755] text-white hover:opacity-90 transition">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path d="M12 2C6.48 2 2 5.73 2 10.32c0 4.11 3.55 7.55 8.35 8.2.32.07.77.22.88.5.1.25.07.65.03.9l-.14.85c-.4.25-.2.98.86.53 1.06-.44 5.72-3.37 7.8-5.77C21.4 13.7 22 12.06 22 10.32 22 5.73 17.52 2 12 2zM8.1 13.1H6.05c-.3 0-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54s.54.24.54.54v3.55H8.1c.3 0 .54.24.54.54s-.24.54-.54.54zm2.13-.54c0 .3-.24.54-.54.54s-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54s.54.24.54.54v4.09zm4.9 0c0 .23-.15.44-.37.51a.6.6 0 0 1-.17.03.53.53 0 0 1-.43-.22l-2.1-2.85v2.53c0 .3-.24.54-.54.54s-.54-.24-.54-.54V8.47c0-.23.15-.44.37-.51a.55.55 0 0 1 .6.19l2.1 2.86V8.47c0-.3.25-.54.55-.54s.53.24.53.54v4.09zm3.3-2.59c.3 0 .54.24.54.54s-.24.55-.54.55h-1.51v.96h1.51c.3 0 .54.24.54.54s-.24.54-.54.54h-2.05c-.3 0-.54-.24-.54-.54V8.47c0-.3.24-.54.54-.54h2.05c.3 0 .54.24.54.54s-.24.55-.54.55h-1.51v.95h1.51z"/></svg>
+          LINE 諮詢
+        </a>
+        <a href="https://store.twhg.com.tw/TE80" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-7 py-3.5 text-[15px] font-medium rounded-sm border border-white/30 text-white hover:bg-white hover:text-ink transition">看在售物件 ↗</a>
+      </div>
+      <nav aria-label="頁尾導覽" class="flex flex-wrap gap-x-6 gap-y-2 mt-8 text-[14px]">
+        <a href="#services" class="hover:text-orange transition">服務項目</a>
+        <a href="#areas" class="hover:text-orange transition">生活圈行情</a>
+        <a href="about/" class="hover:text-orange transition">關於團隊</a>
+        <a href="#tools" class="hover:text-orange transition">試算工具</a>
+        <a href="notes/" class="hover:text-orange transition">知識文章</a>
+        <a href="videos/" class="hover:text-orange transition">影片</a>
+        <a href="deals/" class="hover:text-orange transition">近期成交</a>
+        <a href="schools/" class="hover:text-orange transition">學區總覽</a>
+        <a href="developers/" class="hover:text-orange transition">建商總覽</a>
+        <a href="#buyers" class="hover:text-orange transition">買方需求</a>
+        <a href="#faq" class="hover:text-orange transition">常見問題</a>
+      </nav>
+      <div class="mt-8"><div class="flex items-center gap-2">
+    <a href="https://www.facebook.com/TWhouseo8" target="_blank" rel="noopener noreferrer" aria-label="澄果團隊 Facebook" title="Facebook" class="w-10 h-10 flex items-center justify-center border rounded-sm transition border-white/25 text-white/70 hover:text-white hover:border-white hover:bg-white/10">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="w-[19px] h-[19px]"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.5-3.91 3.77-3.91 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.78-1.63 1.57v1.89h2.78l-.44 2.91h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94z"/></svg>
+    </a>
+    <a href="https://www.instagram.com/twhouse_o8" target="_blank" rel="noopener noreferrer" aria-label="澄果團隊 Instagram" title="Instagram" class="w-10 h-10 flex items-center justify-center border rounded-sm transition border-white/25 text-white/70 hover:text-white hover:border-white hover:bg-white/10">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-[19px] h-[19px]">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none" /></svg>
+    </a>
+  </div></div>
+    </div>
+    <div class="md:col-span-5">
+      <div id="estimate" class="border border-white/15 rounded-sm p-7 scroll-mt-24">
+  <div class="font-mono text-[12px] tracking-[0.18em] text-orange uppercase mb-2">Free Valuation</div>
+  <h3 class="text-[18px] font-bold text-white">免費估價，也可以只是先問</h3>
+  <p class="text-[14px] leading-[1.85] text-white/55 mt-2">
+    我們用你那一戶所在社區的逐筆實價登錄成交，挑樓層、坪數與車位條件相近的來比，抓出合理的價格區間，並說明判斷依據。
+    <strong class="text-white/80">不收費，也不需要先簽委託。</strong>
+  </p>
+  <p class="text-[14px] leading-[1.85] text-white/55 mt-2">
+    不方便講電話也沒關係，填一下需求，我們會挑你方便的時段聯絡。
+  </p>
+
+  <form id="contactForm" class="mt-6 space-y-4" novalidate>
+    <input type="hidden" name="access_key" value="1ed3ef7d-7db9-47d6-9648-134f82d63a7c" />
+    <input type="hidden" name="subject" value="澄果團隊官網｜客戶諮詢" />
+    <input type="hidden" name="from_name" value="澄果團隊官網" />
+    <!-- 蜜罐欄位：機器人會填，真人看不到，用來擋垃圾訊息 -->
+    <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" />
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block font-mono text-[12px] tracking-wider text-white/50 mb-1.5" for="cf-name">稱呼 <span class="text-orange">*</span></label>
+        <input id="cf-name" name="稱呼" required maxlength="30" class="w-full bg-white/5 border border-white/20 rounded-sm px-4 py-2.5 text-[15px] text-white placeholder-white/35 focus:border-orange focus:bg-white/10 outline-none transition" placeholder="王先生 / 陳小姐" />
+      </div>
+      <div>
+        <label class="block font-mono text-[12px] tracking-wider text-white/50 mb-1.5" for="cf-phone">聯絡電話 <span class="text-orange">*</span></label>
+        <input id="cf-phone" name="聯絡電話" required type="tel" inputmode="tel" maxlength="20"
+          class="w-full bg-white/5 border border-white/20 rounded-sm px-4 py-2.5 text-[15px] text-white placeholder-white/35 focus:border-orange focus:bg-white/10 outline-none transition" placeholder="09xx-xxx-xxx" />
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block font-mono text-[12px] tracking-wider text-white/50 mb-1.5" for="cf-line">LINE ID（選填）</label>
+        <input id="cf-line" name="LINE ID" maxlength="40" class="w-full bg-white/5 border border-white/20 rounded-sm px-4 py-2.5 text-[15px] text-white placeholder-white/35 focus:border-orange focus:bg-white/10 outline-none transition" placeholder="習慣用 LINE 聯絡再填" />
+      </div>
+      <div>
+        <label class="block font-mono text-[12px] tracking-wider text-white/50 mb-1.5" for="cf-email">Email（選填）</label>
+        <input id="cf-email" name="Email" type="email" maxlength="80" class="w-full bg-white/5 border border-white/20 rounded-sm px-4 py-2.5 text-[15px] text-white placeholder-white/35 focus:border-orange focus:bg-white/10 outline-none transition" placeholder="要收書面資料再填" />
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block font-mono text-[12px] tracking-wider text-white/50 mb-1.5" for="cf-type">需求類型</label>
+        <select id="cf-type" name="需求類型" class="w-full bg-white/5 border border-white/20 rounded-sm px-4 py-2.5 text-[15px] text-white placeholder-white/35 focus:border-orange focus:bg-white/10 outline-none transition">
+          <option value="我要賣房" class="text-ink">我要賣房</option><option value="我要買房" class="text-ink">我要買房</option><option value="想先估價" class="text-ink">想先估價</option><option value="換屋規劃" class="text-ink">換屋規劃</option><option value="其他" class="text-ink">其他</option>
+        </select>
+      </div>
+      <div>
+        <label class="block font-mono text-[12px] tracking-wider text-white/50 mb-1.5" for="cf-time">方便聯絡的時段</label>
+        <select id="cf-time" name="方便聯絡時段" class="w-full bg-white/5 border border-white/20 rounded-sm px-4 py-2.5 text-[15px] text-white placeholder-white/35 focus:border-orange focus:bg-white/10 outline-none transition">
+          <option value="都可以" class="text-ink">都可以</option><option value="上午 9-12 點" class="text-ink">上午 9-12 點</option><option value="下午 1-6 點" class="text-ink">下午 1-6 點</option><option value="晚上 6-9 點" class="text-ink">晚上 6-9 點</option><option value="假日" class="text-ink">假日</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 需求類型選「想先估價」或「我要賣房」時才展開。
+         估價要的是社區、樓層、坪數與車位，不先問，就得再來回一輪，
+         每多一次來回就流失一批人。 -->
+    <div id="cf-estimate-fields" hidden class="border-l-2 border-orange/60 pl-5 space-y-4 pt-1">
+      <p class="text-[13px] leading-[1.8] text-white/50">
+        下面四欄填了，我們回電時就能直接給你區間；不確定的可以留空。
+      </p>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block font-mono text-[12px] tracking-wider text-white/50 mb-1.5" for="cf-comm">社區名稱或地址</label>
+          <input id="cf-comm" name="社區或地址" maxlength="60" class="w-full bg-white/5 border border-white/20 rounded-sm px-4 py-2.5 text-[15px] text-white placeholder-white/35 focus:border-orange focus:bg-white/10 outline-none transition" placeholder="例如：美術白天鵝 / 美術東四路690號" />
+        </div>
+        <div>
+          <label class="block font-mono text-[12px] tracking-wider text-white/50 mb-1.5" for="cf-floor">樓層／總樓層</label>
+          <input id="cf-floor" name="樓層" maxlength="20" class="w-full bg-white/5 border border-white/20 rounded-sm px-4 py-2.5 text-[15px] text-white placeholder-white/35 focus:border-orange focus:bg-white/10 outline-none transition" placeholder="例如：12／24" />
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block font-mono text-[12px] tracking-wider text-white/50 mb-1.5" for="cf-ping">權狀坪數</label>
+          <input id="cf-ping" name="權狀坪數" maxlength="20" class="w-full bg-white/5 border border-white/20 rounded-sm px-4 py-2.5 text-[15px] text-white placeholder-white/35 focus:border-orange focus:bg-white/10 outline-none transition" placeholder="例如：38.5 坪" />
+        </div>
+        <div>
+          <label class="block font-mono text-[12px] tracking-wider text-white/50 mb-1.5" for="cf-park">車位</label>
+          <select id="cf-park" name="車位" class="w-full bg-white/5 border border-white/20 rounded-sm px-4 py-2.5 text-[15px] text-white placeholder-white/35 focus:border-orange focus:bg-white/10 outline-none transition">
+            <option value="未選擇" class="text-ink">未選擇</option><option value="有．平面" class="text-ink">有．平面</option><option value="有．機械" class="text-ink">有．機械</option><option value="沒有車位" class="text-ink">沒有車位</option><option value="不確定" class="text-ink">不確定</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <label class="block font-mono text-[12px] tracking-wider text-white/50 mb-1.5" for="cf-msg">想詢問的內容</label>
+      <textarea id="cf-msg" name="詢問內容" rows="3" maxlength="500" class="w-full bg-white/5 border border-white/20 rounded-sm px-4 py-2.5 text-[15px] text-white placeholder-white/35 focus:border-orange focus:bg-white/10 outline-none transition"
+        placeholder="例如：想知道美術館特區三房的行情，預算 1,500 萬左右"></textarea>
+    </div>
+
+    <!-- 個資法第20條第2項：行銷須另行取得同意，預設不勾選 -->
+    <label for="cf-marketing" class="flex items-start gap-2.5 cursor-pointer select-none">
+      <input id="cf-marketing" name="行銷同意" type="checkbox" value="同意"
+        class="mt-[3px] w-4 h-4 shrink-0 accent-[#FD7305] cursor-pointer" />
+      <span class="text-[13px] leading-[1.75] text-white/50">
+        我願意收到澄果團隊的房市行情、新案與活動資訊（不勾選不影響本次諮詢，日後也可隨時來電免費取消）
+      </span>
+    </label>
+
+    <!-- 個資法第7條第4項：同意之舉證責任在蒐集者，隨表單一併送出同意時間 -->
+    <input type="hidden" id="cf-consent-at" name="同意告知事項時間" value="" />
+
+    <button type="submit" id="cf-submit"
+      class="w-full inline-flex items-center justify-center px-7 py-3.5 text-[15px] font-medium rounded-sm bg-orange text-white hover:bg-orangeDeep transition disabled:opacity-50">
+      送出
+    </button>
+
+    <p class="text-[13px] leading-[1.8] text-white/45">
+      送出前會顯示
+      <button type="button" id="cf-privacy-open" class="text-orange/80 hover:text-orange hover:underline">個資蒐集告知事項</button>
+      ，同意後才會送出。
+    </p>
+
+    <p id="cf-status" class="text-[14px] leading-[1.8]" role="status" aria-live="polite"></p>
+  </form>
+</div>
+
+<!-- 個資告知事項 -->
+<div id="cf-privacy" hidden class="fixed inset-0 z-[110] bg-ink/90 flex items-center justify-center p-4 md:p-10">
+  <div class="bg-surface text-ink rounded-sm max-w-2xl w-full max-h-[85vh] overflow-y-auto">
+    <div class="p-8">
+      <h3 class="display text-[20px] mb-5">個人資料蒐集、處理及利用告知事項</h3>
+      <div class="space-y-4 text-[15px] leading-[1.9] text-inkSoft">
+        <p>依《個人資料保護法》第 8 條規定，澄果資產有限公司（以下稱本公司）於蒐集您的個人資料前，謹告知下列事項：</p>
+        <div>
+          <div class="font-bold text-ink mb-1">一、蒐集目的</div>
+          <p>040 行銷、069 契約、類似契約或其他法律關係事務、090 消費者、客戶管理與服務、181 其他經營合於營業登記項目所定之業務。
+             具體而言為不動產仲介服務、客戶管理與服務、行銷業務聯繫，以及回覆您的諮詢需求。</p>
+        </div>
+        <div>
+          <div class="font-bold text-ink mb-1">二、蒐集的個人資料類別</div>
+          <p>C001 辨識個人者（您主動提供的姓名或稱呼、聯絡電話、LINE ID、電子郵件位址）、
+             C002 辨識財務者（您主動提供的預算等資訊），以及您於本表單填寫的需求內容。</p>
+        </div>
+        <div>
+          <div class="font-bold text-ink mb-1">三、利用期間、地區、對象及方式</div>
+          <p>期間：未成交之諮詢資料，保存至最後聯繫日起 2 年；已成交案件之相關資料，保存至契約成立日起 5 年。
+             期限屆至後本公司將刪除或停止處理利用，法令另有規定者從其規定。<br />
+             地區：中華民國境內；惟本公司使用之線上表單服務供應商（Web3Forms）之伺服器可能位於境外，您送出表單即同時同意此項傳輸。<br />
+             對象：本公司及所屬經紀人員；前述線上表單服務供應商（僅作訊息轉寄，不作其他利用）；
+             及您委託本公司進行不動產交易時，為完成該交易所必要之履約協力單位（地政士、金融機構、不動產估價師等）。
+             除上述及法令規定外，非經您同意不會提供予其他第三人。<br />
+             方式：以電話、簡訊、LINE、電子郵件或其他通訊軟體與您聯繫，並於前述蒐集目的範圍內使用。</p>
+        </div>
+        <div>
+          <div class="font-bold text-ink mb-1">四、您得行使的權利</div>
+          <p>依個資法第 3 條，您得向本公司請求查詢、閱覽、製給複製本、補充或更正、停止蒐集處理利用，或請求刪除您的個人資料；
+             本項權利不得預先拋棄，亦不得以特約限制。查詢、閱覽或製給複製本，本公司得酌收必要成本費用。</p>
+          <p class="mt-2">另依個資法第 20 條第 2 項，您得隨時免費表示拒絕接受行銷，本公司於接獲通知後將立即停止利用您的個人資料進行行銷。</p>
+          <p class="mt-2">行使上述權利，請來電 <a href="tel:079766977" class="text-orangeDeep hover:underline">07-9766977</a> 或親洽本公司辦理。</p>
+        </div>
+        <div>
+          <div class="font-bold text-ink mb-1">五、不提供個人資料的影響</div>
+          <p>本表單為選擇性填寫。若不提供聯絡方式，本公司將無法與您聯繫或提供相關服務，但不影響您以電話等其他方式洽詢。</p>
+        </div>
+      </div>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <button type="button" id="cf-privacy-agree"
+          class="inline-flex items-center px-7 py-3 text-[15px] font-medium rounded-sm bg-orange text-white hover:bg-orangeDeep transition">
+          我已閱讀並同意，送出
+        </button>
+        <button type="button" id="cf-privacy-close"
+          class="inline-flex items-center px-7 py-3 text-[15px] font-medium rounded-sm border border-line text-ink hover:bg-paper transition">
+          再想一下
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-6 py-6 font-mono text-[13px] text-white/55 flex flex-wrap gap-x-8 gap-y-1">
+      <span class="text-white/80">台灣房屋 澄果團隊</span>
+      <span>澄果資產有限公司</span>
+      <span>804 高雄市鼓山區青海路416號</span>
+      <span><a href="tel:079766977" class="hover:text-orange transition">07-9766977</a></span>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-6 py-5 font-mono text-[12px] text-white/55 flex flex-wrap gap-x-6 gap-y-1 justify-between">
+      <span>© 2026 澄果資產有限公司　統一編號 91072050　台灣房屋美術青海特許加盟店</span>
+      <span>行情資料來源：內政部不動產交易實價查詢服務網</span>
+    </div>
+  </div>
+</footer>
 
 <script>
-(function(){
-var files={};
-var $=function(s){return document.querySelector(s)};
-var drop=$('#drop'),inp=$('#file');
-drop.onclick=function(){inp.click()};
-drop.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
-['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('over')})});
-['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove('over')})});
-drop.addEventListener('drop',function(e){load(e.dataTransfer.files)});
-inp.onchange=function(){load(inp.files)};
+  /* 聯絡表單：送到 Web3Forms，全程原生 JavaScript */
+  (function () {
+    var form = document.getElementById("contactForm");
+    if (!form) return;
 
-function decode(buf){
-  var enc='UTF-8',t;
-  try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('big5').decode(buf);enc='Big5'}
-  if(t.charCodeAt(0)===0xFEFF)t=t.slice(1);
-  return {text:t,enc:enc};
-}
-function load(list){
-  var arr=Array.prototype.slice.call(list),n=arr.length;
-  if(!n)return;
-  arr.forEach(function(f){
-    var r=new FileReader();
-    r.onload=function(){
-      var d=decode(r.result);
-      var p=Papa.parse(d.text,{header:true,skipEmptyLines:true});
-      files[f.name]={name:f.name,rows:p.data,cols:p.meta.fields||[],size:f.size,enc:d.enc,mtime:f.lastModified};
-      if(--n===0)render();
-    };
-    r.readAsArrayBuffer(f);
-  });
-}
-var POLICY={'Buyer.csv':'含身分證、生日、地址：回傳時濾掉','CaseDataE.csv':'含屋主個資：僅限主管'};
-function fmt(n){return n.toLocaleString('zh-TW')}
-function kb(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.round(b/1024)+' KB'}
-function render(){
-  var names=Object.keys(files).sort();
-  var h='<div class="tw"><table><tr><th>檔案</th><th>筆數</th><th>欄位</th><th>大小</th><th>編碼</th><th>來源檔修改時間</th><th>個資政策</th></tr>';
-  names.forEach(function(k){
-    var f=files[k],pol=POLICY[k];
-    h+='<tr><td>'+esc(k)+'</td><td>'+fmt(f.rows.length)+'</td><td>'+f.cols.length+'</td><td>'+kb(f.size)+'</td><td>'+f.enc+'</td><td>'+new Date(f.mtime).toLocaleString('zh-TW')+'</td><td>'+(pol?'<span class="tag">'+esc(pol)+'</span>':'<span class="tag ok">一般</span>')+'</td></tr>';
-  });
-  h+='</table></div>';
-  var miss=['AICase.csv','Buyer.csv','BuyerTrip.csv','CaseData.csv','AreaBuCom.csv','BuildData.csv'].filter(function(x){return !files[x]});
-  if(miss.length)h+='<div class="note">尚未載入：'+miss.map(esc).join('、')+'</div>';
-  $('#dash').innerHTML=h;
-  tiles();
-  initBuyers();
-}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+    var status = document.getElementById("cf-status");
+    var submit = document.getElementById("cf-submit");
 
-/* 資料夾 */
-var dirH=null,savedH=null,timer=null;
-function fsStatus(t){$('#fsst').textContent=t}
-function idb(mode,fn){return new Promise(function(res,rej){var q=indexedDB.open('k7',1);q.onupgradeneeded=function(){q.result.createObjectStore('h')};q.onerror=function(){rej(q.error)};q.onsuccess=function(){var tx=q.result.transaction('h',mode),r=fn(tx.objectStore('h'));tx.oncomplete=function(){res(r.result)};tx.onerror=function(){rej(tx.error)}}})}
-async function scan(){
-  if(srv)return scanSrv();
-  if(!dirH)return;
-  try{
-    var ch=[],n=0;
-    for await(var e of dirH.entries()){
-      if(e[1].kind!=='file'||!/\.csv$/i.test(e[0]))continue;
-      n++;
-      var f=await e[1].getFile(),o=files[e[0]];
-      if(o&&o.mtime===f.lastModified&&o.size===f.size)continue;
-      ch.push(f);
-    }
-    fsStatus('資料夾 '+dirH.name+'：共 '+n+' 個 CSV，'+(ch.length?'更新 '+ch.length+' 個':'沒有新檔')+'（'+new Date().toLocaleTimeString('zh-TW')+'）');
-    if(ch.length)load(ch);
-  }catch(err){fsStatus('讀取失敗：'+err.message)}
-}
-function canPick(){var fr=false;try{fr=window.self!==window.top}catch(e){fr=true}return 'showDirectoryPicker' in window&&!fr}
-async function pick(){
-  if(!canPick()){$('#fsdir').click();return}
-  try{dirH=await window.showDirectoryPicker()}catch(e){fsStatus(e.name==='AbortError'?'已取消':'無法記住資料夾：'+e.message);return}
-  try{await idb('readwrite',function(s){return s.put(dirH,'dir')})}catch(e){}
-  $('#fsres').hidden=true;$('#fsre').hidden=false;
-  scan();
-}
-async function resume(){
-  try{var h=await idb('readonly',function(s){return s.get('dir')});if(h){savedH=h;$('#fsres').textContent='沿用上次的資料夾：'+h.name;$('#fsres').hidden=false}}catch(e){}
-}
-async function reuse(){
-  try{if(await savedH.requestPermission({mode:'read'})==='granted'){dirH=savedH;$('#fsres').hidden=true;$('#fsre').hidden=false;scan()}else fsStatus('未取得資料夾權限')}catch(e){fsStatus('無法沿用：'+e.message)}
-}
-$('#fsbar').hidden=false;
-if(canPick())resume();
-else{$('#fsauto').parentNode.hidden=true;fsStatus('此預覽環境需每次重新選擇資料夾')}
-$('#fsdir').onchange=function(){
-  var all=Array.prototype.slice.call(this.files),ch=[],n=0;
-  all.forEach(function(f){
-    var p=(f.webkitRelativePath||'').split('/');
-    if(p.length!==2||!/\.csv$/i.test(f.name))return;
-    n++;
-    var o=files[f.name];
-    if(o&&o.mtime===f.lastModified&&o.size===f.size)return;
-    ch.push(f);
-  });
-  fsStatus('資料夾：共 '+n+' 個 CSV，'+(ch.length?'更新 '+ch.length+' 個':'沒有新檔')+'（'+new Date().toLocaleTimeString('zh-TW')+'）');
-  if(ch.length)load(ch);
-  this.value='';
-};
-$('#fspick').onclick=pick;$('#fsre').onclick=scan;$('#fsres').onclick=reuse;
-function setTimer(){
-  clearInterval(timer);timer=null;
-  var s=Math.max(5,num($('#fsint').value)||30);
-  try{localStorage.setItem('k7set',JSON.stringify({s:s}))}catch(e){}
-  if($('#fsauto').checked)timer=setInterval(scan,s*1000);
-}
-try{var sv=JSON.parse(localStorage.getItem('k7set')||'{}');if(sv.s)$('#fsint').value=sv.s}catch(e){}
-$('#fsauto').addEventListener('input',setTimer);
-$('#fsint').addEventListener('input',setTimer);
-/* 本機伺服器 */
-var srv=false;
-async function scanSrv(){
-  try{
-    var r=await fetch('/api/csv-list',{cache:'no-store'}),j=await r.json(),ch=[];
-    if(j.error){fsStatus('無法讀取資料夾 '+j.dir+'：'+j.error+'（下一輪再試）');return}
-    for(var i=0;i<j.files.length;i++){
-      var it=j.files[i],o=files[it.name];
-      if(o&&o.mtime===it.mtime&&o.size===it.size)continue;
-      var b=await (await fetch('/api/csv/'+encodeURIComponent(it.name),{cache:'no-store'})).blob();
-      ch.push(new File([b],it.name,{lastModified:it.mtime}));
-    }
-    fsStatus('本機資料夾 '+j.dir+'：共 '+j.files.length+' 個 CSV，'+(ch.length?'更新 '+ch.length+' 個':'沒有新檔')+'（'+new Date().toLocaleTimeString('zh-TW')+'）');
-    if(ch.length)load(ch);
-  }catch(err){fsStatus('本機伺服器讀取失敗：'+err.message)}
-}
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))fetch('/api/csv-list',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
-  if(!j||!j.files)return;
-  srv=true;
-  $('#fsbar').hidden=false;$('#fsauto').parentNode.hidden=false;$('#fsauto').checked=true;
-  $('#fspick').hidden=true;$('#fsres').hidden=true;$('#fsre').hidden=false;$('#drop').hidden=true;
-  setTimer();scanSrv();
-}).catch(function(){});
-/* 庫存 */
-var sk={tab:0,store:'',emp:'',area:'',q:'',open:{}};
-var cdMap=null,cdFor=null,phMap=null,phFor=null;
-function cdOf(c){
-  var t=files['CaseData.csv'];
-  if(!t)return null;
-  if(cdFor!==t){cdFor=t;cdMap={};t.rows.forEach(function(r){cdMap[r['識別碼']]=r})}
-  return cdMap[c['識別碼']]||null;
-}
-function dayDiff(c){
-  var e=endOf(c),d=e?new Date(e):null;
-  if(!d||isNaN(d))return null;
-  var t=new Date();t.setHours(0,0,0,0);
-  return Math.round((d-t)/864e5);
-}
-function dueTag(c){
-  var d=dayDiff(c);
-  if(d===null||d<-14||d>14)return null;
-  return d<0?{t:'已到期 '+(-d)+' 天',k:'red'}:{t:d===0?'今天到期':d+' 天後到期',k:'org'};
-}
-function stotal(c){return (c['委託狀態']||'')+(c['澄果委託狀態']||'')}
-function stockInfo(){
-  var A=files['AICase.csv'];
-  if(!A)return null;
-  var rows=[],ex={'售出':0,'過期':0,'不賣':0};
-  dedupe(A.rows).filter(isCase).forEach(function(c){
-    var s=stotal(c);
-    if(/售出/.test(s)){ex['售出']++;return}
-    if(/不賣/.test(s)){ex['不賣']++;return}
-    if(/過期/.test(s)){var d=dayDiff(c);if(d!==null&&d<0&&d>=-14){rows.push(c);return}ex['過期']++;return}
-    rows.push(c);
-  });
-  return {rows:rows,ex:ex};
-}
-function stockRows(){var i=stockInfo();return i?i.rows:null}
-function bySq(a,z){
-  var x=a['社區編號']||'~',y=z['社區編號']||'~';
-  if(x!==y)return x<y?-1:1;
-  var m=a['建號']||'',n=z['建號']||'';
-  return m<n?-1:m>n?1:0;
-}
-function latestBy(rows){
-  var m={};
-  rows.forEach(function(c){
-    var k=(c['地址']||'').replace(/\s+/g,'')||('#'+c['識別碼']),o=m[k];
-    if(!o||num(c['識別碼'])>num(o['識別碼']))m[k]=c;
-  });
-  return Object.keys(m).map(function(k){return m[k]});
-}
-function soldT(c){var r=cdOf(c),t=r?new Date(r['成交日期']).getTime():0;return isNaN(t)?0:t}
-function phones(c){
-  var E=files['CaseDataE.csv'];
-  if(!E)return [];
-  if(phFor!==E){phFor=E;phMap={};E.rows.forEach(function(r){phMap[r['識別碼']]=[r['電話1'],r['電話2']].map(function(x){return (x||'').replace(/\D/g,'')}).filter(Boolean)})}
-  return phMap[c['識別碼']]||[];
-}
-function hasMandate(t){
-  var A=files['AICase.csv'].rows,tp=phones(t);
-  if(!t['社區編號']||!t['建號']||!tp.length)return false;
-  return A.some(function(c){
-    if(!isCase(c)||c['社區編號']!==t['社區編號']||c['建號']!==t['建號'])return false;
-    if(/售出|過期|不賣/.test(stotal(c)))return false;
-    return phones(c).some(function(p){return tp.indexOf(p)>=0});
-  });
-}
-function tabRows(t){
-  var A=files['AICase.csv'].rows;
-  if(t===0){
-    var rows=stockInfo().rows.slice().sort(bySq);
-    return rows.filter(dueTag).concat(rows.filter(function(c){return !dueTag(c)}));
-  }
-  if(t===1)return latestBy(A.filter(function(c){return /^CTFU/.test(c['物件編號']||'')&&!/售出/.test(stotal(c))})).sort(bySq);
-  return dedupe(A).filter(function(c){return /售出/.test(stotal(c))}).sort(function(a,z){return soldT(z)-soldT(a)||bySq(a,z)});
-}
-function storeOf(e){return (emp(e)||{}).store||'（未分店）'}
-function empCmp(a,z){
-  var la=(emp(a)||{}).left?1:0,lz=(emp(z)||{}).left?1:0;
-  if(la!==lz)return la-lz;
-  var x=(emp(a)||{}).id||'~',y=(emp(z)||{}).id||'~';
-  return x<y?-1:x>y?1:(a<z?-1:a>z?1:0);
-}
-var AREAS=['美術館','農十六','瑞豐巨蛋','中都','內惟','外商圈','透天車墅','公寓','店面'];
-function areaCat(c){
-  var t=c['建物類型']||'';
-  if((c['投資或裝潢']||'')==='店面')return '店面';
-  if(/透天|車墅/.test(t))return '透天車墅';
-  if(/公寓/.test(t))return '公寓';
-  if(/大樓/.test(t)){var s=c['商圈']||'';return AREAS.slice(0,5).indexOf(s)>=0?s:'外商圈'}
-  return '';
-}
-function passes(c){
-  if(sk.area&&areaCat(c)!==sk.area)return false;
-  var es=[c['業務1'],c['業務2']].filter(Boolean);
-  if(sk.emp&&es.indexOf(sk.emp)<0)return false;
-  if(sk.store&&!es.some(function(e){return storeOf(e)===sk.store}))return false;
-  if(sk.q){
-    var q=sk.q.toLowerCase(),s=[c['物件編號'],c['建案'],addr(c),c['社區編號'],c['商圈'],c['業務1'],c['業務2']].join(' ').toLowerCase();
-    if(s.indexOf(q)<0)return false;
-  }
-  return true;
-}
-function n1(x){return num(x)?num(x).toFixed(1)+' 坪':''}
-function stripCity(a){return (a||'').replace(/^[一-龥]{1,3}[市縣][一-龥]{1,3}?[區鄉鎮市]/,'')}
-function detailHtml(c){
-  var r=cdOf(c)||{},ag=ageOf(c),bd=bdOf(c)||{};
-  var f=[['地址',stripCity(addr(c))],['開價',num(c['開價'])?num(c['開價'])+' 萬':''],['底價',num(c['底價'])?num(c['底價'])+' 萬':''],
-    ['格局',[c['房'],c['廳'],c['衛']].filter(Boolean).join('')],['建物類型',c['建物類型']],['主建物',n1(c['主建物'])],['附屬',n1(c['附屬'])],['公設',n1(c['公設'])],
-    ['車位',[num(c['車位數量'])?num(c['車位數量'])+' 個':'',parkTxt(c)].filter(Boolean).join('　')],['屋齡',ag!==null?ag.toFixed(1)+' 年':''],['朝向',c['朝向']],
-    ['委託狀態',c['委託狀態']],['澄果委託狀態',c['澄果委託狀態']],['委託期間',r['委託起始日']||r['委託結束日']?(r['委託起始日']||'')+' ～ '+(r['委託結束日']||''):''],['成交日期',r['成交日期']],
-    ['案件來源',r['案件來源']],['建檔日期',r['建檔日期']],['房屋現況',c['房屋現況']],['租約到期日',c['租約到期日']],['租金',num(c['租金'])?num(c['租金'])+'':''],
-    ['特點',[c['特點1'],c['特點2'],c['特點3']].filter(Boolean).join('、')],['心態',c['心態']],['投資或裝潢',c['投資或裝潢']],['重大交安',c['重大交安']],
-    ['社區編號',c['社區編號']],['建號',c['建號']],['建設公司',c['建設公司']],['國小／國中',[c['國小'],c['國中']].filter(Boolean).join('／')]];
-  return '<div class="info" style="margin:0"><dl>'+f.filter(function(x){return x[1]&&x[1]!=='0'}).map(function(x){return '<div'+(x[0]==='地址'?' class="wide"':'')+'><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl></div>';
-}
-function rowHtml(c,t){
-  var id=c['物件編號']||'',tag='',cls='';
-  if(t===0){var d=dueTag(c);if(d)tag='<br><span class="'+d.k+'">'+d.t+'</span>'}
-  if(t===1&&hasMandate(c)){cls=' has';tag='<br><span class="red">已有委託</span>'}
-  if(t===2){var r=cdOf(c);if(r&&r['成交日期'])tag='<br><span class="gry">成交 '+esc(r['成交日期'])+'</span>'}
-  var open=!!sk.open[c['識別碼']];
-  return '<tr class="row'+cls+'" data-id="'+esc(c['識別碼'])+'"><td>'+(isCase(c)?'<a href="'+LINK+encodeURIComponent(id)+'" target="_blank" rel="noopener">'+esc(id)+'</a>':esc(id))+tag+'</td><td>'+(c['業務1']?nmH(c['業務1']):'')+'</td><td>'+(c['業務2']?nmH(c['業務2']):'')+'</td><td>'+esc(c['商圈']||'')+'</td><td>'+esc(c['建案']||'（無社區）')+'</td><td>'+n1(c['權狀'])+'</td><td>'+n1(c['主建物'])+'</td><td>'+esc((c['車位數量']||'0')+' 個')+(parkTxt(c)?'<span class="mut">'+esc(parkTxt(c))+'</span>':'')+'</td></tr><tr class="dt"'+(open?'':' hidden')+'><td colspan="8">'+(open?detailHtml(c):'')+'</td></tr>';
-}
-var cur=[];
-function renderList(){
-  var rows=tabRows(sk.tab).filter(passes);
-  cur=rows;
-  var note='';
-  if(sk.tab===1&&!files['CaseDataE.csv'])note='<div class="note">要用電話比對「已有委託」，請載入 CaseDataE.csv（只用來比對，不會顯示電話）。</div>';
-  if(sk.tab===0&&!files['CaseData.csv'])note='<div class="note">載入 CaseData.csv 後，才能把已到期、即將到期 14 天的案件排在最上面。</div>';
-  var h=note+'<p class="sub" style="margin:6px 0">共 '+rows.length+' 件（點一下列展開詳細資料，再點一下收合）</p>';
-  h+=rows.length?'<div class="tw2"><table class="lst"><thead><tr><th>物件編號</th><th>業務1</th><th>業務2</th><th>商圈</th><th>社區</th><th>權狀</th><th>主建物</th><th>車位數量／型態</th></tr></thead><tbody>'+rows.map(function(c){return rowHtml(c,sk.tab)}).join('')+'</tbody></table></div>':'<p class="empty">沒有符合的案件。</p>';
-  $('#slist').innerHTML=h;
-  var tb=$('#slist').querySelector('tbody');
-  if(tb)tb.onclick=function(e){
-    if(e.target.closest('a'))return;
-    var tr=e.target.closest('tr.row');
-    if(!tr)return;
-    var d=tr.nextElementSibling,id=tr.getAttribute('data-id');
-    d.hidden=!d.hidden;
-    sk.open[id]=!d.hidden;
-    if(!d.hidden){
-      var c=cur.filter(function(x){return x['識別碼']===id})[0];
-      d.firstChild.innerHTML=c?detailHtml(c):'';
-    }
-  };
-}
-function statsHtml(){
-  var si=stockInfo(),rows=si.rows,ex=si.ex,n=rows.length,sum=0,up=0,un=0,e14=0,s14=0;
-  rows.forEach(function(c){
-    var p=num(c['開價']),w=num(c['權狀']);sum+=p;if(w>0){up+=p/w;un++}
-    var d=dayDiff(c);if(d!==null){if(d<0&&d>=-14)e14++;else if(d>=0&&d<=14)s14++}
-  });
-  var by=function(f){var m={};rows.forEach(function(c){var k=f(c);m[k]=(m[k]||0)+1});return m};
-  var band=function(c){var p=num(c['開價']);return p<1000?'1000 萬以下':p<1500?'1000–1500 萬':p<2000?'1500–2000 萬':p<3000?'2000–3000 萬':'3000 萬以上'};
-  var ord=['1000 萬以下','1000–1500 萬','1500–2000 萬','2000–3000 萬','3000 萬以上'],hasEnd=!!files['CaseData.csv'];
-  var kp=function(t,v,s){return '<div class="kpi"><span>'+t+'</span><b>'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'};
-  var h='<div class="kpis">'+kp('庫存件數',n+' 件','已排除 售出 '+ex['售出']+'、過期 '+ex['過期']+'、不賣 '+ex['不賣'])+kp('總開價',(sum/10000).toFixed(2)+' 億')+kp('平均開價',n?Math.round(sum/n)+' 萬':'—')+kp('平均單價',un?(up/un).toFixed(1)+' 萬/坪':'—','以權狀坪數計算')+kp('即將到期（14 天內）',hasEnd?s14+' 件':'—',hasEnd?'':'載入 CaseData.csv 才有')+kp('已到期（14 天內）',hasEnd?e14+' 件':'—',hasEnd?'':'載入 CaseData.csv 才有')+'</div>';
-  var g=bars('依承辦業務',by(function(c){return c['業務1']||'（未填）'}),null,function(k){return k==='（未填）'?k:nmH(k)});
-  if(empInfo())g+=bars('依店別',by(function(c){return c['業務1']?storeOf(c['業務1']):'（未分店）'}));
-  g+=bars('依商圈',by(function(c){return c['商圈']||'（未填）'}));
-  g+=bars('依建物類型',by(function(c){return c['建物類型']||'（未填）'}));
-  g+=bars('依價格帶',by(band),ord);
-  g+=bars('依委託狀態',by(function(c){return c['委託狀態']||'（未填）'}));
-  return h+'<div class="g2">'+g+'</div>';
-}
-function bars(title,m,order,fmt){
-  var k=order?order.filter(function(x){return m[x]}):Object.keys(m).sort(function(a,z){return m[z]-m[a]}),mx=1;
-  k.forEach(function(x){if(m[x]>mx)mx=m[x]});
-  return '<div class="box"><h3>'+title+'</h3>'+k.map(function(x){return '<div class="br"><span>'+(fmt?fmt(x):esc(x))+'</span><div class="tr"><i style="width:'+Math.round(m[x]/mx*100)+'%"></i></div><b>'+m[x]+'</b></div>'}).join('')+'</div>';
-}
-function drawStock(){
-  if(!files['AICase.csv']){
-    $('#stabs').innerHTML='';$('#sbar').innerHTML='';
-    $('#slist').innerHTML='<p class="empty">需要先載入 AICase.csv。</p>';
-    return;
-  }
-  var T=['庫存一覽表','追蹤一覽表','售出一覽表','統計儀表'];
-  $('#stabs').innerHTML=T.map(function(x,i){return '<button type="button" role="tab" data-t="'+i+'" aria-selected="'+(sk.tab===i)+'">'+x+'</button>'}).join('');
-  Array.prototype.forEach.call($('#stabs').querySelectorAll('button'),function(b){b.onclick=function(){sk.tab=+b.getAttribute('data-t');drawStock()}});
-  if(sk.tab===3){
-    $('#sbar').innerHTML='';
-    $('#slist').innerHTML=statsHtml();
-    return;
-  }
-  var base=tabRows(sk.tab),hasEmp=!!empInfo(),ss={},es={};
-  var ac={};
-  base.forEach(function(c){var k=areaCat(c);if(k)ac[k]=(ac[k]||0)+1});
-  var ao='<option value="">全部商圈</option>'+AREAS.map(function(k){return '<option value="'+k+'"'+(k===sk.area?' selected':'')+'>'+k+'（'+(ac[k]||0)+'）</option>'}).join('');
-  base.forEach(function(c){[c['業務1'],c['業務2']].forEach(function(e){if(!e)return;ss[storeOf(e)]=1;if(!sk.store||storeOf(e)===sk.store)es[e]=1})});
-  var so='<option value="">全部店別</option>'+Object.keys(ss).sort().map(function(k){return '<option value="'+esc(k)+'"'+(k===sk.store?' selected':'')+'>'+esc(k)+'</option>'}).join('');
-  var eo='<option value="">全部業務</option>'+Object.keys(es).sort(empCmp).map(function(e){return '<option value="'+esc(e)+'"'+((emp(e)||{}).left?' class="red"':'')+(e===sk.emp?' selected':'')+'>'+esc(nm(e))+'</option>'}).join('');
-  $('#sbar').innerHTML='<label>商圈<select id="sar">'+ao+'</select></label><label>店別<select id="sst"'+(hasEmp?'':' disabled')+'>'+(hasEmp?so:'<option>（未載入含店別的員工檔）</option>')+'</select></label><label>業務<select id="sem">'+eo+'</select></label><label>找案件（社區、地址、物件編號、業務）<input id="sq" class="srch" type="search" value="'+esc(sk.q)+'"></label>';
-  $('#sar').onchange=function(){sk.area=this.value;drawStock()};
-  $('#sst').onchange=function(){sk.store=this.value;sk.emp='';drawStock()};
-  $('#sem').onchange=function(){sk.emp=this.value;renderList()};
-  $('#sq').oninput=function(){sk.q=this.value;renderList()};
-  renderList();
-}
-/* views */
-var TITLES=['','同步儀表板（資料來源設定）','買方','庫存儀表板'];
-function view(n){
-  $('#home').hidden=n!==0;$('#back').hidden=n===0;
-  $('#p1').hidden=n!==1;$('#p2').hidden=n!==2;$('#p3').hidden=n!==3;
-  $('#vt').textContent=TITLES[n];
-  if(n===0)tiles();
-  if(n===3)drawStock();
-}
-function tiles(){
-  var k=Object.keys(files).length,b=files['Buyer.csv'];
-  $('#s1').textContent=k?'已載入 '+k+' 個檔案':'尚未載入檔案，點進去設定來源';
-  $('#s2').textContent=b?'買方 '+b.rows.length+' 筆':'需要先載入 Buyer.csv';
-  var sr=stockRows();
-  $('#s3').textContent=sr?'庫存 '+sr.length+' 件':'需要先載入 AICase.csv';
-  if(!$('#p3').hidden)drawStock();
-}
-$('#go1').onclick=function(){view(1)};
-$('#go2').onclick=function(){view(2)};
-$('#go3').onclick=function(){view(3)};
-$('#bk').onclick=function(){view(0)};
-view(0);
+    /* 需求類型選到估價或賣房時，展開估價需要的欄位。
+       先問社區、樓層、坪數與車位，回電時就能直接給區間，
+       不用再來回一輪。帶 #estimate 進站的也直接幫他展開。 */
+    (function () {
+      var type = document.getElementById("cf-type");
+      var extra = document.getElementById("cf-estimate-fields");
+      if (!type || !extra) return;
+      var fields = extra.querySelectorAll("input, select, textarea");
+      function sync() {
+        var v = type.value;
+        var on = (v === "想先估價" || v === "我要賣房" || v === "換屋規劃");
+        if (on) extra.removeAttribute("hidden");
+        else extra.setAttribute("hidden", "");
+        /* 收合時把欄位停用，買方的詢問信就不會多出四個空欄位 */
+        for (var i = 0; i < fields.length; i++) fields[i].disabled = !on;
+      }
+      type.addEventListener("change", sync);
+      /* 從文章或其他頁面連 #estimate 過來的，預設就是要估價 */
+      if (location.hash === "#estimate") {
+        type.value = "想先估價";
+        var box = document.getElementById("estimate");
+        if (box) setTimeout(function () { box.scrollIntoView({ block: "start" }); }, 60);
+      }
+      sync();
+    })();
+    var modal = document.getElementById("cf-privacy");
+    var agreed = false;          // 這次工作階段是否已同意告知事項
+    var pendingSubmit = false;   // 是否因為要看告知事項而暫停送出
 
-/* 我的買方 */
-var sel=null;
-function num(s){var m=String(s||'').match(/[\d.]+/);return m?parseFloat(m[0]):0}
-function ready(){return files['AICase.csv']&&files['Buyer.csv']}
-function initBuyers(){
-  $('#needfiles').hidden=!!ready();
-  $('#mb').hidden=!ready();
-  if(!ready())return;
-  buildStores();
-  fillEmp();
-  var pt=checkedTypes();
-  buildTypes();
-  drawList(true,pt);
-}
-function empCounts(){var o={};files['Buyer.csv'].rows.forEach(function(b){var e=b['員工姓名'];if(e)o[e]=(o[e]||0)+1});return o}
-function empInfo(){
-  var skip={'CaseData.csv':1,'CaseDataE.csv':1,'AreaBuCom.csv':1,'BuildData.csv':1,'AICase.csv':1,'Buyer.csv':1,'BuyerTrip.csv':1},m=null;
-  Object.keys(files).forEach(function(k){
-    if(m||skip[k])return;
-    var f=files[k],nc=['員工姓名','姓名'].filter(function(c){return f.cols.indexOf(c)>=0})[0],sc=['店別','店名','門市'].filter(function(c){return f.cols.indexOf(c)>=0})[0];
-    if(nc&&sc){
-      var dc=['離職日','離職日期'].filter(function(c){return f.cols.indexOf(c)>=0})[0],
-          fc=f.cols.indexOf('離職')>=0?'離職':'',
-          tc=f.cols.filter(function(c){return /狀態|在職|離職|在離/.test(c)&&c!=='離職'&&!/日/.test(c)}),
-          now=new Date();
-      m={};
-      f.rows.forEach(function(r){
-        if(!r[nc])return;
-        var left=/離職/.test(r[sc]||'');
-        if(dc&&r[dc]){var d=new Date(r[dc]);left=left||isNaN(d)||d<=now}
-        if(fc&&r[fc]&&['0','否','N','n','false','False'].indexOf(r[fc])<0)left=true;
-        tc.forEach(function(c){if(/離職|已離|離退/.test(r[c]||''))left=true});
-        m[r[nc]]={store:/離職/.test(r[sc]||'')?'':(r[sc]||''),left:left,id:r['員工編號']||''};
-      });
+    function openModal(pending) {
+      pendingSubmit = !!pending;
+      modal.removeAttribute("hidden");
+      document.body.style.overflow = "hidden";
     }
-  });
-  return m;
-}
-function buildStores(){
-  var m=empInfo(),sel=$('#store'),cs=sel.value;
-  if(!m){sel.innerHTML='<option value="">（未載入含店別的員工檔）</option>';sel.disabled=true;return}
-  sel.disabled=false;
-  var s={};
-  Object.keys(empCounts()).forEach(function(e){var x=emp(e),st=(x&&x.store)||'（未分店）';s[st]=(s[st]||0)+1});
-  sel.innerHTML='<option value="">全部店別</option>'+Object.keys(s).sort(function(a,z){var w=function(x){return x==='離職'?2:(x==='（未分店）'?1:0)};return w(a)-w(z)||(a<z?-1:a>z?1:0)}).map(function(k){return '<option value="'+esc(k)+'">'+esc(k)+'（'+s[k]+' 人）</option>'}).join('');
-  if(cs&&s[cs])sel.value=cs;
-}
-function emp(e){
-  var m=empInfo();
-  if(!m)return null;
-  if(m[e])return m[e];
-  if(e.length<3)return null;
-  var c=Object.keys(m).filter(function(k){
-    if(k.length!==e.length||k[0]!==e[0])return false;
-    var d=0;for(var i=0;i<k.length;i++)if(k[i]!==e[i])d++;
-    return d===1;
-  });
-  return c.length===1?m[c[0]]:null;
-}
-function nm(e){var x=emp(e);return e+(x&&x.left?'(已離職)':'')}
-function nmH(e){var x=emp(e);return x&&x.left?'<span class="red">'+esc(e)+'(已離職)</span>':esc(e)}
-function tint(){var s=$('#emp'),o=s.selectedOptions&&s.selectedOptions[0];if(s.classList)s.classList.toggle('redsel',!!(o&&/已離職/.test(o.textContent)))}
-$('#emp').addEventListener('input',tint);
-function fillEmp(){
-  var m=empInfo(),cs=$('#store').value,emps=empCounts(),cur=$('#emp').value;
-  var names=Object.keys(emps).filter(function(e){return !m||!cs||((emp(e)||{}).store||'（未分店）')===cs}).sort(function(a,z){
-    var la=(emp(a)||{}).left?1:0,lz=(emp(z)||{}).left?1:0;
-    if(la!==lz)return la-lz;
-    var x=(emp(a)||{}).id||'~',y=(emp(z)||{}).id||'~';
-    return x<y?-1:x>y?1:(a<z?-1:a>z?1:0);
-  });
-  $('#emp').innerHTML=names.map(function(e){return '<option value="'+esc(e)+'"'+((emp(e)||{}).left?' class="red"':'')+'>'+esc(nm(e))+'（'+emps[e]+'）</option>'}).join('');
-  if(cur&&names.indexOf(cur)>=0)$('#emp').value=cur;
-  tint();
-}
-$('#store').addEventListener('input',function(){fillEmp();drawList()});
-var curB=null;
-['#emp','#active'].forEach(function(s){$(s).addEventListener('input',function(){drawList()})});
-['#bfl','#afl','#gfl','#hideExp','#incTrack'].forEach(function(s){$(s).addEventListener('input',function(){if(curB)showMatch(curB)})});
-function checkedTypes(){return Array.prototype.map.call($('#typebar').querySelectorAll('input:checked'),function(i){return i.value})}
-function setTypes(arr){Array.prototype.forEach.call($('#typebar').querySelectorAll('input'),function(i){i.checked=arr.indexOf(i.value)>=0})}
-function buildTypes(){
-  var s={};
-  files['AICase.csv'].rows.forEach(function(c){if(c['建物類型'])s[c['建物類型']]=1});
-  files['Buyer.csv'].rows.forEach(function(b){if(b['建物型態'])s[b['建物型態']]=1});
-  $('#typebar').innerHTML='<span class="sub" style="margin:0">建物類型</span>'+Object.keys(s).sort().map(function(t){return '<label class="chk"><input type="checkbox" value="'+esc(t)+'">'+esc(t)+'</label>'}).join('');
-  Array.prototype.forEach.call($('#typebar').querySelectorAll('input'),function(i){i.addEventListener('input',function(){if(curB)showMatch(curB)})});
-}
-function grp(b){var d=b['動態']||'';if(/手續中/.test(d))return 2;if(/成交/.test(d))return 3;return d==='斡旋中'?0:1}
-function bt(b){var t=new Date(b['建檔日期']).getTime();return isNaN(t)?0:t}
-function myBuyers(){
-  var e=$('#emp').value,act=$('#active').checked;
-  return files['Buyer.csv'].rows.filter(function(b){
-    if(b['員工姓名']!==e)return false;
-    if(act&&grp(b)===1&&['持續看屋',''].indexOf(b['動態'])<0)return false;
-    return true;
-  }).sort(function(a,z){return grp(a)-grp(z)||bt(z)-bt(a)||num(z['識別碼'])-num(a['識別碼'])});
-}
-function areas(b){return [b['區域１'],b['區域２'],b['區域３']].filter(Boolean)}
-function infoHtml(b){
-  var o=offers(b).latest,nz=function(x){return x&&x!=='0'?x:''};
-  var rows=[['姓名',b['姓名']],['動態',b['動態']],['建檔日期',b['建檔日期']],['買方來源',b['買方來源']],
-    ['預算',num(b['預算'])?num(b['預算'])+' 萬':''],['自備款',num(b['自備款'])?num(b['自備款'])+' 萬':''],
-    ['區域',areas(b).join('、')],['建物型態',b['建物型態']],['主建物',num(b['主建物'])?num(b['主建物'])+' 坪':''],
-    ['房／衛',[nz(b['房']),nz(b['衛'])].filter(Boolean).join('／')],['屋齡',num(b['屋齡'])?num(b['屋齡'])+' 年':''],
-    ['車位',num(b['車位數量'])?num(b['車位數量'])+' 個 '+(b['車位型態']||''):''],
-    ['標籤',[b['標籤１'],b['標籤２'],b['標籤３']].filter(Boolean).join('、')],['投資或裝潢',b['投資或裝潢']],['急迫度',b['急迫度']],
-    ['住哪',b['住哪']],['公司',b['公司']],['需求',b['需求']],['說明',b['說明']]];
-  return '<div class="info"><h2>買方基本資訊'+(b['動態']==='斡旋中'?' <span class="red">斡旋'+(o?' 到期 '+o.exp:'')+'</span>':'')+'</h2><dl>'+rows.filter(function(r){return r[1]}).map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd></div>'}).join('')+'</dl></div>';
-}
-function drawList(keep,pt){
-  var prev=keep&&curB?curB['識別碼']:null,st=keep?$('#blist').scrollTop:0,bs=myBuyers();curB=null;
-  var last=-1;
-  $('#blist').innerHTML=bs.length?bs.map(function(b,i){
-    var g=grp(b),hd='';
-    if(g!==last){hd=(last>=0?'</details>':'')+'<details'+(g<2?' open':'')+'><summary class="sec">'+['斡旋中','買方（建檔日期新到舊）','手續中','成交買方'][g]+'（'+bs.filter(function(x){return grp(x)===g}).length+'）</summary>';last=g}
-    return hd+'<button class="buyer" data-i="'+i+'" aria-pressed="false">'+esc(b['姓名']||'（未填姓名）')+(b['動態']==='斡旋中'?' <span class="red">斡旋'+(offers(b).latest?' 到期 '+offers(b).latest.exp:'')+'</span>':'')+'<small>預算 '+(num(b['預算'])||'未填')+' 萬｜'+esc(areas(b).join('、')||'區域未填')+'｜'+esc(b['動態']||'未填動態')+'｜建檔 '+esc(b['建檔日期']||'未填')+'</small></button>';
-  }).join('')+'</details>':'<p class="empty">此業務沒有符合條件的買方。</p>';
-  $('#res').innerHTML='<p class="empty">從左邊選一位買方。</p>';
-  Array.prototype.forEach.call($('#blist').querySelectorAll('.buyer'),function(el){
-    el.onclick=function(){
-      Array.prototype.forEach.call($('#blist').querySelectorAll('.buyer'),function(x){x.setAttribute('aria-pressed','false')});
-      el.setAttribute('aria-pressed','true');
-      curB=bs[+el.dataset.i];setTypes(curB['建物型態']?[curB['建物型態']]:[]);showMatch(curB);
-    };
-  });
-  if(prev){
-    var k=-1;
-    bs.forEach(function(x,i){if(x['識別碼']===prev)k=i});
-    if(k>=0){
-      var el=$('#blist').querySelector('.buyer[data-i="'+k+'"]');
-      if(el){el.setAttribute('aria-pressed','true');var d=el.closest('details');if(d)d.open=true;curB=bs[k];setTypes(pt||[]);showMatch(curB)}
+    function closeModal() {
+      modal.setAttribute("hidden", "");
+      document.body.style.overflow = "";
     }
-    $('#blist').scrollTop=st;
-  }
-}
-var LINK='https://www.twhg.com.tw/buy/';
-function newer(a,z){var x=new Date(a.date),y=z&&new Date(z.date);return !z||x>y||(+x===+y&&a.rid>z.rid)}
-function offers(b){
-  var out={byProp:{},latest:null},t=files['BuyerTrip.csv'];
-  if(!t)return out;
-  t.rows.forEach(function(r){
-    if(r['買方編號']!==b['識別碼']||r['服務行程']!=='機會-斡旋')return;
-    var n=r['其他說明']||'',e=n.match(/到期日：([\d\/]+)/),p=n.match(/斡旋總價：([\d.]+)/);
-    var o={date:r['日期'],exp:e?e[1]:'',price:p?p[1]:'',id:r['物件編號']||'',rid:num(r['識別碼'])};
-    if(o.id&&o.id!=='CTFU'&&newer(o,out.byProp[o.id]))out.byProp[o.id]=o;
-    if(o.exp&&newer(o,out.latest))out.latest=o;
-  });
-  return out;
-}
-function offTxt(o){
-  var t=new Date();t.setHours(0,0,0,0);
-  return (o.price?' 總價 '+o.price+' 萬':'')+(o.exp?'｜到期 '+o.exp+(new Date(o.exp)<t?'（已到期）':''):'');
-}
-function viewed(b){
-  var o={},t=files['BuyerTrip.csv'];
-  if(!t)return o;
-  t.rows.forEach(function(r){
-    var id=r['物件編號'];
-    if(r['買方編號']!==b['識別碼']||!/^帶看/.test(r['服務行程']||'')||!id||id==='CTFU')return;
-    o[id]=o[id]||[];
-    if(o[id].indexOf(r['日期'])<0)o[id].push(r['日期']);
-  });
-  Object.keys(o).forEach(function(k){o[k].sort(function(a,z){return new Date(a)-new Date(z)})});
-  return o;
-}
-function isCase(c){return /^TE0/.test(c['物件編號']||'')}
-var endMap=null,endFor=null;
-function endOf(c){
-  var t=files['CaseData.csv'];
-  if(!t)return '';
-  if(endFor!==t){endFor=t;endMap={};t.rows.forEach(function(r){endMap[r['識別碼']]=r['委託結束日']})}
-  return endMap[c['識別碼']]||'';
-}
-function expired(c){
-  if(/過期/.test(c['委託狀態']||''))return true;
-  var e=endOf(c);
-  if(!e)return false;
-  var d=new Date(e);
-  if(isNaN(d))return false;
-  var t=new Date();t.setHours(0,0,0,0);
-  return d<t;
-}
-function hideNo(c){return /^CTFU/.test(c['物件編號']||'')}
-function addr(c){
-  var a=c['地址']||'';
-  return hideNo(c)?a.replace(/[０-９0-9]+(之[０-９0-9]+)?(?=號)/g,'XXX'):a;
-}
-var bdMap=null,bdFor=null;
-function bdOf(c){
-  var t=files['BuildData.csv'];
-  if(!t||!c['社區編號'])return null;
-  if(bdFor!==t){bdFor=t;bdMap={};t.rows.forEach(function(r){var k=r['社區編號']+'|'+r['建號'];if(!bdMap[k])bdMap[k]=r})}
-  return bdMap[c['社區編號']+'|'+c['建號']]||null;
-}
-function parkTxt(c){
-  var d=bdOf(c);
-  return [c['車位型態1'],c['車位型態2'],d&&d['車位型態3'],d&&d['車位型態4']].filter(function(x){return x&&x!=='0'}).join('、');
-}
-var arMap=null,arFor=null;
-function ageOf(c){
-  var t=files['AreaBuCom.csv'];
-  if(!t||!c['社區編號'])return null;
-  if(arFor!==t){arFor=t;arMap={};t.rows.forEach(function(r){if(r['社區編號'])arMap[r['社區編號']]=r['建築完成日']})}
-  var d=new Date(arMap[c['社區編號']]);
-  if(isNaN(d)||d.getFullYear()<1920)return null;
-  return (Date.now()-d.getTime())/31557600000;
-}
-function rank(c){var id=c['物件編號']||'';return /^TE0/.test(id)?0:(/^CTFU/.test(id)?1:2)}
-function dedupe(rows){
-  var m={};
-  rows.forEach(function(c){
-    if(!(num(c['開價'])>0))return;
-    var k=(c['地址']||'').replace(/\s+/g,'')||('#'+(c['物件編號']||c['識別碼']));
-    var o=m[k];
-    if(!o||rank(c)<rank(o)||(rank(c)===rank(o)&&num(c['識別碼'])>num(o['識別碼'])))m[k]=c;
-  });
-  return Object.keys(m).map(function(k){return m[k]});
-}
-function match(b){
-  var up=1+(num($('#bfl').value)/100),dn=1-(num($('#bfl').value)/100),hide=$('#hideExp').checked,inc=$('#incTrack').checked,types=checkedTypes(),adn=num($('#afl').value),aup=adn,bAge=num(b['屋齡']),gfl=num($('#gfl').value);
-  var budget=num(b['預算']),ar=areas(b),rooms=num(b['房']),minArea=num(b['主建物']),park=num(b['車位數量']);
-  return dedupe(files['AICase.csv'].rows).filter(function(c){
-    var price=num(c['開價']);
-    if(!price)return false;
-    if(!inc&&!isCase(c))return false;
-    var st=(c['委託狀態']||'')+(c['澄果委託狀態']||'');
-    if(/售出/.test(st))return false;
-    if(hide&&/過期/.test(st))return false;
-    if(budget&&(price>budget*up||price<budget*dn))return false;
-    if(ar.length&&ar.indexOf(c['商圈'])<0)return false;
-    if(types.length&&types.indexOf(c['建物類型'])<0)return false;
-    if(minArea&&num(c['主建物'])&&(num(c['主建物'])<minArea-adn||num(c['主建物'])>minArea+aup))return false;
-    var ag=bAge?ageOf(c):null;
-    if(ag!==null&&Math.abs(ag-bAge)>gfl)return false;
-    if(park>0&&num(c['車位數量'])<1)return false;
-    return true;
-  }).sort(function(a,z){return Math.abs(budget-num(a['開價']))-Math.abs(budget-num(z['開價']))});
-}
-function line(c){
-  var name=c['建案']||addr(c)||c['物件編號'];
-  var spec=[c['房'],c['廳'],c['衛']].filter(Boolean).join('');
-  return name+'｜'+num(c['開價'])+' 萬｜'+(spec||'格局洽詢')+(num(c['主建物'])?'｜主建物 '+num(c['主建物']).toFixed(1)+' 坪':'')+(c['商圈']?'｜'+c['商圈']:'')+(isCase(c)?'\n'+LINK+c['物件編號']:'');
-}
-function showMatch(b){
-  var m=match(b),seen=viewed(b),off=offers(b).byProp,top=m.filter(function(c){return !seen[c['物件編號']]}).slice(0,5);
-  var need='預算 '+(num(b['預算'])||'未填')+' 萬（±'+num($('#bfl').value)+'%）｜區域 '+(areas(b).join('、')||'不限')+'｜'+(checkedTypes().join('、')||'型態不限')+(num(b['主建物'])?'｜主建物 '+num(b['主建物'])+' 坪（'+(num(b['主建物'])-num($('#afl').value))+'–'+(num(b['主建物'])+num($('#afl').value))+'）':'')+(num(b['屋齡'])?'｜屋齡 '+num(b['屋齡'])+' 年（'+Math.max(0,num(b['屋齡'])-num($('#gfl').value))+'–'+(num(b['屋齡'])+num($('#gfl').value))+'）':'')+(num(b['車位數量'])>0?'｜需車位':'');
-  var h=infoHtml(b)+'<div class="need">'+esc(need)+'</div>';
-  if(!m.length){$('#res').innerHTML=h+'<p class="empty">沒有符合的案件。可放寬預算、主建物浮動或建物類型。</p>';return}
-  h+='<h2>符合 '+m.length+' 件'+(files['BuyerTrip.csv']?'，已帶看 '+m.filter(function(c){return seen[c['物件編號']]}).length+' 件':'')+'（依接近預算排序）</h2>';
-  m.slice(0,20).forEach(function(c){
-    h+='<div class="card'+(off[c['物件編號']]?' off':(seen[c['物件編號']]?' seen':''))+'"><h3>'+esc(c['建案']||addr(c)||c['物件編號'])+'　'+num(c['開價'])+' 萬'+(seen[c['物件編號']]?' <span class="tag seen">已帶看 '+esc(seen[c['物件編號']].join('、'))+'</span>':(off[c['物件編號']]?' <span class="sub" style="margin:0;font-size:13px">帶看日期：無紀錄</span>':''))+(off[c['物件編號']]?' <span class="red">斡旋'+offTxt(off[c['物件編號']])+'</span>':'')+'</h3><p>'+esc([c['商圈'],c['建物類型'],[c['房'],c['廳'],c['衛']].filter(Boolean).join(''),num(c['主建物'])?num(c['主建物']).toFixed(1)+' 坪':'',ageOf(c)!==null?'屋齡 '+ageOf(c).toFixed(1)+' 年':'',parkTxt(c)?'車位 '+parkTxt(c):'',c['委託狀態']].filter(Boolean).join('｜'))+'</p><p>'+esc(addr(c))+'　'+(isCase(c)?'<a href="'+LINK+encodeURIComponent(c['物件編號'])+'" target="_blank" rel="noopener">'+esc(c['物件編號'])+'</a>　承辦 '+([c['業務1'],c['業務2']].filter(Boolean).map(nmH).join('、')||'未填'):'追蹤｜建檔 '+(c['業務1']?nmH(c['業務1']):'未填'))+'</p></div>';
-  });
-  if(m.length>20)h+='<p class="sub">僅顯示前 20 件。</p>';
-  var who=(b['姓名']||'').replace(/\s+/g,'');
-  var msg=(who?who+' 您好，':'您好，')+'依您的需求幫您挑了 '+top.length+' 間：\n\n'+top.map(function(c,i){return (i+1)+'. '+line(c)}).join('\n')+'\n\n有興趣的話，我幫您安排看屋。';
-  h+='<h2>LINE 推薦訊息（前 5 件）</h2><textarea id="msg" aria-label="LINE 訊息">'+esc(msg)+'</textarea><p><button class="pri" id="cp">複製訊息</button> <span id="cpm" class="sub"></span></p>';
-  $('#res').innerHTML=h;
-  $('#cp').onclick=function(){
-    var ta=$('#msg');ta.select();
-    try{(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(ok,function(){fb(ta)})}catch(e){fb(ta)}
-    function ok(){$('#cpm').textContent='已複製'}
-    function fb(t){try{document.execCommand('copy');ok()}catch(e){$('#cpm').textContent='請手動選取複製'}}
-  };
-}
-})();
+
+    /* 主動點連結查看：只是閱讀，不會觸發送出 */
+    document.getElementById("cf-privacy-open").addEventListener("click", function () {
+      openModal(false);
+    });
+    document.getElementById("cf-privacy-close").addEventListener("click", function () {
+      closeModal();
+      if (pendingSubmit) {
+        pendingSubmit = false;
+        say("需要同意告知事項才能送出。你也可以直接來電 07-9766977。");
+      }
+    });
+    document.getElementById("cf-privacy-agree").addEventListener("click", function () {
+      agreed = true;
+      /* 個資法第7條第4項：同意的舉證責任在蒐集者，把同意時間隨表單送出留存 */
+      var stamp = document.getElementById("cf-consent-at");
+      if (stamp) {
+        var d = new Date();
+        function p(n) { return (n < 10 ? "0" : "") + n; }
+        stamp.value = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+          " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()) +
+          "（本地時間，UTC" + (d.getTimezoneOffset() > 0 ? "-" : "+") +
+          p(Math.abs(d.getTimezoneOffset()) / 60 | 0) + "）";
+      }
+      closeModal();
+      if (pendingSubmit) { pendingSubmit = false; send(); }
+    });
+    modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hasAttribute("hidden")) closeModal();
+    });
+
+    function say(msg, ok) {
+      status.textContent = msg;
+      status.className = "text-[14px] leading-[1.8] " + (ok ? "text-orange" : "text-white/70");
+    }
+
+    function send() {
+      submit.disabled = true;
+      submit.textContent = "送出中…";
+      say("");
+
+      fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify((function () {
+          var payload = Object.fromEntries(new FormData(form));
+          /* 未勾選的 checkbox 不會進 FormData，明確寫成「不同意」才有紀錄可查 */
+          var mk = document.getElementById("cf-marketing");
+          payload["行銷同意"] = (mk && mk.checked) ? "同意" : "不同意";
+          return payload;
+        })()),
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.success) throw new Error(d.message || "送出失敗");
+          form.reset();
+          agreed = false;   /* 下一次送出仍需再次同意 */
+          say("已收到你的訊息，我們會盡快與你聯絡。急件請直接來電 07-9766977。", true);
+          submit.textContent = "已送出";
+        })
+        .catch(function () {
+          say("送出時發生問題，請稍後再試，或直接來電 07-9766977。");
+          submit.disabled = false;
+          submit.textContent = "送出";
+        });
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      var name = form.querySelector("#cf-name").value.trim();
+      var phone = form.querySelector("#cf-phone").value.trim();
+
+      if (!name) { say("請填寫稱呼"); form.querySelector("#cf-name").focus(); return; }
+      if (!phone) { say("請填寫聯絡電話"); form.querySelector("#cf-phone").focus(); return; }
+      /* 電話只做寬鬆檢查：市話、手機、含分機或連字號都放行 */
+      if (phone.replace(/[^0-9]/g, "").length < 8) {
+        say("電話號碼看起來不完整，請再確認一次"); form.querySelector("#cf-phone").focus(); return;
+      }
+
+      /* 資料填妥後才顯示告知事項，同意即接著送出 */
+      if (!agreed) { openModal(true); return; }
+      send();
+    });
+  })();
+
+  /* 手機選單：純原生，不依賴框架 */
+  (function () {
+    var btn = document.getElementById("menuBtn");
+    var menu = document.getElementById("mobileMenu");
+    if (!btn || !menu) return;
+
+    function setOpen(open) {
+      if (open) {
+        menu.removeAttribute("hidden");
+        btn.setAttribute("aria-expanded", "true");
+        btn.firstElementChild.textContent = "✕";
+      } else {
+        menu.setAttribute("hidden", "");
+        btn.setAttribute("aria-expanded", "false");
+        btn.firstElementChild.textContent = "☰";
+      }
+    }
+
+    btn.addEventListener("click", function () { setOpen(menu.hasAttribute("hidden")); });
+
+    /* 點選單項目後自動關閉，否則跳到區塊時畫面仍被選單蓋住 */
+    menu.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () { setOpen(false); });
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !menu.hasAttribute("hidden")) setOpen(false);
+    });
+
+    /* 視窗放大到桌機寬度時，把選單收起來，避免殘留 */
+    window.addEventListener("resize", function () {
+      if (window.innerWidth >= 1280 && !menu.hasAttribute("hidden")) setOpen(false);
+    });
+  })();
 </script>
 </body>
 </html>
