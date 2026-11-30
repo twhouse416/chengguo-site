@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>CGSYS｜同步儀表板與我的買方（同仁專用）</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+:root{--bg:#f3f5f4;--sf:#fff;--ink:#1b2a2f;--mut:#5a6b70;--line:#d5dcdb;--ac:#0f766e;--acbg:#dff1ee;--warn:#b45309;--wbg:#fdf3e3;--code:#e8eeed;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a1d;--sf:#17252a;--ink:#e6eeee;--mut:#9bb0b3;--line:#2b3d42;--ac:#4fd1c5;--acbg:#173b3a;--warn:#f0b35a;--wbg:#2a2214;--code:#1f3036;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a1d;--sf:#17252a;--ink:#e6eeee;--mut:#9bb0b3;--line:#2b3d42;--ac:#4fd1c5;--acbg:#173b3a;--warn:#f0b35a;--wbg:#2a2214;--code:#1f3036;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 16px 70px}
+h1{font-size:clamp(24px,4.5vw,32px);margin:0 0 6px;line-height:1.3}
+h2{font-size:18px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 18px}
+#drop{border:2px dashed var(--line);border-radius:8px;padding:20px;text-align:center;background:var(--sf);cursor:pointer}
+#drop.over,#drop:focus-visible{border-color:var(--ac);background:var(--acbg);outline:none}
+#drop b{color:var(--ac)}
+.tabs{display:flex;gap:4px;margin:22px 0 14px;border-bottom:2px solid var(--line)}
+.tabs button{font:inherit;font-weight:500;background:none;border:0;padding:10px 16px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected="true"]{color:var(--ac);border-bottom-color:var(--ac)}
+.tabs button:focus-visible{outline:2px solid var(--ac)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--sf)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--code);font-weight:500}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-size:12.5px;padding:1px 8px;border-radius:10px;background:var(--wbg);color:var(--warn)}
+.ok{background:var(--acbg);color:var(--ac)}
+.tag.seen{background:none;color:#c62828;padding:0 0 0 6px;font-weight:500;font-size:14px}
+.red{color:#c62828;font-weight:500;font-size:14px}
+select.redsel{color:#c62828}
+:root[data-theme="dark"] .tag.seen,:root[data-theme="dark"] .red,:root[data-theme="dark"] select.redsel{color:#ff8a80}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.seen,:root:not([data-theme="light"]) .red,:root:not([data-theme="light"]) select.redsel{color:#ff8a80}}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:14px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:2px}
+select,input[type=number]{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--sf);color:var(--ink);min-width:120px}
+.chk{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:14px}
+@media (max-width:720px){.grid{grid-template-columns:1fr}}
+.list{border:1px solid var(--line);border-radius:6px;background:var(--sf);max-height:520px;overflow:auto}
+.buyer{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 12px;cursor:pointer;color:var(--ink)}
+.buyer[aria-pressed="true"]{background:var(--acbg)}
+.buyer small{display:block;color:var(--mut)}
+.sec{position:sticky;top:0;z-index:1;background:var(--code);font-size:13px;font-weight:500;padding:5px 12px;color:var(--mut);border-bottom:1px solid var(--line);cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.tile{font:inherit;text-align:left;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:10px;padding:22px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:130px}
+.tile:hover,.tile:focus-visible{border-color:var(--ac);outline:none}
+.tile b{font-size:20px}
+.tile span{color:var(--mut);font-size:14px}
+.info{background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:12px}
+.info dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px;margin:0}
+.info dt{font-size:12.5px;color:var(--mut)}
+.info dd{margin:0;overflow-wrap:anywhere}
+.info dl>div{min-width:0}
+.info .wide{grid-column:1/-1}
+.info .wide dd{font-size:16px;font-weight:500}
+.buyer:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.card{border:1px solid var(--line);border-radius:6px;background:var(--sf);padding:12px 14px;margin-bottom:10px}
+.card h3{margin:0 0 2px;font-size:16px}
+.card p{margin:2px 0;color:var(--mut);font-size:14px}
+.card.seen{background:#ececec}
+.card.off{background:#fde4e4}
+:root[data-theme="dark"] .card.seen{background:#2a3538}
+:root[data-theme="dark"] .card.off{background:#3d2427}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card.seen{background:#2a3538}:root:not([data-theme="light"]) .card.off{background:#3d2427}}
+.need{background:var(--code);border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+textarea{width:100%;min-height:170px;font:inherit;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--sf);color:var(--ink);resize:vertical}
+button.pri{font:inherit;font-weight:500;background:var(--ac);color:#fff;border:0;border-radius:6px;padding:8px 16px;cursor:pointer}
+:root[data-theme="dark"] button.pri{color:#06201e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri{color:#06201e}}
+button.pri:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.empty{color:var(--mut);padding:18px}
+.stabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.stabs button{font:inherit;font-weight:500;padding:8px 16px;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:6px;cursor:pointer}
+.stabs button[aria-selected="true"]{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.stabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tw2{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+.lst{width:100%;border-collapse:collapse;font-size:16px;background:var(--sf)}
+.lst th{background:var(--code);text-align:left;font-weight:500;padding:10px 12px;white-space:nowrap;position:sticky;top:0}
+.lst td{padding:10px 12px;line-height:1.55;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.lst tr.row{cursor:pointer}
+.lst tr.row:hover td{background:var(--code)}
+.lst tr.dt td{background:var(--bg);padding:8px 10px}
+.lst tr.has td{background:#fde4e4}
+:root[data-theme="dark"] .lst tr.has td{background:#3d2427}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lst tr.has td{background:#3d2427}}
+.mut{display:block;color:var(--mut);font-size:14.5px}
+.org{color:var(--warn);font-weight:500;font-size:13px}
+.gry{color:var(--mut);font-size:13px}
+.srch{min-width:200px;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--sf);color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi b{font-size:24px;line-height:1.3}
+.kpi small{font-size:12.5px;color:var(--mut)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.box{background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.box h3{margin:0 0 8px;font-size:15px}
+.br{display:grid;grid-template-columns:minmax(80px,130px) 1fr 36px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.br span{overflow-wrap:anywhere}
+.br b{text-align:right;font-weight:500}
+.tr{background:var(--code);border-radius:3px;height:14px}
+.tr i{display:block;height:100%;background:var(--ac);border-radius:3px}
+a{color:var(--ac)}
+.note{background:var(--wbg);border-left:4px solid var(--warn);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>同步儀表板與我的買方</h1>
+<p class="sub">選擇公司資料夾或把 CSV 拖進來就能用。檔案只在這台電腦的瀏覽器裡處理，不會上傳到網站或任何伺服器。</p>
+
+<div id="home" class="tiles">
+<button class="tile" id="go1" type="button"><b>同步儀表板</b><span id="s1"></span><span>設定資料來源與自動檢查更新</span></button>
+<button class="tile" id="go2" type="button"><b>買方</b><span id="s2"></span><span>買方清單、配對案件、LINE 訊息</span></button>
+<button class="tile" id="go3" type="button"><b>庫存儀表板</b><span id="s3"></span><span>庫存件數、價格、業務、商圈、即將到期</span></button>
+</div>
+<div id="back" class="bar" hidden><button class="pri" id="bk" type="button">← 返回</button><h2 id="vt" style="margin:0"></h2></div>
+<section id="p1" hidden>
+<div id="drop" tabindex="0" role="button" aria-label="選擇 CSV 檔案">
+<b>拖曳 CSV 到這裡，或點此選擇</b><br>
+<span class="sub">可一次選多個：AICase.csv、Buyer.csv 為配對必要檔案</span>
+<input id="file" type="file" accept=".csv" multiple hidden>
+</div>
+
+<div class="bar" id="fsbar" style="margin-top:12px" hidden>
+<button class="pri" id="fspick" type="button">選擇資料夾（讀取全部 CSV）</button>
+<input id="fsdir" type="file" webkitdirectory multiple hidden>
+<button class="pri" id="fsres" type="button" hidden></button>
+<button class="pri" id="fsre" type="button" hidden>重新檢查</button>
+<label class="chk"><input id="fsauto" type="checkbox">自動檢查檔案時間，每 <input id="fsint" type="number" value="30" min="5" style="min-width:70px;width:70px"> 秒（有更新的檔才重讀）</label>
+<span id="fsst" class="sub" style="margin:0"></span>
+</div>
+
+<div id="dash"><p class="empty">尚未載入檔案。</p></div>
+</section>
+
+<section id="p2" hidden>
+<div id="needfiles" class="note" hidden>配對需要先載入 AICase.csv 與 Buyer.csv。</div>
+<div id="mb" hidden>
+<div class="bar">
+<label>店別<select id="store"></select></label>
+<label>業務（完整姓名比對）<select id="emp"></select></label>
+<label>預算上下浮 %<input id="bfl" type="number" value="15" min="0" max="100"></label>
+<label>主建物上下浮 坪<input id="afl" type="number" value="5" min="0"></label>
+<label>屋齡上下浮 年<input id="gfl" type="number" value="5" min="0"></label>
+<label class="chk"><input id="active" type="checkbox" checked>只看持續看屋、斡旋中</label>
+<label class="chk"><input id="hideExp" type="checkbox" checked>排除過期案件</label>
+<label class="chk"><input id="incTrack" type="checkbox">含追蹤／同業物件（非 TE0 開頭）</label>
+</div>
+<div class="bar" id="typebar" role="group" aria-label="建物類型"></div>
+<div class="grid">
+<div class="list" id="blist"></div>
+<div id="res"></div>
+</div>
+</div>
+</section>
+
+<section id="p3" hidden>
+<div class="stabs" id="stabs"></div>
+<div class="bar" id="sbar"></div>
+<div id="slist"></div>
+</section>
+</main>
+
+<script>
+(function(){
+var files={};
+var $=function(s){return document.querySelector(s)};
+var drop=$('#drop'),inp=$('#file');
+drop.onclick=function(){inp.click()};
+drop.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove('over')})});
+drop.addEventListener('drop',function(e){load(e.dataTransfer.files)});
+inp.onchange=function(){load(inp.files)};
+
+function decode(buf){
+  var enc='UTF-8',t;
+  try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('big5').decode(buf);enc='Big5'}
+  if(t.charCodeAt(0)===0xFEFF)t=t.slice(1);
+  return {text:t,enc:enc};
+}
+function load(list){
+  var arr=Array.prototype.slice.call(list),n=arr.length;
+  if(!n)return;
+  arr.forEach(function(f){
+    var r=new FileReader();
+    r.onload=function(){
+      var d=decode(r.result);
+      var p=Papa.parse(d.text,{header:true,skipEmptyLines:true});
+      files[f.name]={name:f.name,rows:p.data,cols:p.meta.fields||[],size:f.size,enc:d.enc,mtime:f.lastModified};
+      if(--n===0)render();
+    };
+    r.readAsArrayBuffer(f);
+  });
+}
+var POLICY={'Buyer.csv':'含身分證、生日、地址：回傳時濾掉','CaseDataE.csv':'含屋主個資：僅限主管'};
+function fmt(n){return n.toLocaleString('zh-TW')}
+function kb(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.round(b/1024)+' KB'}
+function render(){
+  var names=Object.keys(files).sort();
+  var h='<div class="tw"><table><tr><th>檔案</th><th>筆數</th><th>欄位</th><th>大小</th><th>編碼</th><th>來源檔修改時間</th><th>個資政策</th></tr>';
+  names.forEach(function(k){
+    var f=files[k],pol=POLICY[k];
+    h+='<tr><td>'+esc(k)+'</td><td>'+fmt(f.rows.length)+'</td><td>'+f.cols.length+'</td><td>'+kb(f.size)+'</td><td>'+f.enc+'</td><td>'+new Date(f.mtime).toLocaleString('zh-TW')+'</td><td>'+(pol?'<span class="tag">'+esc(pol)+'</span>':'<span class="tag ok">一般</span>')+'</td></tr>';
+  });
+  h+='</table></div>';
+  var miss=['AICase.csv','Buyer.csv','BuyerTrip.csv','CaseData.csv','AreaBuCom.csv','BuildData.csv'].filter(function(x){return !files[x]});
+  if(miss.length)h+='<div class="note">尚未載入：'+miss.map(esc).join('、')+'</div>';
+  $('#dash').innerHTML=h;
+  tiles();
+  initBuyers();
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* 資料夾 */
+var dirH=null,savedH=null,timer=null;
+function fsStatus(t){$('#fsst').textContent=t}
+function idb(mode,fn){return new Promise(function(res,rej){var q=indexedDB.open('k7',1);q.onupgradeneeded=function(){q.result.createObjectStore('h')};q.onerror=function(){rej(q.error)};q.onsuccess=function(){var tx=q.result.transaction('h',mode),r=fn(tx.objectStore('h'));tx.oncomplete=function(){res(r.result)};tx.onerror=function(){rej(tx.error)}}})}
+async function scan(){
+  if(srv)return scanSrv();
+  if(!dirH)return;
+  try{
+    var ch=[],n=0;
+    for await(var e of dirH.entries()){
+      if(e[1].kind!=='file'||!/\.csv$/i.test(e[0]))continue;
+      n++;
+      var f=await e[1].getFile(),o=files[e[0]];
+      if(o&&o.mtime===f.lastModified&&o.size===f.size)continue;
+      ch.push(f);
+    }
+    fsStatus('資料夾 '+dirH.name+'：共 '+n+' 個 CSV，'+(ch.length?'更新 '+ch.length+' 個':'沒有新檔')+'（'+new Date().toLocaleTimeString('zh-TW')+'）');
+    if(ch.length)load(ch);
+  }catch(err){fsStatus('讀取失敗：'+err.message)}
+}
+function canPick(){var fr=false;try{fr=window.self!==window.top}catch(e){fr=true}return 'showDirectoryPicker' in window&&!fr}
+async function pick(){
+  if(!canPick()){$('#fsdir').click();return}
+  try{dirH=await window.showDirectoryPicker()}catch(e){fsStatus(e.name==='AbortError'?'已取消':'無法記住資料夾：'+e.message);return}
+  try{await idb('readwrite',function(s){return s.put(dirH,'dir')})}catch(e){}
+  $('#fsres').hidden=true;$('#fsre').hidden=false;
+  scan();
+}
+async function resume(){
+  try{var h=await idb('readonly',function(s){return s.get('dir')});if(h){savedH=h;$('#fsres').textContent='沿用上次的資料夾：'+h.name;$('#fsres').hidden=false}}catch(e){}
+}
+async function reuse(){
+  try{if(await savedH.requestPermission({mode:'read'})==='granted'){dirH=savedH;$('#fsres').hidden=true;$('#fsre').hidden=false;scan()}else fsStatus('未取得資料夾權限')}catch(e){fsStatus('無法沿用：'+e.message)}
+}
+$('#fsbar').hidden=false;
+if(canPick())resume();
+else{$('#fsauto').parentNode.hidden=true;fsStatus('此預覽環境需每次重新選擇資料夾')}
+$('#fsdir').onchange=function(){
+  var all=Array.prototype.slice.call(this.files),ch=[],n=0;
+  all.forEach(function(f){
+    var p=(f.webkitRelativePath||'').split('/');
+    if(p.length!==2||!/\.csv$/i.test(f.name))return;
+    n++;
+    var o=files[f.name];
+    if(o&&o.mtime===f.lastModified&&o.size===f.size)return;
+    ch.push(f);
+  });
+  fsStatus('資料夾：共 '+n+' 個 CSV，'+(ch.length?'更新 '+ch.length+' 個':'沒有新檔')+'（'+new Date().toLocaleTimeString('zh-TW')+'）');
+  if(ch.length)load(ch);
+  this.value='';
+};
+$('#fspick').onclick=pick;$('#fsre').onclick=scan;$('#fsres').onclick=reuse;
+function setTimer(){
+  clearInterval(timer);timer=null;
+  var s=Math.max(5,num($('#fsint').value)||30);
+  try{localStorage.setItem('k7set',JSON.stringify({s:s}))}catch(e){}
+  if($('#fsauto').checked)timer=setInterval(scan,s*1000);
+}
+try{var sv=JSON.parse(localStorage.getItem('k7set')||'{}');if(sv.s)$('#fsint').value=sv.s}catch(e){}
+$('#fsauto').addEventListener('input',setTimer);
+$('#fsint').addEventListener('input',setTimer);
+/* 本機伺服器 */
+var srv=false;
+async function scanSrv(){
+  try{
+    var r=await fetch('/api/csv-list',{cache:'no-store'}),j=await r.json(),ch=[];
+    if(j.error){fsStatus('無法讀取資料夾 '+j.dir+'：'+j.error+'（下一輪再試）');return}
+    for(var i=0;i<j.files.length;i++){
+      var it=j.files[i],o=files[it.name];
+      if(o&&o.mtime===it.mtime&&o.size===it.size)continue;
+      var b=await (await fetch('/api/csv/'+encodeURIComponent(it.name),{cache:'no-store'})).blob();
+      ch.push(new File([b],it.name,{lastModified:it.mtime}));
+    }
+    fsStatus('本機資料夾 '+j.dir+'：共 '+j.files.length+' 個 CSV，'+(ch.length?'更新 '+ch.length+' 個':'沒有新檔')+'（'+new Date().toLocaleTimeString('zh-TW')+'）');
+    if(ch.length)load(ch);
+  }catch(err){fsStatus('本機伺服器讀取失敗：'+err.message)}
+}
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))fetch('/api/csv-list',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  if(!j||!j.files)return;
+  srv=true;
+  $('#fsbar').hidden=false;$('#fsauto').parentNode.hidden=false;$('#fsauto').checked=true;
+  $('#fspick').hidden=true;$('#fsres').hidden=true;$('#fsre').hidden=false;$('#drop').hidden=true;
+  setTimer();scanSrv();
+}).catch(function(){});
+/* 庫存 */
+var sk={tab:0,store:'',emp:'',area:'',q:'',open:{}};
+var cdMap=null,cdFor=null,phMap=null,phFor=null;
+function cdOf(c){
+  var t=files['CaseData.csv'];
+  if(!t)return null;
+  if(cdFor!==t){cdFor=t;cdMap={};t.rows.forEach(function(r){cdMap[r['識別碼']]=r})}
+  return cdMap[c['識別碼']]||null;
+}
+function dayDiff(c){
+  var e=endOf(c),d=e?new Date(e):null;
+  if(!d||isNaN(d))return null;
+  var t=new Date();t.setHours(0,0,0,0);
+  return Math.round((d-t)/864e5);
+}
+function dueTag(c){
+  var d=dayDiff(c);
+  if(d===null||d<-14||d>14)return null;
+  return d<0?{t:'已到期 '+(-d)+' 天',k:'red'}:{t:d===0?'今天到期':d+' 天後到期',k:'org'};
+}
+function stotal(c){return (c['委託狀態']||'')+(c['澄果委託狀態']||'')}
+function stockInfo(){
+  var A=files['AICase.csv'];
+  if(!A)return null;
+  var rows=[],ex={'售出':0,'過期':0,'不賣':0};
+  dedupe(A.rows).filter(isCase).forEach(function(c){
+    var s=stotal(c);
+    if(/售出/.test(s)){ex['售出']++;return}
+    if(/不賣/.test(s)){ex['不賣']++;return}
+    if(/過期/.test(s)){var d=dayDiff(c);if(d!==null&&d<0&&d>=-14){rows.push(c);return}ex['過期']++;return}
+    rows.push(c);
+  });
+  return {rows:rows,ex:ex};
+}
+function stockRows(){var i=stockInfo();return i?i.rows:null}
+function bySq(a,z){
+  var x=a['社區編號']||'~',y=z['社區編號']||'~';
+  if(x!==y)return x<y?-1:1;
+  var m=a['建號']||'',n=z['建號']||'';
+  return m<n?-1:m>n?1:0;
+}
+function latestBy(rows){
+  var m={};
+  rows.forEach(function(c){
+    var k=(c['地址']||'').replace(/\s+/g,'')||('#'+c['識別碼']),o=m[k];
+    if(!o||num(c['識別碼'])>num(o['識別碼']))m[k]=c;
+  });
+  return Object.keys(m).map(function(k){return m[k]});
+}
+function soldT(c){var r=cdOf(c),t=r?new Date(r['成交日期']).getTime():0;return isNaN(t)?0:t}
+function phones(c){
+  var E=files['CaseDataE.csv'];
+  if(!E)return [];
+  if(phFor!==E){phFor=E;phMap={};E.rows.forEach(function(r){phMap[r['識別碼']]=[r['電話1'],r['電話2']].map(function(x){return (x||'').replace(/\D/g,'')}).filter(Boolean)})}
+  return phMap[c['識別碼']]||[];
+}
+function hasMandate(t){
+  var A=files['AICase.csv'].rows,tp=phones(t);
+  if(!t['社區編號']||!t['建號']||!tp.length)return false;
+  return A.some(function(c){
+    if(!isCase(c)||c['社區編號']!==t['社區編號']||c['建號']!==t['建號'])return false;
+    if(/售出|過期|不賣/.test(stotal(c)))return false;
+    return phones(c).some(function(p){return tp.indexOf(p)>=0});
+  });
+}
+function tabRows(t){
+  var A=files['AICase.csv'].rows;
+  if(t===0){
+    var rows=stockInfo().rows.slice().sort(bySq);
+    return rows.filter(dueTag).concat(rows.filter(function(c){return !dueTag(c)}));
+  }
+  if(t===1)return latestBy(A.filter(function(c){return /^CTFU/.test(c['物件編號']||'')&&!/售出/.test(stotal(c))})).sort(bySq);
+  return dedupe(A).filter(function(c){return /售出/.test(stotal(c))}).sort(function(a,z){return soldT(z)-soldT(a)||bySq(a,z)});
+}
+function storeOf(e){return (emp(e)||{}).store||'（未分店）'}
+function empCmp(a,z){
+  var la=(emp(a)||{}).left?1:0,lz=(emp(z)||{}).left?1:0;
+  if(la!==lz)return la-lz;
+  var x=(emp(a)||{}).id||'~',y=(emp(z)||{}).id||'~';
+  return x<y?-1:x>y?1:(a<z?-1:a>z?1:0);
+}
+var AREAS=['美術館','農十六','瑞豐巨蛋','中都','內惟','外商圈','透天車墅','公寓','店面'];
+function areaCat(c){
+  var t=c['建物類型']||'';
+  if((c['投資或裝潢']||'')==='店面')return '店面';
+  if(/透天|車墅/.test(t))return '透天車墅';
+  if(/公寓/.test(t))return '公寓';
+  if(/大樓/.test(t)){var s=c['商圈']||'';return AREAS.slice(0,5).indexOf(s)>=0?s:'外商圈'}
+  return '';
+}
+function passes(c){
+  if(sk.area&&areaCat(c)!==sk.area)return false;
+  var es=[c['業務1'],c['業務2']].filter(Boolean);
+  if(sk.emp&&es.indexOf(sk.emp)<0)return false;
+  if(sk.store&&!es.some(function(e){return storeOf(e)===sk.store}))return false;
+  if(sk.q){
+    var q=sk.q.toLowerCase(),s=[c['物件編號'],c['建案'],addr(c),c['社區編號'],c['商圈'],c['業務1'],c['業務2']].join(' ').toLowerCase();
+    if(s.indexOf(q)<0)return false;
+  }
+  return true;
+}
+function n1(x){return num(x)?num(x).toFixed(1)+' 坪':''}
+function stripCity(a){return (a||'').replace(/^[一-龥]{1,3}[市縣][一-龥]{1,3}?[區鄉鎮市]/,'')}
+function detailHtml(c){
+  var r=cdOf(c)||{},ag=ageOf(c),bd=bdOf(c)||{};
+  var f=[['地址',stripCity(addr(c))],['開價',num(c['開價'])?num(c['開價'])+' 萬':''],['底價',num(c['底價'])?num(c['底價'])+' 萬':''],
+    ['格局',[c['房'],c['廳'],c['衛']].filter(Boolean).join('')],['建物類型',c['建物類型']],['主建物',n1(c['主建物'])],['附屬',n1(c['附屬'])],['公設',n1(c['公設'])],
+    ['車位',[num(c['車位數量'])?num(c['車位數量'])+' 個':'',parkTxt(c)].filter(Boolean).join('　')],['屋齡',ag!==null?ag.toFixed(1)+' 年':''],['朝向',c['朝向']],
+    ['委託狀態',c['委託狀態']],['澄果委託狀態',c['澄果委託狀態']],['委託期間',r['委託起始日']||r['委託結束日']?(r['委託起始日']||'')+' ～ '+(r['委託結束日']||''):''],['成交日期',r['成交日期']],
+    ['案件來源',r['案件來源']],['建檔日期',r['建檔日期']],['房屋現況',c['房屋現況']],['租約到期日',c['租約到期日']],['租金',num(c['租金'])?num(c['租金'])+'':''],
+    ['特點',[c['特點1'],c['特點2'],c['特點3']].filter(Boolean).join('、')],['心態',c['心態']],['投資或裝潢',c['投資或裝潢']],['重大交安',c['重大交安']],
+    ['社區編號',c['社區編號']],['建號',c['建號']],['建設公司',c['建設公司']],['國小／國中',[c['國小'],c['國中']].filter(Boolean).join('／')]];
+  return '<div class="info" style="margin:0"><dl>'+f.filter(function(x){return x[1]&&x[1]!=='0'}).map(function(x){return '<div'+(x[0]==='地址'?' class="wide"':'')+'><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join('')+'</dl></div>';
+}
+function rowHtml(c,t){
+  var id=c['物件編號']||'',tag='',cls='';
+  if(t===0){var d=dueTag(c);if(d)tag='<br><span class="'+d.k+'">'+d.t+'</span>'}
+  if(t===1&&hasMandate(c)){cls=' has';tag='<br><span class="red">已有委託</span>'}
+  if(t===2){var r=cdOf(c);if(r&&r['成交日期'])tag='<br><span class="gry">成交 '+esc(r['成交日期'])+'</span>'}
+  var open=!!sk.open[c['識別碼']];
+  return '<tr class="row'+cls+'" data-id="'+esc(c['識別碼'])+'"><td>'+(isCase(c)?'<a href="'+LINK+encodeURIComponent(id)+'" target="_blank" rel="noopener">'+esc(id)+'</a>':esc(id))+tag+'</td><td>'+(c['業務1']?nmH(c['業務1']):'')+'</td><td>'+(c['業務2']?nmH(c['業務2']):'')+'</td><td>'+esc(c['商圈']||'')+'</td><td>'+esc(c['建案']||'（無社區）')+'</td><td>'+n1(c['權狀'])+'</td><td>'+n1(c['主建物'])+'</td><td>'+esc((c['車位數量']||'0')+' 個')+(parkTxt(c)?'<span class="mut">'+esc(parkTxt(c))+'</span>':'')+'</td></tr><tr class="dt"'+(open?'':' hidden')+'><td colspan="8">'+(open?detailHtml(c):'')+'</td></tr>';
+}
+var cur=[];
+function renderList(){
+  var rows=tabRows(sk.tab).filter(passes);
+  cur=rows;
+  var note='';
+  if(sk.tab===1&&!files['CaseDataE.csv'])note='<div class="note">要用電話比對「已有委託」，請載入 CaseDataE.csv（只用來比對，不會顯示電話）。</div>';
+  if(sk.tab===0&&!files['CaseData.csv'])note='<div class="note">載入 CaseData.csv 後，才能把已到期、即將到期 14 天的案件排在最上面。</div>';
+  var h=note+'<p class="sub" style="margin:6px 0">共 '+rows.length+' 件（點一下列展開詳細資料，再點一下收合）</p>';
+  h+=rows.length?'<div class="tw2"><table class="lst"><thead><tr><th>物件編號</th><th>業務1</th><th>業務2</th><th>商圈</th><th>社區</th><th>權狀</th><th>主建物</th><th>車位數量／型態</th></tr></thead><tbody>'+rows.map(function(c){return rowHtml(c,sk.tab)}).join('')+'</tbody></table></div>':'<p class="empty">沒有符合的案件。</p>';
+  $('#slist').innerHTML=h;
+  var tb=$('#slist').querySelector('tbody');
+  if(tb)tb.onclick=function(e){
+    if(e.target.closest('a'))return;
+    var tr=e.target.closest('tr.row');
+    if(!tr)return;
+    var d=tr.nextElementSibling,id=tr.getAttribute('data-id');
+    d.hidden=!d.hidden;
+    sk.open[id]=!d.hidden;
+    if(!d.hidden){
+      var c=cur.filter(function(x){return x['識別碼']===id})[0];
+      d.firstChild.innerHTML=c?detailHtml(c):'';
+    }
+  };
+}
+function statsHtml(){
+  var si=stockInfo(),rows=si.rows,ex=si.ex,n=rows.length,sum=0,up=0,un=0,e14=0,s14=0;
+  rows.forEach(function(c){
+    var p=num(c['開價']),w=num(c['權狀']);sum+=p;if(w>0){up+=p/w;un++}
+    var d=dayDiff(c);if(d!==null){if(d<0&&d>=-14)e14++;else if(d>=0&&d<=14)s14++}
+  });
+  var by=function(f){var m={};rows.forEach(function(c){var k=f(c);m[k]=(m[k]||0)+1});return m};
+  var band=function(c){var p=num(c['開價']);return p<1000?'1000 萬以下':p<1500?'1000–1500 萬':p<2000?'1500–2000 萬':p<3000?'2000–3000 萬':'3000 萬以上'};
+  var ord=['1000 萬以下','1000–1500 萬','1500–2000 萬','2000–3000 萬','3000 萬以上'],hasEnd=!!files['CaseData.csv'];
+  var kp=function(t,v,s){return '<div class="kpi"><span>'+t+'</span><b>'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'};
+  var h='<div class="kpis">'+kp('庫存件數',n+' 件','已排除 售出 '+ex['售出']+'、過期 '+ex['過期']+'、不賣 '+ex['不賣'])+kp('總開價',(sum/10000).toFixed(2)+' 億')+kp('平均開價',n?Math.round(sum/n)+' 萬':'—')+kp('平均單價',un?(up/un).toFixed(1)+' 萬/坪':'—','以權狀坪數計算')+kp('即將到期（14 天內）',hasEnd?s14+' 件':'—',hasEnd?'':'載入 CaseData.csv 才有')+kp('已到期（14 天內）',hasEnd?e14+' 件':'—',hasEnd?'':'載入 CaseData.csv 才有')+'</div>';
+  var g=bars('依承辦業務',by(function(c){return c['業務1']||'（未填）'}),null,function(k){return k==='（未填）'?k:nmH(k)});
+  if(empInfo())g+=bars('依店別',by(function(c){return c['業務1']?storeOf(c['業務1']):'（未分店）'}));
+  g+=bars('依商圈',by(function(c){return c['商圈']||'（未填）'}));
+  g+=bars('依建物類型',by(function(c){return c['建物類型']||'（未填）'}));
+  g+=bars('依價格帶',by(band),ord);
+  g+=bars('依委託狀態',by(function(c){return c['委託狀態']||'（未填）'}));
+  return h+'<div class="g2">'+g+'</div>';
+}
+function bars(title,m,order,fmt){
+  var k=order?order.filter(function(x){return m[x]}):Object.keys(m).sort(function(a,z){return m[z]-m[a]}),mx=1;
+  k.forEach(function(x){if(m[x]>mx)mx=m[x]});
+  return '<div class="box"><h3>'+title+'</h3>'+k.map(function(x){return '<div class="br"><span>'+(fmt?fmt(x):esc(x))+'</span><div class="tr"><i style="width:'+Math.round(m[x]/mx*100)+'%"></i></div><b>'+m[x]+'</b></div>'}).join('')+'</div>';
+}
+function drawStock(){
+  if(!files['AICase.csv']){
+    $('#stabs').innerHTML='';$('#sbar').innerHTML='';
+    $('#slist').innerHTML='<p class="empty">需要先載入 AICase.csv。</p>';
+    return;
+  }
+  var T=['庫存一覽表','追蹤一覽表','售出一覽表','統計儀表'];
+  $('#stabs').innerHTML=T.map(function(x,i){return '<button type="button" role="tab" data-t="'+i+'" aria-selected="'+(sk.tab===i)+'">'+x+'</button>'}).join('');
+  Array.prototype.forEach.call($('#stabs').querySelectorAll('button'),function(b){b.onclick=function(){sk.tab=+b.getAttribute('data-t');drawStock()}});
+  if(sk.tab===3){
+    $('#sbar').innerHTML='';
+    $('#slist').innerHTML=statsHtml();
+    return;
+  }
+  var base=tabRows(sk.tab),hasEmp=!!empInfo(),ss={},es={};
+  var ac={};
+  base.forEach(function(c){var k=areaCat(c);if(k)ac[k]=(ac[k]||0)+1});
+  var ao='<option value="">全部商圈</option>'+AREAS.map(function(k){return '<option value="'+k+'"'+(k===sk.area?' selected':'')+'>'+k+'（'+(ac[k]||0)+'）</option>'}).join('');
+  base.forEach(function(c){[c['業務1'],c['業務2']].forEach(function(e){if(!e)return;ss[storeOf(e)]=1;if(!sk.store||storeOf(e)===sk.store)es[e]=1})});
+  var so='<option value="">全部店別</option>'+Object.keys(ss).sort().map(function(k){return '<option value="'+esc(k)+'"'+(k===sk.store?' selected':'')+'>'+esc(k)+'</option>'}).join('');
+  var eo='<option value="">全部業務</option>'+Object.keys(es).sort(empCmp).map(function(e){return '<option value="'+esc(e)+'"'+((emp(e)||{}).left?' class="red"':'')+(e===sk.emp?' selected':'')+'>'+esc(nm(e))+'</option>'}).join('');
+  $('#sbar').innerHTML='<label>商圈<select id="sar">'+ao+'</select></label><label>店別<select id="sst"'+(hasEmp?'':' disabled')+'>'+(hasEmp?so:'<option>（未載入含店別的員工檔）</option>')+'</select></label><label>業務<select id="sem">'+eo+'</select></label><label>找案件（社區、地址、物件編號、業務）<input id="sq" class="srch" type="search" value="'+esc(sk.q)+'"></label>';
+  $('#sar').onchange=function(){sk.area=this.value;drawStock()};
+  $('#sst').onchange=function(){sk.store=this.value;sk.emp='';drawStock()};
+  $('#sem').onchange=function(){sk.emp=this.value;renderList()};
+  $('#sq').oninput=function(){sk.q=this.value;renderList()};
+  renderList();
+}
+/* views */
+var TITLES=['','同步儀表板（資料來源設定）','買方','庫存儀表板'];
+function view(n){
+  $('#home').hidden=n!==0;$('#back').hidden=n===0;
+  $('#p1').hidden=n!==1;$('#p2').hidden=n!==2;$('#p3').hidden=n!==3;
+  $('#vt').textContent=TITLES[n];
+  if(n===0)tiles();
+  if(n===3)drawStock();
+}
+function tiles(){
+  var k=Object.keys(files).length,b=files['Buyer.csv'];
+  $('#s1').textContent=k?'已載入 '+k+' 個檔案':'尚未載入檔案，點進去設定來源';
+  $('#s2').textContent=b?'買方 '+b.rows.length+' 筆':'需要先載入 Buyer.csv';
+  var sr=stockRows();
+  $('#s3').textContent=sr?'庫存 '+sr.length+' 件':'需要先載入 AICase.csv';
+  if(!$('#p3').hidden)drawStock();
+}
+$('#go1').onclick=function(){view(1)};
+$('#go2').onclick=function(){view(2)};
+$('#go3').onclick=function(){view(3)};
+$('#bk').onclick=function(){view(0)};
+view(0);
+
+/* 我的買方 */
+var sel=null;
+function num(s){var m=String(s||'').match(/[\d.]+/);return m?parseFloat(m[0]):0}
+function ready(){return files['AICase.csv']&&files['Buyer.csv']}
+function initBuyers(){
+  $('#needfiles').hidden=!!ready();
+  $('#mb').hidden=!ready();
+  if(!ready())return;
+  buildStores();
+  fillEmp();
+  var pt=checkedTypes();
+  buildTypes();
+  drawList(true,pt);
+}
+function empCounts(){var o={};files['Buyer.csv'].rows.forEach(function(b){var e=b['員工姓名'];if(e)o[e]=(o[e]||0)+1});return o}
+function empInfo(){
+  var skip={'CaseData.csv':1,'CaseDataE.csv':1,'AreaBuCom.csv':1,'BuildData.csv':1,'AICase.csv':1,'Buyer.csv':1,'BuyerTrip.csv':1},m=null;
+  Object.keys(files).forEach(function(k){
+    if(m||skip[k])return;
+    var f=files[k],nc=['員工姓名','姓名'].filter(function(c){return f.cols.indexOf(c)>=0})[0],sc=['店別','店名','門市'].filter(function(c){return f.cols.indexOf(c)>=0})[0];
+    if(nc&&sc){
+      var dc=['離職日','離職日期'].filter(function(c){return f.cols.indexOf(c)>=0})[0],
+          fc=f.cols.indexOf('離職')>=0?'離職':'',
+          tc=f.cols.filter(function(c){return /狀態|在職|離職|在離/.test(c)&&c!=='離職'&&!/日/.test(c)}),
+          now=new Date();
+      m={};
+      f.rows.forEach(function(r){
+        if(!r[nc])return;
+        var left=/離職/.test(r[sc]||'');
+        if(dc&&r[dc]){var d=new Date(r[dc]);left=left||isNaN(d)||d<=now}
+        if(fc&&r[fc]&&['0','否','N','n','false','False'].indexOf(r[fc])<0)left=true;
+        tc.forEach(function(c){if(/離職|已離|離退/.test(r[c]||''))left=true});
+        m[r[nc]]={store:/離職/.test(r[sc]||'')?'':(r[sc]||''),left:left,id:r['員工編號']||''};
+      });
+    }
+  });
+  return m;
+}
+function buildStores(){
+  var m=empInfo(),sel=$('#store'),cs=sel.value;
+  if(!m){sel.innerHTML='<option value="">（未載入含店別的員工檔）</option>';sel.disabled=true;return}
+  sel.disabled=false;
+  var s={};
+  Object.keys(empCounts()).forEach(function(e){var x=emp(e),st=(x&&x.store)||'（未分店）';s[st]=(s[st]||0)+1});
+  sel.innerHTML='<option value="">全部店別</option>'+Object.keys(s).sort(function(a,z){var w=function(x){return x==='離職'?2:(x==='（未分店）'?1:0)};return w(a)-w(z)||(a<z?-1:a>z?1:0)}).map(function(k){return '<option value="'+esc(k)+'">'+esc(k)+'（'+s[k]+' 人）</option>'}).join('');
+  if(cs&&s[cs])sel.value=cs;
+}
+function emp(e){
+  var m=empInfo();
+  if(!m)return null;
+  if(m[e])return m[e];
+  if(e.length<3)return null;
+  var c=Object.keys(m).filter(function(k){
+    if(k.length!==e.length||k[0]!==e[0])return false;
+    var d=0;for(var i=0;i<k.length;i++)if(k[i]!==e[i])d++;
+    return d===1;
+  });
+  return c.length===1?m[c[0]]:null;
+}
+function nm(e){var x=emp(e);return e+(x&&x.left?'(已離職)':'')}
+function nmH(e){var x=emp(e);return x&&x.left?'<span class="red">'+esc(e)+'(已離職)</span>':esc(e)}
+function tint(){var s=$('#emp'),o=s.selectedOptions&&s.selectedOptions[0];if(s.classList)s.classList.toggle('redsel',!!(o&&/已離職/.test(o.textContent)))}
+$('#emp').addEventListener('input',tint);
+function fillEmp(){
+  var m=empInfo(),cs=$('#store').value,emps=empCounts(),cur=$('#emp').value;
+  var names=Object.keys(emps).filter(function(e){return !m||!cs||((emp(e)||{}).store||'（未分店）')===cs}).sort(function(a,z){
+    var la=(emp(a)||{}).left?1:0,lz=(emp(z)||{}).left?1:0;
+    if(la!==lz)return la-lz;
+    var x=(emp(a)||{}).id||'~',y=(emp(z)||{}).id||'~';
+    return x<y?-1:x>y?1:(a<z?-1:a>z?1:0);
+  });
+  $('#emp').innerHTML=names.map(function(e){return '<option value="'+esc(e)+'"'+((emp(e)||{}).left?' class="red"':'')+'>'+esc(nm(e))+'（'+emps[e]+'）</option>'}).join('');
+  if(cur&&names.indexOf(cur)>=0)$('#emp').value=cur;
+  tint();
+}
+$('#store').addEventListener('input',function(){fillEmp();drawList()});
+var curB=null;
+['#emp','#active'].forEach(function(s){$(s).addEventListener('input',function(){drawList()})});
+['#bfl','#afl','#gfl','#hideExp','#incTrack'].forEach(function(s){$(s).addEventListener('input',function(){if(curB)showMatch(curB)})});
+function checkedTypes(){return Array.prototype.map.call($('#typebar').querySelectorAll('input:checked'),function(i){return i.value})}
+function setTypes(arr){Array.prototype.forEach.call($('#typebar').querySelectorAll('input'),function(i){i.checked=arr.indexOf(i.value)>=0})}
+function buildTypes(){
+  var s={};
+  files['AICase.csv'].rows.forEach(function(c){if(c['建物類型'])s[c['建物類型']]=1});
+  files['Buyer.csv'].rows.forEach(function(b){if(b['建物型態'])s[b['建物型態']]=1});
+  $('#typebar').innerHTML='<span class="sub" style="margin:0">建物類型</span>'+Object.keys(s).sort().map(function(t){return '<label class="chk"><input type="checkbox" value="'+esc(t)+'">'+esc(t)+'</label>'}).join('');
+  Array.prototype.forEach.call($('#typebar').querySelectorAll('input'),function(i){i.addEventListener('input',function(){if(curB)showMatch(curB)})});
+}
+function grp(b){var d=b['動態']||'';if(/手續中/.test(d))return 2;if(/成交/.test(d))return 3;return d==='斡旋中'?0:1}
+function bt(b){var t=new Date(b['建檔日期']).getTime();return isNaN(t)?0:t}
+function myBuyers(){
+  var e=$('#emp').value,act=$('#active').checked;
+  return files['Buyer.csv'].rows.filter(function(b){
+    if(b['員工姓名']!==e)return false;
+    if(act&&grp(b)===1&&['持續看屋',''].indexOf(b['動態'])<0)return false;
+    return true;
+  }).sort(function(a,z){return grp(a)-grp(z)||bt(z)-bt(a)||num(z['識別碼'])-num(a['識別碼'])});
+}
+function areas(b){return [b['區域１'],b['區域２'],b['區域３']].filter(Boolean)}
+function infoHtml(b){
+  var o=offers(b).latest,nz=function(x){return x&&x!=='0'?x:''};
+  var rows=[['姓名',b['姓名']],['動態',b['動態']],['建檔日期',b['建檔日期']],['買方來源',b['買方來源']],
+    ['預算',num(b['預算'])?num(b['預算'])+' 萬':''],['自備款',num(b['自備款'])?num(b['自備款'])+' 萬':''],
+    ['區域',areas(b).join('、')],['建物型態',b['建物型態']],['主建物',num(b['主建物'])?num(b['主建物'])+' 坪':''],
+    ['房／衛',[nz(b['房']),nz(b['衛'])].filter(Boolean).join('／')],['屋齡',num(b['屋齡'])?num(b['屋齡'])+' 年':''],
+    ['車位',num(b['車位數量'])?num(b['車位數量'])+' 個 '+(b['車位型態']||''):''],
+    ['標籤',[b['標籤１'],b['標籤２'],b['標籤３']].filter(Boolean).join('、')],['投資或裝潢',b['投資或裝潢']],['急迫度',b['急迫度']],
+    ['住哪',b['住哪']],['公司',b['公司']],['需求',b['需求']],['說明',b['說明']]];
+  return '<div class="info"><h2>買方基本資訊'+(b['動態']==='斡旋中'?' <span class="red">斡旋'+(o?' 到期 '+o.exp:'')+'</span>':'')+'</h2><dl>'+rows.filter(function(r){return r[1]}).map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd></div>'}).join('')+'</dl></div>';
+}
+function drawList(keep,pt){
+  var prev=keep&&curB?curB['識別碼']:null,st=keep?$('#blist').scrollTop:0,bs=myBuyers();curB=null;
+  var last=-1;
+  $('#blist').innerHTML=bs.length?bs.map(function(b,i){
+    var g=grp(b),hd='';
+    if(g!==last){hd=(last>=0?'</details>':'')+'<details'+(g<2?' open':'')+'><summary class="sec">'+['斡旋中','買方（建檔日期新到舊）','手續中','成交買方'][g]+'（'+bs.filter(function(x){return grp(x)===g}).length+'）</summary>';last=g}
+    return hd+'<button class="buyer" data-i="'+i+'" aria-pressed="false">'+esc(b['姓名']||'（未填姓名）')+(b['動態']==='斡旋中'?' <span class="red">斡旋'+(offers(b).latest?' 到期 '+offers(b).latest.exp:'')+'</span>':'')+'<small>預算 '+(num(b['預算'])||'未填')+' 萬｜'+esc(areas(b).join('、')||'區域未填')+'｜'+esc(b['動態']||'未填動態')+'｜建檔 '+esc(b['建檔日期']||'未填')+'</small></button>';
+  }).join('')+'</details>':'<p class="empty">此業務沒有符合條件的買方。</p>';
+  $('#res').innerHTML='<p class="empty">從左邊選一位買方。</p>';
+  Array.prototype.forEach.call($('#blist').querySelectorAll('.buyer'),function(el){
+    el.onclick=function(){
+      Array.prototype.forEach.call($('#blist').querySelectorAll('.buyer'),function(x){x.setAttribute('aria-pressed','false')});
+      el.setAttribute('aria-pressed','true');
+      curB=bs[+el.dataset.i];setTypes(curB['建物型態']?[curB['建物型態']]:[]);showMatch(curB);
+    };
+  });
+  if(prev){
+    var k=-1;
+    bs.forEach(function(x,i){if(x['識別碼']===prev)k=i});
+    if(k>=0){
+      var el=$('#blist').querySelector('.buyer[data-i="'+k+'"]');
+      if(el){el.setAttribute('aria-pressed','true');var d=el.closest('details');if(d)d.open=true;curB=bs[k];setTypes(pt||[]);showMatch(curB)}
+    }
+    $('#blist').scrollTop=st;
+  }
+}
+var LINK='https://www.twhg.com.tw/buy/';
+function newer(a,z){var x=new Date(a.date),y=z&&new Date(z.date);return !z||x>y||(+x===+y&&a.rid>z.rid)}
+function offers(b){
+  var out={byProp:{},latest:null},t=files['BuyerTrip.csv'];
+  if(!t)return out;
+  t.rows.forEach(function(r){
+    if(r['買方編號']!==b['識別碼']||r['服務行程']!=='機會-斡旋')return;
+    var n=r['其他說明']||'',e=n.match(/到期日：([\d\/]+)/),p=n.match(/斡旋總價：([\d.]+)/);
+    var o={date:r['日期'],exp:e?e[1]:'',price:p?p[1]:'',id:r['物件編號']||'',rid:num(r['識別碼'])};
+    if(o.id&&o.id!=='CTFU'&&newer(o,out.byProp[o.id]))out.byProp[o.id]=o;
+    if(o.exp&&newer(o,out.latest))out.latest=o;
+  });
+  return out;
+}
+function offTxt(o){
+  var t=new Date();t.setHours(0,0,0,0);
+  return (o.price?' 總價 '+o.price+' 萬':'')+(o.exp?'｜到期 '+o.exp+(new Date(o.exp)<t?'（已到期）':''):'');
+}
+function viewed(b){
+  var o={},t=files['BuyerTrip.csv'];
+  if(!t)return o;
+  t.rows.forEach(function(r){
+    var id=r['物件編號'];
+    if(r['買方編號']!==b['識別碼']||!/^帶看/.test(r['服務行程']||'')||!id||id==='CTFU')return;
+    o[id]=o[id]||[];
+    if(o[id].indexOf(r['日期'])<0)o[id].push(r['日期']);
+  });
+  Object.keys(o).forEach(function(k){o[k].sort(function(a,z){return new Date(a)-new Date(z)})});
+  return o;
+}
+function isCase(c){return /^TE0/.test(c['物件編號']||'')}
+var endMap=null,endFor=null;
+function endOf(c){
+  var t=files['CaseData.csv'];
+  if(!t)return '';
+  if(endFor!==t){endFor=t;endMap={};t.rows.forEach(function(r){endMap[r['識別碼']]=r['委託結束日']})}
+  return endMap[c['識別碼']]||'';
+}
+function expired(c){
+  if(/過期/.test(c['委託狀態']||''))return true;
+  var e=endOf(c);
+  if(!e)return false;
+  var d=new Date(e);
+  if(isNaN(d))return false;
+  var t=new Date();t.setHours(0,0,0,0);
+  return d<t;
+}
+function hideNo(c){return /^CTFU/.test(c['物件編號']||'')}
+function addr(c){
+  var a=c['地址']||'';
+  return hideNo(c)?a.replace(/[０-９0-9]+(之[０-９0-9]+)?(?=號)/g,'XXX'):a;
+}
+var bdMap=null,bdFor=null;
+function bdOf(c){
+  var t=files['BuildData.csv'];
+  if(!t||!c['社區編號'])return null;
+  if(bdFor!==t){bdFor=t;bdMap={};t.rows.forEach(function(r){var k=r['社區編號']+'|'+r['建號'];if(!bdMap[k])bdMap[k]=r})}
+  return bdMap[c['社區編號']+'|'+c['建號']]||null;
+}
+function parkTxt(c){
+  var d=bdOf(c);
+  return [c['車位型態1'],c['車位型態2'],d&&d['車位型態3'],d&&d['車位型態4']].filter(function(x){return x&&x!=='0'}).join('、');
+}
+var arMap=null,arFor=null;
+function ageOf(c){
+  var t=files['AreaBuCom.csv'];
+  if(!t||!c['社區編號'])return null;
+  if(arFor!==t){arFor=t;arMap={};t.rows.forEach(function(r){if(r['社區編號'])arMap[r['社區編號']]=r['建築完成日']})}
+  var d=new Date(arMap[c['社區編號']]);
+  if(isNaN(d)||d.getFullYear()<1920)return null;
+  return (Date.now()-d.getTime())/31557600000;
+}
+function rank(c){var id=c['物件編號']||'';return /^TE0/.test(id)?0:(/^CTFU/.test(id)?1:2)}
+function dedupe(rows){
+  var m={};
+  rows.forEach(function(c){
+    if(!(num(c['開價'])>0))return;
+    var k=(c['地址']||'').replace(/\s+/g,'')||('#'+(c['物件編號']||c['識別碼']));
+    var o=m[k];
+    if(!o||rank(c)<rank(o)||(rank(c)===rank(o)&&num(c['識別碼'])>num(o['識別碼'])))m[k]=c;
+  });
+  return Object.keys(m).map(function(k){return m[k]});
+}
+function match(b){
+  var up=1+(num($('#bfl').value)/100),dn=1-(num($('#bfl').value)/100),hide=$('#hideExp').checked,inc=$('#incTrack').checked,types=checkedTypes(),adn=num($('#afl').value),aup=adn,bAge=num(b['屋齡']),gfl=num($('#gfl').value);
+  var budget=num(b['預算']),ar=areas(b),rooms=num(b['房']),minArea=num(b['主建物']),park=num(b['車位數量']);
+  return dedupe(files['AICase.csv'].rows).filter(function(c){
+    var price=num(c['開價']);
+    if(!price)return false;
+    if(!inc&&!isCase(c))return false;
+    var st=(c['委託狀態']||'')+(c['澄果委託狀態']||'');
+    if(/售出/.test(st))return false;
+    if(hide&&/過期/.test(st))return false;
+    if(budget&&(price>budget*up||price<budget*dn))return false;
+    if(ar.length&&ar.indexOf(c['商圈'])<0)return false;
+    if(types.length&&types.indexOf(c['建物類型'])<0)return false;
+    if(minArea&&num(c['主建物'])&&(num(c['主建物'])<minArea-adn||num(c['主建物'])>minArea+aup))return false;
+    var ag=bAge?ageOf(c):null;
+    if(ag!==null&&Math.abs(ag-bAge)>gfl)return false;
+    if(park>0&&num(c['車位數量'])<1)return false;
+    return true;
+  }).sort(function(a,z){return Math.abs(budget-num(a['開價']))-Math.abs(budget-num(z['開價']))});
+}
+function line(c){
+  var name=c['建案']||addr(c)||c['物件編號'];
+  var spec=[c['房'],c['廳'],c['衛']].filter(Boolean).join('');
+  return name+'｜'+num(c['開價'])+' 萬｜'+(spec||'格局洽詢')+(num(c['主建物'])?'｜主建物 '+num(c['主建物']).toFixed(1)+' 坪':'')+(c['商圈']?'｜'+c['商圈']:'')+(isCase(c)?'\n'+LINK+c['物件編號']:'');
+}
+function showMatch(b){
+  var m=match(b),seen=viewed(b),off=offers(b).byProp,top=m.filter(function(c){return !seen[c['物件編號']]}).slice(0,5);
+  var need='預算 '+(num(b['預算'])||'未填')+' 萬（±'+num($('#bfl').value)+'%）｜區域 '+(areas(b).join('、')||'不限')+'｜'+(checkedTypes().join('、')||'型態不限')+(num(b['主建物'])?'｜主建物 '+num(b['主建物'])+' 坪（'+(num(b['主建物'])-num($('#afl').value))+'–'+(num(b['主建物'])+num($('#afl').value))+'）':'')+(num(b['屋齡'])?'｜屋齡 '+num(b['屋齡'])+' 年（'+Math.max(0,num(b['屋齡'])-num($('#gfl').value))+'–'+(num(b['屋齡'])+num($('#gfl').value))+'）':'')+(num(b['車位數量'])>0?'｜需車位':'');
+  var h=infoHtml(b)+'<div class="need">'+esc(need)+'</div>';
+  if(!m.length){$('#res').innerHTML=h+'<p class="empty">沒有符合的案件。可放寬預算、主建物浮動或建物類型。</p>';return}
+  h+='<h2>符合 '+m.length+' 件'+(files['BuyerTrip.csv']?'，已帶看 '+m.filter(function(c){return seen[c['物件編號']]}).length+' 件':'')+'（依接近預算排序）</h2>';
+  m.slice(0,20).forEach(function(c){
+    h+='<div class="card'+(off[c['物件編號']]?' off':(seen[c['物件編號']]?' seen':''))+'"><h3>'+esc(c['建案']||addr(c)||c['物件編號'])+'　'+num(c['開價'])+' 萬'+(seen[c['物件編號']]?' <span class="tag seen">已帶看 '+esc(seen[c['物件編號']].join('、'))+'</span>':(off[c['物件編號']]?' <span class="sub" style="margin:0;font-size:13px">帶看日期：無紀錄</span>':''))+(off[c['物件編號']]?' <span class="red">斡旋'+offTxt(off[c['物件編號']])+'</span>':'')+'</h3><p>'+esc([c['商圈'],c['建物類型'],[c['房'],c['廳'],c['衛']].filter(Boolean).join(''),num(c['主建物'])?num(c['主建物']).toFixed(1)+' 坪':'',ageOf(c)!==null?'屋齡 '+ageOf(c).toFixed(1)+' 年':'',parkTxt(c)?'車位 '+parkTxt(c):'',c['委託狀態']].filter(Boolean).join('｜'))+'</p><p>'+esc(addr(c))+'　'+(isCase(c)?'<a href="'+LINK+encodeURIComponent(c['物件編號'])+'" target="_blank" rel="noopener">'+esc(c['物件編號'])+'</a>　承辦 '+([c['業務1'],c['業務2']].filter(Boolean).map(nmH).join('、')||'未填'):'追蹤｜建檔 '+(c['業務1']?nmH(c['業務1']):'未填'))+'</p></div>';
+  });
+  if(m.length>20)h+='<p class="sub">僅顯示前 20 件。</p>';
+  var who=(b['姓名']||'').replace(/\s+/g,'');
+  var msg=(who?who+' 您好，':'您好，')+'依您的需求幫您挑了 '+top.length+' 間：\n\n'+top.map(function(c,i){return (i+1)+'. '+line(c)}).join('\n')+'\n\n有興趣的話，我幫您安排看屋。';
+  h+='<h2>LINE 推薦訊息（前 5 件）</h2><textarea id="msg" aria-label="LINE 訊息">'+esc(msg)+'</textarea><p><button class="pri" id="cp">複製訊息</button> <span id="cpm" class="sub"></span></p>';
+  $('#res').innerHTML=h;
+  $('#cp').onclick=function(){
+    var ta=$('#msg');ta.select();
+    try{(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(ok,function(){fb(ta)})}catch(e){fb(ta)}
+    function ok(){$('#cpm').textContent='已複製'}
+    function fb(t){try{document.execCommand('copy');ok()}catch(e){$('#cpm').textContent='請手動選取複製'}}
+  };
+}
+})();
+</script>
+</body>
+</html>
