@@ -1,7 +1,41 @@
 {
-  "updatedAt": "2026-11-23T03:35:24.169Z",
+  "updatedAt": "2026-12-02T17:57:56.525Z",
   "deals": {
     "meishu-baitiane": [
+      {
+        "date": "2026-10-26",
+        "floor": "二十四層",
+        "totalFloor": "二十四層",
+        "ping": 52.64,
+        "unitPrice": 36.4,
+        "totalPrice": 1846,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": 400,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區美術東四路６９６號二十四樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
+        "date": "2026-10-09",
+        "floor": "十一層",
+        "totalFloor": "二十四層",
+        "ping": 37.86,
+        "unitPrice": 42,
+        "totalPrice": 1590,
+        "layout": "2房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區美術東四路６９０號十一樓之１",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2026-09-20",
         "floor": "二十層",
@@ -10167,40 +10201,6 @@
         "project": "美術白天鵝",
         "unit": "",
         "note": ""
-      },
-      {
-        "date": "2021-02-22",
-        "floor": "十六層",
-        "totalFloor": "二十四層",
-        "ping": 29.61,
-        "unitPrice": 26.5,
-        "totalPrice": 799,
-        "layout": "1房1廳1衛",
-        "parking": "坡道平面",
-        "parkingPrice": 185,
-        "kind": "成屋",
-        "use": "",
-        "addr": "高雄市鼓山區美術東四路６９６號十六樓之６",
-        "project": "",
-        "unit": "",
-        "note": "預售屋、或土地及建物分件登記案件；"
-      },
-      {
-        "date": "2021-02-22",
-        "floor": "十四層",
-        "totalFloor": "二十四層",
-        "ping": 37.92,
-        "unitPrice": 27.2,
-        "totalPrice": 1055,
-        "layout": "1房2廳2衛",
-        "parking": "坡道平面",
-        "parkingPrice": 200,
-        "kind": "成屋",
-        "use": "",
-        "addr": "高雄市鼓山區美術東四路６９２號十四樓之２",
-        "project": "",
-        "unit": "",
-        "note": "預售屋、或土地及建物分件登記案件；"
       }
     ],
     "meishu-1hao-yuan": [
@@ -37210,6 +37210,23 @@
     ],
     "huangyuan-yuzhiyuan": [
       {
+        "date": "2026-08-22",
+        "floor": "二十六層",
+        "totalFloor": "二十七層",
+        "ping": 73.81,
+        "unitPrice": 53.9,
+        "totalPrice": 3980,
+        "layout": "3房2廳2衛",
+        "parking": "",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區馬卡道路７７號二十六樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2026-07-10",
         "floor": "二十二層",
         "totalFloor": "二十七層",
@@ -43212,6 +43229,23 @@
     ],
     "meiting-yuan": [
       {
+        "date": "2026-09-04",
+        "floor": "十六層",
+        "totalFloor": "二十九層",
+        "ping": 69.91,
+        "unitPrice": 45.8,
+        "totalPrice": 2950,
+        "layout": "4房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": 275,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區美術東六街１６５號十六樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2026-08-19",
         "floor": "二十四層",
         "totalFloor": "二十九層",
@@ -46545,6 +46579,23 @@
       }
     ],
     "huaren-hui": [
+      {
+        "date": "2026-09-21",
+        "floor": "二十層",
+        "totalFloor": "三十八層",
+        "ping": 143.22,
+        "unitPrice": 31.8,
+        "totalPrice": 4580,
+        "layout": "0房0廳0衛",
+        "parking": "坡道平面",
+        "parkingPrice": 400,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區龍勝路２８７號二十樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2026-08-13",
         "floor": "六層",
@@ -55674,6 +55725,23 @@
         "kind": "成屋",
         "use": "",
         "addr": "高雄市鼓山區美術北五街７６號二十七樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
+        "date": "2026-07-16",
+        "floor": "二十六層",
+        "totalFloor": "二十九層",
+        "ping": 119.38,
+        "unitPrice": 33.3,
+        "totalPrice": 3977,
+        "layout": "4房2廳5衛",
+        "parking": "",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區美術北五街８６號二十六樓",
         "project": "",
         "unit": "",
         "note": ""
@@ -98451,6 +98519,23 @@
     ],
     "guojia-meishuguan": [
       {
+        "date": "2026-10-12",
+        "floor": "十二層",
+        "totalFloor": "二十五層",
+        "ping": 92.18,
+        "unitPrice": 32,
+        "totalPrice": 2950,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區美術南三路２１３號十二樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2026-04-28",
         "floor": "十二層",
         "totalFloor": "二十五層",
@@ -102755,6 +102840,40 @@
       }
     ],
     "taipu-meixue": [
+      {
+        "date": "2026-09-16",
+        "floor": "一層，夾層",
+        "totalFloor": "十五層",
+        "ping": 26.71,
+        "unitPrice": 67.4,
+        "totalPrice": 1800,
+        "layout": "2房1廳2衛",
+        "parking": "",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "店面",
+        "addr": "高雄市鼓山區美術北三路９１號",
+        "project": "",
+        "unit": "",
+        "note": "親友、員工、共有人或其他特殊關係間之交易；"
+      },
+      {
+        "date": "2026-09-14",
+        "floor": "十二層",
+        "totalFloor": "十五層",
+        "ping": 46.17,
+        "unitPrice": 35.7,
+        "totalPrice": 1650,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區美術北三路８７號十二樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2025-04-14",
         "floor": "一層，夾層",
@@ -118071,6 +118190,23 @@
       }
     ],
     "yangde-meishuguan": [
+      {
+        "date": "2026-07-02",
+        "floor": "十五層",
+        "totalFloor": "二十五層",
+        "ping": 66.53,
+        "unitPrice": 51.1,
+        "totalPrice": 3250,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": 240,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區美術南三路２７５號十五樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2026-06-21",
         "floor": "二十四層",
@@ -138547,6 +138683,23 @@
     ],
     "longteng": [
       {
+        "date": "2026-08-30",
+        "floor": "五層",
+        "totalFloor": "二十九層",
+        "ping": 74.91,
+        "unitPrice": 36.8,
+        "totalPrice": 2780,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": 320,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區明誠四路２５號五樓之２",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2026-08-17",
         "floor": "一層，二層",
         "totalFloor": "二十九層",
@@ -153101,6 +153254,23 @@
         "project": "",
         "unit": "",
         "note": "含裝潢費；含傢俱設備費；"
+      },
+      {
+        "date": "2026-08-22",
+        "floor": "八層",
+        "totalFloor": "二十四層",
+        "ping": 46.94,
+        "unitPrice": 27.3,
+        "totalPrice": 1280,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市三民區美都路１２２號八樓",
+        "project": "",
+        "unit": "",
+        "note": "二親等買賣親友、員工、共有人或其他特殊關係間之交易；"
       },
       {
         "date": "2026-08-07",
@@ -168545,6 +168715,23 @@
     ],
     "jingcheng-fuzhisen": [
       {
+        "date": "2026-10-17",
+        "floor": "八層",
+        "totalFloor": "二十三層",
+        "ping": 54.22,
+        "unitPrice": 36.5,
+        "totalPrice": 1980,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市三民區德旺街１６６號八樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2026-06-13",
         "floor": "四層",
         "totalFloor": "二十三層",
@@ -171622,6 +171809,23 @@
         "project": "",
         "unit": "",
         "note": "含冰箱、冷氣。預售屋雨遮不計價。含傢俱設備費131294元；預售屋、或土地及建物"
+      },
+      {
+        "date": "2023-09-20",
+        "floor": "十二層",
+        "totalFloor": "十九層",
+        "ping": 33.03,
+        "unitPrice": 49.8,
+        "totalPrice": 1359,
+        "layout": "1房1廳1衛",
+        "parking": "坡道平面",
+        "parkingPrice": 203,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區龍德路３６９之１２號十二樓",
+        "project": "",
+        "unit": "",
+        "note": "含冰箱、冷氣。預售屋雨遮不計價。含傢俱設備費124793元；預售屋、或土地及建物"
       },
       {
         "date": "2023-09-19",
@@ -176758,6 +176962,23 @@
         "note": "預售屋雨遮不計價"
       },
       {
+        "date": "2022-05-17",
+        "floor": "十七層",
+        "totalFloor": "十九層",
+        "ping": 30.04,
+        "unitPrice": 48.3,
+        "totalPrice": 1164,
+        "layout": "1房1廳1衛",
+        "parking": "坡道平面",
+        "parkingPrice": 187,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區龍德路３６９之８號十七樓",
+        "project": "",
+        "unit": "",
+        "note": "預售屋雨遮不計價。已於111年6月16日簽立預售屋買賣契約書，購買停車位共計壹個"
+      },
+      {
         "date": "2022-05-16",
         "floor": "五層",
         "totalFloor": "19",
@@ -177010,6 +177231,23 @@
         "kind": "成屋",
         "use": "",
         "addr": "高雄市三民區熱河三街３８號十三樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
+        "date": "2026-09-25",
+        "floor": "十三層",
+        "totalFloor": "十五層",
+        "ping": 32.03,
+        "unitPrice": 41.7,
+        "totalPrice": 1150,
+        "layout": "2房2廳1衛",
+        "parking": "坡道平面",
+        "parkingPrice": 230,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市三民區熱河三街４０之１號十三樓",
         "project": "",
         "unit": "",
         "note": ""
@@ -180079,6 +180317,23 @@
     ],
     "senmeishu": [
       {
+        "date": "2026-09-11",
+        "floor": "十六層",
+        "totalFloor": "二十二層",
+        "ping": 23.53,
+        "unitPrice": 46,
+        "totalPrice": 1082,
+        "layout": "2房1廳1衛",
+        "parking": "",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市三民區美都路１６８號十六樓之１１",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2024-07-12",
         "floor": "十四層",
         "totalFloor": "22",
@@ -182289,6 +182544,23 @@
         "note": "預售屋、或土地及建物分件登記案件；"
       },
       {
+        "date": "2023-06-11",
+        "floor": "八層",
+        "totalFloor": "二十二層",
+        "ping": 35.67,
+        "unitPrice": 45.3,
+        "totalPrice": 1396,
+        "layout": "1房1廳1衛",
+        "parking": "坡道平面",
+        "parkingPrice": 180,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市三民區美都路１６８號八樓之１１",
+        "project": "",
+        "unit": "",
+        "note": "115.06.29契約讓與預售屋、或土地及建物分件登記案件；"
+      },
+      {
         "date": "2023-06-10",
         "floor": "十二層",
         "totalFloor": "22",
@@ -182952,6 +183224,23 @@
         "note": "預售屋、或土地及建物分件登記案件；"
       },
       {
+        "date": "2023-05-21",
+        "floor": "十七層",
+        "totalFloor": "二十二層",
+        "ping": 37.05,
+        "unitPrice": 47.3,
+        "totalPrice": 1514,
+        "layout": "2房1廳1衛",
+        "parking": "坡道平面",
+        "parkingPrice": 180,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市三民區美都路１６８號十七樓之２",
+        "project": "",
+        "unit": "",
+        "note": "預售屋、或土地及建物分件登記案件；"
+      },
+      {
         "date": "2023-05-20",
         "floor": "二層",
         "totalFloor": "22",
@@ -183273,6 +183562,23 @@
         "project": "",
         "unit": "",
         "note": "115.04.20契約讓與預售屋、或土地及建物分件登記案件；"
+      },
+      {
+        "date": "2023-05-13",
+        "floor": "二十一層",
+        "totalFloor": "二十二層",
+        "ping": 44.91,
+        "unitPrice": 56.9,
+        "totalPrice": 2263,
+        "layout": "3房1廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": 210,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市三民區美都路１６８號二十一樓之９",
+        "project": "",
+        "unit": "",
+        "note": "115.08.31契約讓與預售屋、或土地及建物分件登記案件；"
       },
       {
         "date": "2023-05-12",
@@ -183797,6 +184103,23 @@
         "kind": "成屋",
         "use": "",
         "addr": "高雄市三民區美都路１６８號十六樓之７",
+        "project": "",
+        "unit": "",
+        "note": "預售屋、或土地及建物分件登記案件；"
+      },
+      {
+        "date": "2023-05-06",
+        "floor": "二十二層",
+        "totalFloor": "二十二層",
+        "ping": 34.35,
+        "unitPrice": 57.1,
+        "totalPrice": 1657,
+        "layout": "2房1廳1衛",
+        "parking": "坡道平面",
+        "parkingPrice": 200,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市三民區美都路１６８號二十二樓之７",
         "project": "",
         "unit": "",
         "note": "預售屋、或土地及建物分件登記案件；"
@@ -185327,6 +185650,23 @@
         "kind": "成屋",
         "use": "",
         "addr": "高雄市三民區美都路１６８號二十一樓之８",
+        "project": "",
+        "unit": "",
+        "note": "預售屋、或土地及建物分件登記案件；"
+      },
+      {
+        "date": "2023-04-29",
+        "floor": "五層",
+        "totalFloor": "二十二層",
+        "ping": 34.35,
+        "unitPrice": 54.4,
+        "totalPrice": 1577,
+        "layout": "2房1廳1衛",
+        "parking": "坡道平面",
+        "parkingPrice": 190,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市三民區美都路１６８號五樓之６",
         "project": "",
         "unit": "",
         "note": "預售屋、或土地及建物分件登記案件；"
@@ -241387,6 +241727,23 @@
     ],
     "boai-jiaren": [
       {
+        "date": "2026-09-28",
+        "floor": "十四層",
+        "totalFloor": "十四層",
+        "ping": 33.05,
+        "unitPrice": 31.8,
+        "totalPrice": 1050,
+        "layout": "3房2廳2衛",
+        "parking": "",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區博愛二路３４７號十四樓之２",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2026-04-08",
         "floor": "九層",
         "totalFloor": "十四層",
@@ -270389,6 +270746,23 @@
     ],
     "boai-tianxia": [
       {
+        "date": "2026-09-04",
+        "floor": "十四層",
+        "totalFloor": "二十八層",
+        "ping": 43.34,
+        "unitPrice": 31.1,
+        "totalPrice": 1350,
+        "layout": "4房2廳4衛",
+        "parking": "",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市左營區博愛二路１０６號十四樓之１",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2025-10-24",
         "floor": "二十二層",
         "totalFloor": "二十八層",
@@ -277727,6 +278101,23 @@
       }
     ],
     "jingcheng-niuyue": [
+      {
+        "date": "2026-08-22",
+        "floor": "十層",
+        "totalFloor": "十五層",
+        "ping": 27.91,
+        "unitPrice": 34.4,
+        "totalPrice": 960,
+        "layout": "2房2廳1衛",
+        "parking": "",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區龍勝路１００號十樓",
+        "project": "",
+        "unit": "",
+        "note": "陽臺外推；"
+      },
       {
         "date": "2026-08-06",
         "floor": "三層",
@@ -293180,6 +293571,23 @@
     ],
     "shuangchenghui": [
       {
+        "date": "2026-09-25",
+        "floor": "二十三層",
+        "totalFloor": "二十四層",
+        "ping": 68.48,
+        "unitPrice": 37.5,
+        "totalPrice": 2570,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區美術東四路３７１號二十三樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2026-07-18",
         "floor": "三層",
         "totalFloor": "二十四層",
@@ -301515,6 +301923,23 @@
       }
     ],
     "hegeshan": [
+      {
+        "date": "2026-09-06",
+        "floor": "一層，夾層",
+        "totalFloor": "十五層",
+        "ping": 60.15,
+        "unitPrice": 43.2,
+        "totalPrice": 2600,
+        "layout": "4房2廳3衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區美術南二路４６號",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2025-06-25",
         "floor": "十層",
@@ -317696,6 +318121,23 @@
       }
     ],
     "fenghuanghui": [
+      {
+        "date": "2026-10-11",
+        "floor": "十五層",
+        "totalFloor": "二十四層",
+        "ping": 72.55,
+        "unitPrice": 41.3,
+        "totalPrice": 3000,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區青海路５３號十五樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2026-04-28",
         "floor": "二層",
@@ -336063,6 +336505,23 @@
       }
     ],
     "hefeng": [
+      {
+        "date": "2026-09-13",
+        "floor": "十七層",
+        "totalFloor": "二十九層",
+        "ping": 84.87,
+        "unitPrice": 37,
+        "totalPrice": 3138,
+        "layout": "1房2廳3衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市左營區博愛二路５８０號十七樓之３",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2026-06-29",
         "floor": "十二層",
@@ -359623,6 +360082,23 @@
         "kind": "成屋",
         "use": "",
         "addr": "高雄市鼓山區美術南三路７１號十一樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
+        "date": "2026-08-20",
+        "floor": "三層",
+        "totalFloor": "十四層",
+        "ping": 24.72,
+        "unitPrice": 28.3,
+        "totalPrice": 700,
+        "layout": "2房2廳1衛",
+        "parking": "",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "use": "",
+        "addr": "高雄市鼓山區美術南三路７９號三樓",
         "project": "",
         "unit": "",
         "note": ""
