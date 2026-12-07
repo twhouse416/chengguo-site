@@ -1,6 +1,6 @@
 {
  "_說明": "每一頁的內容指紋與真正的最後變動日，給 sitemap 的 lastmod 用。由 scripts/lib/page-dates.js 自動維護，不要手改。",
- "generated": "2026-12-06",
+ "generated": "2026-12-07",
  "pages": {
   "about/index.html": {
    "fingerprint": "457143df47c7905f",
@@ -27,8 +27,8 @@
    "lastmod": "2026-12-02"
   },
   "areas/zhongdu/index.html": {
-   "fingerprint": "ebdc673b6d76816b",
-   "lastmod": "2026-12-06"
+   "fingerprint": "c3c9adb2b3922022",
+   "lastmod": "2026-12-07"
   },
   "communities/aihe-shuiyue-abd.html": {
    "fingerprint": "0280c23e6f80a850",
