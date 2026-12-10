@@ -1,34 +1,34 @@
 {
  "_說明": "每一頁的內容指紋與真正的最後變動日，給 sitemap 的 lastmod 用。由 scripts/lib/page-dates.js 自動維護，不要手改。",
- "generated": "2026-12-09",
+ "generated": "2026-12-10",
  "pages": {
   "about/index.html": {
    "fingerprint": "457143df47c7905f",
    "lastmod": "2026-12-02"
   },
   "areas/art-museum/index.html": {
-   "fingerprint": "76e7dd5ffe2c219e",
-   "lastmod": "2026-12-08"
+   "fingerprint": "a06ecacd8acb96b8",
+   "lastmod": "2026-12-10"
   },
   "areas/index.html": {
    "fingerprint": "8d70c2a3eb7bd620",
    "lastmod": "2026-12-02"
   },
   "areas/nong16/index.html": {
-   "fingerprint": "b4955d79a08dc7b0",
-   "lastmod": "2026-12-09"
+   "fingerprint": "8d1eb171f0108a5d",
+   "lastmod": "2026-12-10"
   },
   "areas/ruifeng-arena/index.html": {
-   "fingerprint": "3becb818460a52d2",
-   "lastmod": "2026-12-06"
+   "fingerprint": "5fbd2d10e4b27b21",
+   "lastmod": "2026-12-10"
   },
   "areas/trend/index.html": {
    "fingerprint": "85958e170c385554",
    "lastmod": "2026-12-02"
   },
   "areas/zhongdu/index.html": {
-   "fingerprint": "6b768f20eab60156",
-   "lastmod": "2026-12-09"
+   "fingerprint": "5f917d609ec42d09",
+   "lastmod": "2026-12-10"
   },
   "communities/aihe-shuiyue-abd.html": {
    "fingerprint": "0280c23e6f80a850",
@@ -75,8 +75,8 @@
    "lastmod": "2026-11-22"
   },
   "communities/boai-jiaren.html": {
-   "fingerprint": "5ef622624f52315f",
-   "lastmod": "2026-12-02"
+   "fingerprint": "0fb5eb0121f2fdf4",
+   "lastmod": "2026-12-10"
   },
   "communities/boai-tianxia.html": {
    "fingerprint": "09761c0523f2a6c0",
@@ -111,8 +111,8 @@
    "lastmod": "2026-11-22"
   },
   "communities/cangfengjing.html": {
-   "fingerprint": "2e5b14d60fd1ca64",
-   "lastmod": "2026-11-22"
+   "fingerprint": "8c527539390b402c",
+   "lastmod": "2026-12-10"
   },
   "communities/changgu-2000.html": {
    "fingerprint": "a14882bb2ac35bee",
@@ -231,8 +231,8 @@
    "lastmod": "2026-12-02"
   },
   "communities/guanshan-guanhai.html": {
-   "fingerprint": "6144f9c40276ff50",
-   "lastmod": "2026-11-22"
+   "fingerprint": "c0e5f5e926534640",
+   "lastmod": "2026-12-10"
   },
   "communities/guojia-meishuguan.html": {
    "fingerprint": "7cc3fdf02a891021",
@@ -315,8 +315,8 @@
    "lastmod": "2026-11-30"
   },
   "communities/index.html": {
-   "fingerprint": "fc775703a64d73d8",
-   "lastmod": "2026-12-09"
+   "fingerprint": "3ec2a02b09b50642",
+   "lastmod": "2026-12-10"
   },
   "communities/jiaan-pushi.html": {
    "fingerprint": "c2387ec0b19a788d",
@@ -807,8 +807,8 @@
    "lastmod": "2026-12-02"
   },
   "communities/shuangchenghui.html": {
-   "fingerprint": "0a407ac205f58751",
-   "lastmod": "2026-12-08"
+   "fingerprint": "3588a5afdbbcd65a",
+   "lastmod": "2026-12-10"
   },
   "communities/shuishanyan.html": {
    "fingerprint": "01ae547ed01dc198",
@@ -1115,8 +1115,8 @@
    "lastmod": "2026-11-29"
   },
   "developers/taipu/index.html": {
-   "fingerprint": "5d1297ac26749535",
-   "lastmod": "2026-12-02"
+   "fingerprint": "923bd1654a7c00ff",
+   "lastmod": "2026-12-10"
   },
   "developers/taizi/index.html": {
    "fingerprint": "6113ad7ff9ca5a0a",
@@ -1343,8 +1343,8 @@
    "lastmod": "2026-12-09"
   },
   "schools/qixian-js/index.html": {
-   "fingerprint": "0ce88c1f680db326",
-   "lastmod": "2026-12-06"
+   "fingerprint": "3f0a3d309e434589",
+   "lastmod": "2026-12-10"
   },
   "schools/sanmin-es/index.html": {
    "fingerprint": "1f7a5efdf1f31b77",
@@ -1355,8 +1355,8 @@
    "lastmod": "2026-11-17"
   },
   "schools/shengli-es/index.html": {
-   "fingerprint": "3ecfb317ec2b4101",
-   "lastmod": "2026-12-02"
+   "fingerprint": "e1450a343930fe9d",
+   "lastmod": "2026-12-10"
   },
   "schools/shiquan-es/index.html": {
    "fingerprint": "2ddbb077984ca7d5",
@@ -1367,12 +1367,12 @@
    "lastmod": "2026-12-02"
   },
   "schools/zhongshan-es/index.html": {
-   "fingerprint": "2394be24ae97ed5f",
-   "lastmod": "2026-12-08"
+   "fingerprint": "d29c2aae6ee21124",
+   "lastmod": "2026-12-10"
   },
   "schools/zuoying-js/index.html": {
-   "fingerprint": "ebadf9e0460645c1",
-   "lastmod": "2026-12-02"
+   "fingerprint": "217055095c6e0f5a",
+   "lastmod": "2026-12-10"
   },
   "tools/index.html": {
    "fingerprint": "e9418655a05122c1",
