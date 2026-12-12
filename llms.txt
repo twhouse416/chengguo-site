@@ -82,7 +82,9 @@
 - https://k7.com.tw/tools/qingan/ ：新青安貸款資格與額度試算
 - https://k7.com.tw/tools/property-tax/ ：房地合一稅與土地增值稅概算
 - https://k7.com.tw/tools/school-zone/ ：學區查詢
-- https://k7.com.tw/notes/ ：購屋知識文章（44 篇）
+- https://k7.com.tw/notes/ ：購屋知識文章（45 篇）
+  - 農十六房子可以賣多少？從京城亞歷山大兩筆成交看懂房屋估價：https://k7.com.tw/notes/nong16-home-valuation-jingcheng-alexander.html ｜2026-12-12 更新
+    京城亞歷山大 2026 年 9 月兩筆成交，總價差 405 萬元、每坪卻只差 3,000 元。本文用這兩筆實價登錄說明農十六賣屋估價怎麼看：為什麼要比坪數、格局與車位，為什麼總價除以坪數算不出公開單價，以及屋主怎麼判斷房仲估價是否合理。
   - 斡旋金還是要約書？出價前要懂的 7 個差別：https://k7.com.tw/notes/earnest-money-vs-offer-letter.html ｜2026-11-20 更新
     看中房子要出價時，仲介會拿出兩種文件之一：斡旋金收據，或要約書。前者要先付一筆錢，後者不用。很多買方是在簽完之後才搞懂差別。本文對照內政部版要約書範本與不動產經紀業管理條例，說明兩者的法律效果、能不能反悔、仲介有哪些義務，以及出價前應該先確認什麼。
   - 交屋前驗屋要看什麼？點交清單與 6 個月瑕疵期限：https://k7.com.tw/notes/home-inspection-and-handover.html ｜2026-11-20 更新
