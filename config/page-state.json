@@ -1,22 +1,22 @@
 {
  "_說明": "每一頁的內容指紋與真正的最後變動日，給 sitemap 的 lastmod 用。由 scripts/lib/page-dates.js 自動維護，不要手改。",
- "generated": "2026-12-13",
+ "generated": "2026-12-14",
  "pages": {
   "about/index.html": {
    "fingerprint": "4b0a93e0adc38015",
    "lastmod": "2026-12-12"
   },
   "areas/art-museum/index.html": {
-   "fingerprint": "c926f33454a7fb9b",
-   "lastmod": "2026-12-13"
+   "fingerprint": "84dcb69095e9a7a5",
+   "lastmod": "2026-12-14"
   },
   "areas/index.html": {
    "fingerprint": "a084a13209065669",
    "lastmod": "2026-12-12"
   },
   "areas/nong16/index.html": {
-   "fingerprint": "ef35c2a54752618b",
-   "lastmod": "2026-12-12"
+   "fingerprint": "bc632604591ea5e6",
+   "lastmod": "2026-12-14"
   },
   "areas/ruifeng-arena/index.html": {
    "fingerprint": "e973569e301b7f0a",
@@ -27,8 +27,8 @@
    "lastmod": "2026-12-12"
   },
   "areas/zhongdu/index.html": {
-   "fingerprint": "be1baa5852e7a585",
-   "lastmod": "2026-12-13"
+   "fingerprint": "2ee7f9de05756cff",
+   "lastmod": "2026-12-14"
   },
   "communities/aihe-shuiyue-abd.html": {
    "fingerprint": "0280c23e6f80a850",
@@ -303,8 +303,8 @@
    "lastmod": "2026-12-12"
   },
   "communities/huoli-meishu.html": {
-   "fingerprint": "8b9b9875800045e4",
-   "lastmod": "2026-11-22"
+   "fingerprint": "1929ef8f62407b64",
+   "lastmod": "2026-12-14"
   },
   "communities/ihome3.html": {
    "fingerprint": "337d1957693640f9",
@@ -315,8 +315,8 @@
    "lastmod": "2026-11-30"
   },
   "communities/index.html": {
-   "fingerprint": "1f9532b889cb3a82",
-   "lastmod": "2026-12-13"
+   "fingerprint": "e6dd663dce9e5b94",
+   "lastmod": "2026-12-14"
   },
   "communities/jiaan-pushi.html": {
    "fingerprint": "c2387ec0b19a788d",
@@ -583,8 +583,8 @@
    "lastmod": "2026-12-02"
   },
   "communities/meishu-huangju.html": {
-   "fingerprint": "fc1e7a4ab82d31bf",
-   "lastmod": "2026-12-12"
+   "fingerprint": "46612f84747bf8c1",
+   "lastmod": "2026-12-14"
   },
   "communities/meishu-junlin.html": {
    "fingerprint": "28d8dcdf37cf89d0",
@@ -751,8 +751,8 @@
    "lastmod": "2026-11-17"
   },
   "communities/senmeishu.html": {
-   "fingerprint": "ad2eb0f6b2c3538c",
-   "lastmod": "2026-12-12"
+   "fingerprint": "522d8fcd8435c752",
+   "lastmod": "2026-12-14"
   },
   "communities/senyue.html": {
    "fingerprint": "f24e43bdc3c52fa7",
@@ -1091,8 +1091,8 @@
    "lastmod": "2026-12-01"
   },
   "developers/jingcheng/index.html": {
-   "fingerprint": "b53ee2b840480915",
-   "lastmod": "2026-12-12"
+   "fingerprint": "902cd1f67e627240",
+   "lastmod": "2026-12-14"
   },
   "developers/lijing/index.html": {
    "fingerprint": "716c418005375bf3",
@@ -1123,8 +1123,8 @@
    "lastmod": "2026-11-17"
   },
   "developers/xingfufa/index.html": {
-   "fingerprint": "bbcbf4fbbe36d12a",
-   "lastmod": "2026-12-12"
+   "fingerprint": "1b2a6fe75371088b",
+   "lastmod": "2026-12-14"
   },
   "developers/yongxin/index.html": {
    "fingerprint": "9fb998d72bc4ca6c",
@@ -1135,12 +1135,12 @@
    "lastmod": "2026-12-11"
   },
   "faq/index.html": {
-   "fingerprint": "8ab54781a1e4fa82",
-   "lastmod": "2026-12-12"
+   "fingerprint": "51c3d3b830a23ed0",
+   "lastmod": "2026-12-14"
   },
   "index.html": {
-   "fingerprint": "38840ee4fa468170",
-   "lastmod": "2026-12-13"
+   "fingerprint": "dc24facbcf5b750c",
+   "lastmod": "2026-12-14"
   },
   "notes/art-museum-vs-nong16.html": {
    "fingerprint": "0e89b594f2950c5f",
@@ -1167,12 +1167,12 @@
    "lastmod": "2026-12-12"
   },
   "notes/check-before-mortgage.html": {
-   "fingerprint": "2fc3f93b73b9b408",
-   "lastmod": "2026-12-12"
+   "fingerprint": "ff979dcf6f4a19c0",
+   "lastmod": "2026-12-14"
   },
   "notes/community-turnover-kaohsiung.html": {
-   "fingerprint": "40a84e73e67654d0",
-   "lastmod": "2026-12-12"
+   "fingerprint": "cff75904e1b9a8a5",
+   "lastmod": "2026-12-14"
   },
   "notes/down-payment-four-districts.html": {
    "fingerprint": "471ff9e3aaf9cb07",
@@ -1187,16 +1187,16 @@
    "lastmod": "2026-11-20"
   },
   "notes/exclusive-vs-general-listing.html": {
-   "fingerprint": "df8a66204b7d14e8",
-   "lastmod": "2026-12-12"
+   "fingerprint": "a548f90f49a56821",
+   "lastmod": "2026-12-14"
   },
   "notes/floor-premium-kaohsiung.html": {
-   "fingerprint": "2c05f00c9d43ee5a",
-   "lastmod": "2026-12-12"
+   "fingerprint": "ef8cbb7bfca7b2b6",
+   "lastmod": "2026-12-14"
   },
   "notes/gift-property-to-children-tax.html": {
-   "fingerprint": "28b0a72937436924",
-   "lastmod": "2026-12-12"
+   "fingerprint": "029965ebc159d196",
+   "lastmod": "2026-12-14"
   },
   "notes/home-buying-costs-taiwan.html": {
    "fingerprint": "7ca16f09385d7168",
@@ -1211,24 +1211,24 @@
    "lastmod": "2026-11-20"
   },
   "notes/home-selling-costs-taiwan.html": {
-   "fingerprint": "aa77bced4db07ce5",
-   "lastmod": "2026-12-12"
+   "fingerprint": "c5990382e9f95921",
+   "lastmod": "2026-12-14"
   },
   "notes/how-to-price-your-home-kaohsiung.html": {
-   "fingerprint": "9b21bddc61c5d96b",
-   "lastmod": "2026-12-12"
+   "fingerprint": "98dbfa933bb3b032",
+   "lastmod": "2026-12-14"
   },
   "notes/how-to-read-actual-price-registration.html": {
    "fingerprint": "46e855761f28ce37",
    "lastmod": "2026-12-12"
   },
   "notes/index.html": {
-   "fingerprint": "87f7c747e74c4d8c",
-   "lastmod": "2026-12-12"
+   "fingerprint": "3b6e3da8f32eb791",
+   "lastmod": "2026-12-14"
   },
   "notes/inherited-property-sale-tax.html": {
-   "fingerprint": "775b32b30d2c4fb5",
-   "lastmod": "2026-12-12"
+   "fingerprint": "c0f7f2199d6a0677",
+   "lastmod": "2026-12-14"
   },
   "notes/jcic-credit-inquiry-mortgage.html": {
    "fingerprint": "f299231229dfc744",
@@ -1259,20 +1259,20 @@
    "lastmod": "2026-12-12"
   },
   "notes/nong16-home-valuation-jingcheng-alexander.html": {
-   "fingerprint": "a339c108ec4351e2",
-   "lastmod": "2026-12-12"
+   "fingerprint": "25359adef2f58a71",
+   "lastmod": "2026-12-14"
   },
   "notes/parking-space-price-kaohsiung.html": {
    "fingerprint": "33df1e612754eb6a",
    "lastmod": "2026-12-12"
   },
   "notes/presale-vs-completed-resale.html": {
-   "fingerprint": "1310490ac522b6a6",
-   "lastmod": "2026-12-12"
+   "fingerprint": "a930834cd6748bdb",
+   "lastmod": "2026-12-14"
   },
   "notes/property-tax-2-0-complete-guide.html": {
-   "fingerprint": "92ee6cb84a21f222",
-   "lastmod": "2026-12-12"
+   "fingerprint": "9dcc9accae5cfad9",
+   "lastmod": "2026-12-14"
   },
   "notes/public-area-ratio-kaohsiung.html": {
    "fingerprint": "f3df902fa0abd522",
@@ -1295,8 +1295,12 @@
    "lastmod": "2026-12-12"
   },
   "notes/ruifeng-arena-area-guide.html": {
-   "fingerprint": "82ad0496663e9590",
-   "lastmod": "2026-12-12"
+   "fingerprint": "7e920b2fbdd9743e",
+   "lastmod": "2026-12-14"
+  },
+  "notes/ruifeng-arena-selling-prep-checklist.html": {
+   "fingerprint": "2a44f7cb1243990a",
+   "lastmod": "2026-12-14"
   },
   "notes/same-road-different-school-zone.html": {
    "fingerprint": "791b1f5a816c46c8",
@@ -1311,8 +1315,8 @@
    "lastmod": "2026-11-20"
   },
   "notes/seller-disclosure-duty.html": {
-   "fingerprint": "0239c9d3e364d097",
-   "lastmod": "2026-12-12"
+   "fingerprint": "48e7db610dae5d19",
+   "lastmod": "2026-12-14"
   },
   "notes/why-we-focus-art-museum.html": {
    "fingerprint": "8ea7b04bf1d10c4f",
@@ -1327,8 +1331,8 @@
    "lastmod": "2026-12-12"
   },
   "schools/gushan-hs-js/index.html": {
-   "fingerprint": "bd5f935e0497033b",
-   "lastmod": "2026-12-12"
+   "fingerprint": "f36b021ce65ec330",
+   "lastmod": "2026-12-14"
   },
   "schools/index.html": {
    "fingerprint": "26ccb5ee19bef093",
@@ -1347,12 +1351,12 @@
    "lastmod": "2026-12-12"
   },
   "schools/qixian-js/index.html": {
-   "fingerprint": "6debef27762bbbaa",
-   "lastmod": "2026-12-12"
+   "fingerprint": "8920c1dd4093aefe",
+   "lastmod": "2026-12-14"
   },
   "schools/sanmin-es/index.html": {
-   "fingerprint": "1d0fe1229cb128de",
-   "lastmod": "2026-12-12"
+   "fingerprint": "c52c19c880733ac5",
+   "lastmod": "2026-12-14"
   },
   "schools/sanmin-js/index.html": {
    "fingerprint": "d47663eadc4b772a",
@@ -1371,8 +1375,8 @@
    "lastmod": "2026-12-12"
   },
   "schools/zhongshan-es/index.html": {
-   "fingerprint": "a2a7a7759c78f92f",
-   "lastmod": "2026-12-12"
+   "fingerprint": "05a5bc1b1c74931f",
+   "lastmod": "2026-12-14"
   },
   "schools/zuoying-js/index.html": {
    "fingerprint": "6c4e42252e647c4b",
