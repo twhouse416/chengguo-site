@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <rect width="1200" height="800" fill="#F4F4F2"/>
+  <text x="120" y="110" font-family="'IBM Plex Mono',monospace" font-size="23" fill="#737A83">瑞豐巨蛋中古屋　第一次帶看前</text>
+  <text x="120" y="190" font-family="'Noto Sans TC',sans-serif" font-size="56" font-weight="900" fill="#16191D">屋主先做好這 <tspan fill="#FD7305">6</tspan> 項準備</text>
+  <path d="M120 236 H1080" stroke="#DEDCD7" stroke-width="2"/>
+  <g font-family="'Noto Sans TC',sans-serif" font-size="30" fill="#16191D">
+    <g transform="translate(120,300)"><rect width="44" height="44" fill="#FD7305"/><text x="22" y="32" font-family="'IBM Plex Mono',monospace" font-size="26" fill="#FFF" text-anchor="middle">1</text><text x="66" y="33">同社區成交比較</text></g>
+    <g transform="translate(620,300)"><rect width="44" height="44" fill="#FD7305"/><text x="22" y="32" font-family="'IBM Plex Mono',monospace" font-size="26" fill="#FFF" text-anchor="middle">2</text><text x="66" y="33">屋況與修繕紀錄</text></g>
+    <g transform="translate(120,400)"><rect width="44" height="44" fill="#FD7305"/><text x="22" y="32" font-family="'IBM Plex Mono',monospace" font-size="26" fill="#FFF" text-anchor="middle">3</text><text x="66" y="33">車位進出與規定</text></g>
+    <g transform="translate(620,400)"><rect width="44" height="44" fill="#FD7305"/><text x="22" y="32" font-family="'IBM Plex Mono',monospace" font-size="26" fill="#FFF" text-anchor="middle">4</text><text x="66" y="33">管理費與修繕計畫</text></g>
+    <g transform="translate(120,500)"><rect width="44" height="44" fill="#FD7305"/><text x="22" y="32" font-family="'IBM Plex Mono',monospace" font-size="26" fill="#FFF" text-anchor="middle">5</text><text x="66" y="33">不同時段看環境</text></g>
+    <g transform="translate(620,500)"><rect width="44" height="44" fill="#FD7305"/><text x="22" y="32" font-family="'IBM Plex Mono',monospace" font-size="26" fill="#FFF" text-anchor="middle">6</text><text x="66" y="33">攝影與帶看清單</text></g>
+  </g>
+  <path d="M120 600 H1080" stroke="#DEDCD7" stroke-width="2"/>
+  <text x="120" y="670" font-family="'Noto Sans TC',sans-serif" font-size="26" fill="#4A5058">捷運巨蛋站・高雄巨蛋・瑞豐夜市生活圈｜本站收錄 37 個社區實價登錄</text>
+  <text x="120" y="720" font-family="'IBM Plex Mono',monospace" font-size="22" fill="#737A83">台灣房屋 澄果團隊　k7.com.tw</text>
+</svg>
