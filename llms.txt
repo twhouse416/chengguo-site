@@ -82,7 +82,9 @@
 - https://k7.com.tw/tools/qingan/ ：新青安貸款資格與額度試算
 - https://k7.com.tw/tools/property-tax/ ：房地合一稅與土地增值稅概算
 - https://k7.com.tw/tools/school-zone/ ：學區查詢
-- https://k7.com.tw/notes/ ：購屋知識文章（46 篇）
+- https://k7.com.tw/notes/ ：購屋知識文章（47 篇）
+  - 高雄中古屋怎麼查建商？建設公司、營造公司、起造人有什麼不同？：https://k7.com.tw/notes/how-to-check-developer-kaohsiung.html ｜2026-12-15 更新
+    同一個社區，為什麼會同時出現建設公司、營造公司、起造人、承造人、監造人？本文以美術館特區京城康橋為例，說明這五種名稱的差別，以及買高雄中古屋前怎麼查建商：建商官網、社區資料庫、經濟部商工登記與建管文件四個步驟，附一份建商查核表。
   - 瑞豐巨蛋中古屋怎麼賣？屋主第一次帶看前，建議先做好這 6 項準備：https://k7.com.tw/notes/ruifeng-arena-selling-prep-checklist.html ｜2026-12-14 更新
     準備出售高雄瑞豐巨蛋生活圈的中古屋，買方第一次看屋常問車位好不好停、管理費多少、有沒有漏水、晚上會不會吵。本文整理出售前 6 項準備：同社區成交比較、屋況與修繕紀錄、車位、管理費與公共基金、不同時段看環境、攝影與帶看清單，附一份可直接使用的帶看前資料表。
   - 農十六房子可以賣多少？從京城亞歷山大兩筆成交看懂房屋估價：https://k7.com.tw/notes/nong16-home-valuation-jingcheng-alexander.html ｜2026-12-12 更新
