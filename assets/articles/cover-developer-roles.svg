@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <rect width="1200" height="800" fill="#F4F4F2"/>
+  <text x="120" y="110" font-family="'IBM Plex Mono',monospace" font-size="23" fill="#737A83">高雄中古屋　買房前查建商</text>
+  <text x="120" y="188" font-family="'Noto Sans TC',sans-serif" font-size="54" font-weight="900" fill="#16191D">同一棟大樓，為什麼有<tspan fill="#FD7305">五種</tspan>名字？</text>
+  <path d="M120 236 H1080" stroke="#DEDCD7" stroke-width="2"/>
+  <g font-family="'Noto Sans TC',sans-serif">
+    <rect x="120" y="270" width="960" height="66" fill="#FD7305" fill-opacity="0.9"/>
+    <text x="150" y="314" font-size="30" font-weight="700" fill="#FFF">建設公司</text><text x="420" y="314" font-size="26" fill="#FFF">市場上常說的建商：開發、推案</text>
+    <rect x="120" y="346" width="960" height="66" fill="#FFF" stroke="#DEDCD7"/>
+    <text x="150" y="390" font-size="30" font-weight="700" fill="#16191D">營造公司</text><text x="420" y="390" font-size="26" fill="#4A5058">承攬建築工程的營造廠商</text>
+    <rect x="120" y="422" width="960" height="66" fill="#FFF" stroke="#DEDCD7"/>
+    <text x="150" y="466" font-size="30" font-weight="700" fill="#16191D">起造人</text><text x="420" y="466" font-size="26" fill="#4A5058">建築法：申請建造執照的人</text>
+    <rect x="120" y="498" width="960" height="66" fill="#FFF" stroke="#DEDCD7"/>
+    <text x="150" y="542" font-size="30" font-weight="700" fill="#16191D">承造人</text><text x="420" y="542" font-size="26" fill="#4A5058">建築法：依法登記開業的營造業</text>
+    <rect x="120" y="574" width="960" height="66" fill="#FFF" stroke="#DEDCD7"/>
+    <text x="150" y="618" font-size="30" font-weight="700" fill="#16191D">監造人</text><text x="420" y="618" font-size="26" fill="#4A5058">建築法：負責監造的建築師</text>
+  </g>
+  <text x="120" y="712" font-family="'IBM Plex Mono',monospace" font-size="22" fill="#737A83">台灣房屋 澄果團隊　k7.com.tw</text>
+</svg>
