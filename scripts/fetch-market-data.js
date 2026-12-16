@@ -32,6 +32,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { mergeIntoPool, loadPool } from "./lib/deal-pool.js";
+import { dedupePresaleTransfer } from "./lib/dedupe-deals.js";
 import { shopUse, fixShopTags } from "./lib/shop-use.js";
 import {
   CURRENT_URL, historyUrl, seasonUrl, seasonCode,
@@ -337,6 +338,8 @@ function collectCommunityDeals(records) {
           return v > 0 ? v : null;
         })(),
         kind: r.__presale ? "預售" : "成屋",
+        /* 建築完成日（成屋檔才有）：判斷這筆是交屋前簽約的預售移轉、還是交屋後的中古轉手，見 lib/dedupe-deals.js */
+        built: rocToDate(r["建築完成年月"]) || undefined,
     /* 店面判定見 lib/shop-use.js：主要用途符合「且」移轉層次在一樓才算。
        社區頁逐筆列出時保留店面成交（對想買店面的人有價值），但標示清楚，
        且不納入上方的單價範圍統計，避免被誤讀成住家行情。 */
@@ -357,7 +360,8 @@ function collectCommunityDeals(records) {
       return true;
     });
     deals.length = 0;
-    deals.push(...unique);
+    /* 預售屋交屋後，同一筆交易會在成屋檔再登錄一次（見 lib/dedupe-deals.js） */
+    deals.push(...dedupePresaleTransfer(unique));
 
     /* 新到舊 */
     deals.sort((a, b) => b.date.localeCompare(a.date));
@@ -413,7 +417,7 @@ export function mergeDeals(oldList, newList) {
   const key = d => `${d.date}|${d.floor}|${d.ping}|${d.totalPrice}|${d.project || ""}`;
   const map = new Map();
   [...oldList, ...newList].forEach(d => { if (d?.date) map.set(key(d), d); });
-  return [...map.values()]
+  return dedupePresaleTransfer([...map.values()])
     .sort((a, b) => b.date.localeCompare(a.date))
     /* 每個社區最多保留 600 筆。社區頁預設只顯示最近 100 筆，
        其餘收在展開區塊裡（見 build-communities.js 的 DEAL_CAP／SHOW）。

@@ -159,10 +159,12 @@ for (const c of communities) {
   const ds = homesOf(c);
   const pre = ds.filter(d => d.kind === "預售").map(d => d.unitPrice);
   const fin = ds.filter(d => d.kind === "成屋").map(d => d.unitPrice);
-  if (pre.length >= 3 && fin.length >= 3) pr.push(med(fin) - med(pre));
+  if (pre.length >= 10 && fin.length >= 10) pr.push(med(fin) - med(pre));
 }
-push("預售／成屋可配對社區", pr.length, 10, 0.15);
-push("成屋−預售 中位差（萬）", Math.abs(med(pr)), 0.08, 2);   // 接近 0，用絕對值比
+push("預售／成屋可配對社區", pr.length, 11, 0.15);
+/* 2026/12 改正：成屋只計交屋後成交（預售交屋時的移轉登錄歸預售，見 lib/dedupe-deals.js），
+   門檻與文章一致改為各 10 筆以上。改正前的「中位差 ≈ 0」是重複登錄造成的假象。 */
+push("成屋−預售 中位差（萬）", med(pr), 10.35, 0.15);
 
 /* 有表格且表格含行情數字，卻沒寫統計基準 */
 const SITEY = /(本站|收錄的|個社區|筆成交|單價中位|成交單價|萬／坪)/;
@@ -249,10 +251,10 @@ for (const a of articles) {
   const resale = c => homesOf(c).filter(d => d.kind === "成屋");
   const pool = communities.flatMap(resale);
   const noted = pool.filter(d => String(d.note || "").trim()).length;
-  push("備註欄 成屋樣本", pool.length, 10841);
-  push("有備註比率 %", pool.length ? noted / pool.length * 100 : 0, 38.7);
-  push("含裝潢傢俱筆數", pool.filter(d => DEC.test(d.note || "")).length, 1508);
-  push("親友交易筆數", pool.filter(d => KIN.test(d.note || "")).length, 377);
+  push("備註欄 成屋樣本", pool.length, 9430);
+  push("有備註比率 %", pool.length ? noted / pool.length * 100 : 0, 28.9);
+  push("含裝潢傢俱筆數", pool.filter(d => DEC.test(d.note || "")).length, 1472);
+  push("親友交易筆數", pool.filter(d => KIN.test(d.note || "")).length, 381);
   /* 同社區同年份對照：有註記 ≥1 筆、無備註 ≥2 筆才算一格 */
   const cells = re => {
     const rs = [];
@@ -268,11 +270,11 @@ for (const a of articles) {
     return rs;
   };
   const dc = cells(DEC), kc = cells(KIN);
-  push("裝潢 同社區同年份對照格數", dc.length, 440, 0.08);
-  push("裝潢 同社區同年份 %", (med(dc) - 1) * 100, 2.3, 0.35);
-  push("親友 同社區同年份對照格數", kc.length, 199, 0.08);
-  push("親友 同社區同年份 %", Math.abs((med(kc) - 1) * 100), 17.5, 0.12);
-  push("親友 偏低格數", kc.filter(x => x < 1).length, 168, 0.08);
+  push("裝潢 同社區同年份對照格數", dc.length, 448, 0.08);
+  push("裝潢 同社區同年份 %", (med(dc) - 1) * 100, 2.2, 0.35);
+  push("親友 同社區同年份對照格數", kc.length, 202, 0.08);
+  push("親友 同社區同年份 %", Math.abs((med(kc) - 1) * 100), 17.7, 0.12);
+  push("親友 偏低格數", kc.filter(x => x < 1).length, 171, 0.08);
 }
 
 for (const { name, got, want, tol } of checks) {

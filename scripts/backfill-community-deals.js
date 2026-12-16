@@ -19,6 +19,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { shopUse, fixShopTags } from "./lib/shop-use.js";
+import { dedupePresaleTransfer } from "./lib/dedupe-deals.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -161,6 +162,8 @@ function toDeal(r) {
     layout: rooms ? `${rooms}房${halls ? halls + "廳" : ""}${baths ? baths + "衛" : ""}` : "",
     parking: (r["車位類別"] || "").trim(),
     kind: r.__presale ? "預售" : "成屋",
+        /* 建築完成日（成屋檔才有）：判斷這筆是交屋前簽約的預售移轉、還是交屋後的中古轉手，見 lib/dedupe-deals.js */
+        built: rocToDate(r["建築完成年月"]) || undefined,
     /* 店面判定見 lib/shop-use.js：主要用途符合「且」移轉層次在一樓才算 */
     use: shopUse(r),
     project: (r["建案名稱"] || "").trim(),
@@ -174,7 +177,7 @@ function mergeDeals(oldList, newList) {
   const key = d => `${d.date}|${d.floor}|${d.ping}|${d.totalPrice}|${d.project || ""}`;
   const map = new Map();
   [...oldList, ...newList].forEach(d => { if (d?.date) map.set(key(d), d); });
-  return [...map.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 300);
+  return dedupePresaleTransfer([...map.values()]).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 600);
 }
 
 /* ---------- 主流程 ---------- */
