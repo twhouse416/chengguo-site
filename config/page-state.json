@@ -1135,28 +1135,28 @@
    "lastmod": "2026-12-11"
   },
   "faq/index.html": {
-   "fingerprint": "72f707685801aca2",
+   "fingerprint": "2c760e58873a469b",
    "lastmod": "2026-12-16"
   },
   "index.html": {
-   "fingerprint": "b74b20fd9ea09097",
-   "lastmod": "2026-12-15"
+   "fingerprint": "d2e92afc3042184d",
+   "lastmod": "2026-12-16"
   },
   "notes/art-museum-vs-nong16.html": {
    "fingerprint": "0e89b594f2950c5f",
    "lastmod": "2026-12-12"
   },
   "notes/art-museum-worth-buying.html": {
-   "fingerprint": "1d356b0224e62d04",
-   "lastmod": "2026-11-20"
+   "fingerprint": "4993009d6c0ebf53",
+   "lastmod": "2026-12-16"
   },
   "notes/building-age-vs-price-kaohsiung.html": {
-   "fingerprint": "8cc6dd68bd2c47b6",
-   "lastmod": "2026-12-12"
+   "fingerprint": "ed07f96dcca57ee1",
+   "lastmod": "2026-12-16"
   },
   "notes/building-height-vs-price-kaohsiung.html": {
-   "fingerprint": "4a677eaa10894e94",
-   "lastmod": "2026-12-15"
+   "fingerprint": "0a060b0e0090a58f",
+   "lastmod": "2026-12-16"
   },
   "notes/buy-first-or-sell-first.html": {
    "fingerprint": "8fdc7732bea2805e",
@@ -1167,8 +1167,8 @@
    "lastmod": "2026-12-12"
   },
   "notes/check-before-mortgage.html": {
-   "fingerprint": "30d31e8657edf12b",
-   "lastmod": "2026-12-15"
+   "fingerprint": "86dcc5dfa0e39f7f",
+   "lastmod": "2026-12-16"
   },
   "notes/community-turnover-kaohsiung.html": {
    "fingerprint": "cff75904e1b9a8a5",
@@ -1195,8 +1195,8 @@
    "lastmod": "2026-12-14"
   },
   "notes/gift-property-to-children-tax.html": {
-   "fingerprint": "8385ca5f16aa6bc0",
-   "lastmod": "2026-12-15"
+   "fingerprint": "c31f10662831a01d",
+   "lastmod": "2026-12-16"
   },
   "notes/home-buying-costs-taiwan.html": {
    "fingerprint": "7ca16f09385d7168",
@@ -1215,8 +1215,8 @@
    "lastmod": "2026-12-14"
   },
   "notes/how-to-check-developer-kaohsiung.html": {
-   "fingerprint": "2fb015a8b2742306",
-   "lastmod": "2026-12-15"
+   "fingerprint": "041471e5d421bfe7",
+   "lastmod": "2026-12-16"
   },
   "notes/how-to-price-your-home-kaohsiung.html": {
    "fingerprint": "98dbfa933bb3b032",
@@ -1227,7 +1227,7 @@
    "lastmod": "2026-12-12"
   },
   "notes/index.html": {
-   "fingerprint": "f0b2f2c8cbb9daec",
+   "fingerprint": "c62ea0dd84312735",
    "lastmod": "2026-12-16"
   },
   "notes/inherited-property-sale-tax.html": {
@@ -1238,17 +1238,21 @@
    "fingerprint": "f299231229dfc744",
    "lastmod": "2026-11-20"
   },
+  "notes/kaohsiung-art-museum-2-vs-3-bedroom.html": {
+   "fingerprint": "ca20f007e30ef040",
+   "lastmod": "2026-12-16"
+  },
   "notes/kaohsiung-developers-compared.html": {
-   "fingerprint": "d705a3a40a60c9fd",
+   "fingerprint": "6744e46c8b76da7d",
    "lastmod": "2026-12-16"
   },
   "notes/lvr-remarks-column.html": {
-   "fingerprint": "b223d172fd17b399",
-   "lastmod": "2026-12-15"
+   "fingerprint": "5aa514910b79b9c4",
+   "lastmod": "2026-12-16"
   },
   "notes/meishuguan-buying-guide.html": {
-   "fingerprint": "ef23675ac345d28c",
-   "lastmod": "2026-12-15"
+   "fingerprint": "6f1fb2bd817cce06",
+   "lastmod": "2026-12-16"
   },
   "notes/mortgage-grace-period-when-not-to-use.html": {
    "fingerprint": "0a026f31503c8af1",
@@ -1267,8 +1271,8 @@
    "lastmod": "2026-12-14"
   },
   "notes/parking-space-price-kaohsiung.html": {
-   "fingerprint": "bbeafa299c9f5617",
-   "lastmod": "2026-12-15"
+   "fingerprint": "56a3ab34c81896a3",
+   "lastmod": "2026-12-16"
   },
   "notes/presale-vs-completed-resale.html": {
    "fingerprint": "a930834cd6748bdb",
@@ -1279,8 +1283,8 @@
    "lastmod": "2026-12-14"
   },
   "notes/public-area-ratio-kaohsiung.html": {
-   "fingerprint": "f3df902fa0abd522",
-   "lastmod": "2026-12-12"
+   "fingerprint": "2d687593b2d970b1",
+   "lastmod": "2026-12-16"
   },
   "notes/public-area-ratio-vs-price.html": {
    "fingerprint": "1c4367d8d9362747",
@@ -1295,8 +1299,8 @@
    "lastmod": "2026-11-20"
   },
   "notes/room-count-vs-price-kaohsiung.html": {
-   "fingerprint": "a1913ecfa188783d",
-   "lastmod": "2026-12-15"
+   "fingerprint": "c9cac80353427f45",
+   "lastmod": "2026-12-16"
   },
   "notes/ruifeng-arena-area-guide.html": {
    "fingerprint": "7e920b2fbdd9743e",
@@ -1323,8 +1327,8 @@
    "lastmod": "2026-12-14"
   },
   "notes/why-we-focus-art-museum.html": {
-   "fingerprint": "8ea7b04bf1d10c4f",
-   "lastmod": "2026-11-20"
+   "fingerprint": "0c437859a705d173",
+   "lastmod": "2026-12-16"
   },
   "notes/zhongdu-area-guide.html": {
    "fingerprint": "13c485aa7175792d",
