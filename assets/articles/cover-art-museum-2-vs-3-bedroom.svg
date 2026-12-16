@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <rect width="1200" height="800" fill="#F4F4F2"/>
+  <text x="120" y="110" font-family="'IBM Plex Mono',monospace" font-size="23" fill="#737A83">高雄美術館買房　美術白天鵝 2026 實價登錄</text>
+  <text x="120" y="190" font-family="'Noto Sans TC',sans-serif" font-size="56" font-weight="900" fill="#16191D">同樣 <tspan fill="#FD7305">39.18</tspan> 坪，兩房還是三房？</text>
+  <path d="M120 236 H1080" stroke="#DEDCD7" stroke-width="2"/>
+  <g font-family="'Noto Sans TC',sans-serif">
+    <rect x="120" y="275" width="460" height="300" fill="#FFF" stroke="#DEDCD7"/>
+    <text x="150" y="330" font-size="26" fill="#737A83">2026/01　23 樓</text>
+    <text x="150" y="400" font-size="52" font-weight="900" fill="#16191D">2 房 2 廳 2 衛</text>
+    <text x="150" y="460" font-size="28" fill="#4A5058">39.18 坪（含車位 6.45 坪）</text>
+    <text x="150" y="530" font-size="40" font-weight="700" fill="#16191D">1,225 萬</text>
+    <rect x="620" y="275" width="460" height="300" fill="#FFF" stroke="#FD7305" stroke-width="3"/>
+    <text x="650" y="330" font-size="26" fill="#737A83">2026/07　15 樓</text>
+    <text x="650" y="400" font-size="52" font-weight="900" fill="#FD7305">3 房 2 廳 2 衛</text>
+    <text x="650" y="460" font-size="28" fill="#4A5058">39.18 坪（含車位 6.45 坪）</text>
+    <text x="650" y="530" font-size="40" font-weight="700" fill="#16191D">1,508 萬</text>
+  </g>
+  <text x="120" y="650" font-family="'Noto Sans TC',sans-serif" font-size="28" fill="#4A5058">附：美術1号院 28 組戶別與門牌對照表</text>
+  <text x="120" y="712" font-family="'IBM Plex Mono',monospace" font-size="22" fill="#737A83">台灣房屋 澄果團隊　k7.com.tw</text>
+</svg>
