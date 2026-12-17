@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
   <rect width="1200" height="800" fill="#F4F4F2"/>
-  <text x="120" y="92" font-family="'IBM Plex Mono',monospace" font-size="23" fill="#737A83">高雄美術館特區　13,131 筆成交　單價中位數（萬／坪）</text>
+  <text x="120" y="92" font-family="'IBM Plex Mono',monospace" font-size="23" fill="#737A83">高雄美術館特區　13,486 筆成交　單價中位數（萬／坪）</text>
 
   <g>
     <rect x="120" y="128" width="26" height="26" fill="#FD7305" fill-opacity="0.9"/>
@@ -8,10 +8,10 @@
     <rect x="320" y="128" width="26" height="26" fill="#16191D" fill-opacity="0.12" stroke="#16191D" stroke-width="2"/>
     <text x="358" y="149" font-family="'IBM Plex Mono',monospace" font-size="20" fill="#16191D">屋齡 15 年以上中位</text>
   </g>
-  
-    <rect x="170" y="317" width="62" height="243" fill="#FD7305" fill-opacity="0.42"/>
+
+    <rect x="170" y="313" width="62" height="247" fill="#FD7305" fill-opacity="0.42"/>
     <rect x="242" y="332" width="62" height="228" fill="#16191D" fill-opacity="0.12" stroke="#16191D" stroke-width="2"/>
-    <text x="201" y="301" font-family="'IBM Plex Mono',monospace" font-size="21" text-anchor="middle" fill="#16191D">31.9</text>
+    <text x="201" y="297" font-family="'IBM Plex Mono',monospace" font-size="21" text-anchor="middle" fill="#16191D">32.4</text>
     <text x="273" y="316" font-family="'IBM Plex Mono',monospace" font-size="21" text-anchor="middle" fill="#737A83">29.9</text>
     <text x="237" y="596" font-family="'IBM Plex Mono',monospace" font-size="19" text-anchor="middle" fill="#737A83">2022</text>
     <text x="237" y="622" font-family="'IBM Plex Mono',monospace" font-size="17" text-anchor="middle" fill="#737A83">新屋 26%</text>
@@ -33,15 +33,14 @@
     <text x="831" y="285" font-family="'IBM Plex Mono',monospace" font-size="21" text-anchor="middle" fill="#737A83">33.9</text>
     <text x="795" y="596" font-family="'IBM Plex Mono',monospace" font-size="19" text-anchor="middle" fill="#737A83">2025</text>
     <text x="795" y="622" font-family="'IBM Plex Mono',monospace" font-size="17" text-anchor="middle" fill="#737A83">新屋 23%</text>
-    <rect x="914" y="283" width="62" height="277" fill="#FD7305" fill-opacity="0.42"/>
+    <rect x="914" y="282" width="62" height="278" fill="#FD7305" fill-opacity="0.42"/>
     <rect x="986" y="304" width="62" height="256" fill="#16191D" fill-opacity="0.12" stroke="#16191D" stroke-width="2"/>
-    <text x="945" y="267" font-family="'IBM Plex Mono',monospace" font-size="21" text-anchor="middle" fill="#16191D">36.3</text>
-    <text x="1017" y="288" font-family="'IBM Plex Mono',monospace" font-size="21" text-anchor="middle" fill="#737A83">33.6</text>
+    <text x="945" y="266" font-family="'IBM Plex Mono',monospace" font-size="21" text-anchor="middle" fill="#16191D">36.4</text>
+    <text x="1017" y="288" font-family="'IBM Plex Mono',monospace" font-size="21" text-anchor="middle" fill="#737A83">33.5</text>
     <text x="981" y="596" font-family="'IBM Plex Mono',monospace" font-size="19" text-anchor="middle" fill="#737A83">2026</text>
-    <text x="981" y="622" font-family="'IBM Plex Mono',monospace" font-size="17" text-anchor="middle" fill="#737A83">新屋 24%</text>
-  <path d="M120 560 H1080" stroke="#16191D" stroke-width="2"/>
-
-  <path d="M120 668 H1080" stroke="#DEDCD7" stroke-width="2"/>
-  <text x="120" y="724" font-family="'Noto Sans TC',sans-serif" font-size="29" font-weight="700" fill="#16191D">高點是<tspan fill="#B85400">新成屋交屋潮</tspan>，中古屋那一層幾乎沒動</text>
-  <text x="120" y="764" font-family="'IBM Plex Mono',monospace" font-size="19" fill="#737A83">中位數會動，不一定是房子漲跌</text>
+    <text x="981" y="622" font-family="'IBM Plex Mono',monospace" font-size="17" text-anchor="middle" fill="#737A83">新屋 23%</text>
+    <line x1="120" y1="560" x2="1080" y2="560" stroke="#C9C6C0" stroke-width="2"/>
+  <text x="120" y="690" font-family="'Noto Sans TC',sans-serif" font-size="27" font-weight="700" fill="#16191D">全部中位從 43.5 掉到 36.4，但屋齡 15 年以上幾乎沒動</text>
+  <text x="120" y="726" font-family="'Noto Sans TC',sans-serif" font-size="23" fill="#737A83">變的是成交組成——新屋佔比從 55% 回到 23%</text>
+  <text x="120" y="770" font-family="'IBM Plex Mono',monospace" font-size="19" fill="#737A83">資料：內政部實價登錄　電梯住宅成屋　2012–2026</text>
 </svg>
