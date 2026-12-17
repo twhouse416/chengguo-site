@@ -140,6 +140,11 @@ function Calculator() {
                 <article key={i} className="bg-surface border border-line rounded-sm p-6">
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
                     <h3 className="text-[19px] font-bold tracking-tight">{r.school}</h3>
+                    {r.ample && (
+                      <span className="font-mono text-[12px] text-inkSoft border border-line rounded-sm px-2 py-0.5">
+                        空間充裕
+                      </span>
+                    )}
                     {r.capped && (
                       <span className="font-mono text-[12px] text-white bg-orangeDeep rounded-sm px-2 py-0.5">
                         總量管制
