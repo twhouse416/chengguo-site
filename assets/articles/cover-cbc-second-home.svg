@@ -1,30 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
   <rect width="1200" height="800" fill="#F4F4F2"/>
 
-  <text x="120" y="112" font-family="'IBM Plex Mono',monospace" font-size="23" fill="#737A83">央行　自然人第 2 戶購屋貸款　2026/9/18 起</text>
+  <text x="120" y="112" font-family="'IBM Plex Mono',monospace" font-size="23" fill="#737A83">央行　自然人第 2 戶購屋貸款　2026/12/18 起</text>
 
   <!-- 成數對照 -->
   <g>
-    <rect x="120" y="186" width="252" height="128" fill="#16191D" fill-opacity="0.08" stroke="#16191D" stroke-width="2"/>
-    <text x="246" y="252" font-family="'Noto Sans TC',sans-serif" font-size="56" font-weight="700" fill="#16191D" text-anchor="middle">6 成</text>
-    <text x="246" y="292" font-family="'IBM Plex Mono',monospace" font-size="20" fill="#737A83" text-anchor="middle">9/18 之前</text>
+    <rect x="120" y="186" width="236" height="128" fill="#16191D" fill-opacity="0.08" stroke="#16191D" stroke-width="2"/>
+    <text x="238" y="252" font-family="'Noto Sans TC',sans-serif" font-size="56" font-weight="700" fill="#16191D">7 成</text>
+    <text x="238" y="292" font-family="'IBM Plex Mono',monospace" font-size="20" fill="#737A83" text-anchor="middle">12/18 之前</text>
 
     <g stroke="#FD7305" stroke-width="5" fill="none" stroke-linecap="round">
-      <path d="M404 250 H468"/>
-      <path d="M444 228 L468 250 L444 272"/>
+      <path d="M388 250 H452"/>
+      <path d="M428 228 L452 250 L428 272"/>
     </g>
 
-    <rect x="500" y="186" width="252" height="128" fill="#FD7305" fill-opacity="0.85"/>
-    <text x="626" y="252" font-family="'Noto Sans TC',sans-serif" font-size="56" font-weight="700" fill="#FFFFFF" text-anchor="middle">7 成</text>
-    <text x="626" y="292" font-family="'IBM Plex Mono',monospace" font-size="20" fill="#FFFFFF" text-anchor="middle">9/18 起</text>
+    <rect x="484" y="186" width="268" height="128" fill="#FD7305" fill-opacity="0.85"/>
+    <text x="618" y="248" font-family="'Noto Sans TC',sans-serif" font-size="44" font-weight="700" fill="#FFFFFF" text-anchor="middle">不設上限</text>
+    <text x="618" y="292" font-family="'IBM Plex Mono',monospace" font-size="20" fill="#FFFFFF" text-anchor="middle">12/18 起</text>
 
     <rect x="800" y="186" width="280" height="128" fill="none" stroke="#C9C6C0" stroke-width="2" stroke-dasharray="10 8"/>
-    <text x="940" y="238" font-family="'Noto Sans TC',sans-serif" font-size="27" font-weight="700" fill="#B85400" text-anchor="middle">仍無寬限期</text>
-    <text x="940" y="280" font-family="'IBM Plex Mono',monospace" font-size="19" fill="#737A83" text-anchor="middle">本金第一期就要還</text>
+    <text x="940" y="232" font-family="'Noto Sans TC',sans-serif" font-size="25" font-weight="700" fill="#B85400" text-anchor="middle">同日升息半碼</text>
+    <text x="940" y="266" font-family="'IBM Plex Mono',monospace" font-size="18" fill="#737A83" text-anchor="middle">重貼現率 2% → 2.125%</text>
+    <text x="940" y="294" font-family="'IBM Plex Mono',monospace" font-size="18" fill="#737A83" text-anchor="middle">第 2 戶仍無寬限期</text>
   </g>
 
-  <!-- 四生活圈自備款少準備 -->
-  <text x="120" y="392" font-family="'IBM Plex Mono',monospace" font-size="22" fill="#737A83">高雄四個生活圈　自備款少準備（電梯住宅總價中位）</text>
+  <!-- 四生活圈：每多貸一成少準備多少 -->
+  <text x="120" y="392" font-family="'IBM Plex Mono',monospace" font-size="22" fill="#737A83">高雄四個生活圈　每多貸一成，自備款少準備（電梯住宅總價中位）</text>
   <path d="M120 416 H1080" stroke="#DEDCD7" stroke-width="2"/>
 
   <g font-family="'Noto Sans TC',sans-serif">
@@ -50,5 +51,5 @@
   </g>
 
   <path d="M120 702 H1080" stroke="#DEDCD7" stroke-width="2"/>
-  <text x="120" y="752" font-family="'Noto Sans TC',sans-serif" font-size="27" font-weight="700" fill="#16191D">自備款少準備，但月付金變高</text>
+  <text x="120" y="752" font-family="'Noto Sans TC',sans-serif" font-size="27" font-weight="700" fill="#16191D">央行的天花板拿掉了，銀行的標準沒有</text>
 </svg>

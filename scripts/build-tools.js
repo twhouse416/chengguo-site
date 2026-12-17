@@ -139,7 +139,7 @@ export const TOOLS = [
       ["寬限期真的划算嗎？",
        "寬限期讓前期壓力變小，但本金沒有減少，寬限期結束後月付會跳升，而且整段期間付出的利息會比不用寬限期更多。以貸款960萬、30年、2.3%計算，加3年寬限期後總利息會多出約26萬元。使用前先確認寬限期滿後的月付負擔得起。"],
       ["高雄的房貸成數大概可以貸到幾成？",
-       "一般首購、名下無房者通常可貸七到八成，不在央行成數規範的限制內；名下已有房屋者則受央行規定的上限約束——自 2026 年 9 月 18 日起，自然人第 2 戶上限為 7 成（原 6 成），第 3 戶以上 3 成，兩者都不得有寬限期；高價住宅（高雄為 4,000 萬元以上）上限 3 成。換屋自住者可與銀行切結、自撥款日起 18 個月內出售原屋，不受成數上限與寬限期限制。上述是上限不是保證，實際成數仍由銀行依物件的屋齡、地段、坪數條件，以及個人收入與信用狀況綜合評估，同一間房子在不同銀行也可能拿到不同條件。"],
+       "一般首購、名下無房者通常可貸七到八成，本來就不在央行成數規範的限制內。名下已有房貸者受央行規定約束，自 2026 年 12 月 18 日起大幅放寬：已有 1 戶房貸者（俗稱第 2 戶）的成數上限**刪除**，但仍不得有寬限期；已有 2 戶以上房貸者由 3 成調升為 4 成；高價住宅（高雄的門檻由 4,000 萬提高為 5,000 萬元以上）也由 3 成調升為 4 成。要注意分級看的是名下有幾筆房貸、不是幾間房子。央行同日也升息半碼。換屋自住者原有 18 個月切結的協處措施，但這次央行未提及、規定全文亦未公布，請向承貸銀行確認。上述是上限不是保證，實際成數仍由銀行依物件的屋齡、地段、坪數條件，以及個人收入與信用狀況綜合評估，同一間房子在不同銀行也可能拿到不同條件。"],
       ["除了頭期款，還要準備哪些錢？",
        "仲介服務費（買方為成交價的2%）、代書費、規費、契稅、印花稅、火險與地震險，以及裝潢與家電。中古屋整理一般抓總價的5%–10%，若重視高級裝潢可能需要到20%。建議在頭期款之外，額外預留至少半年的生活準備金。"],
     ],
@@ -147,7 +147,7 @@ export const TOOLS = [
       ["買房要付哪些錢？頭期款之外還要準備多少", "../../notes/home-buying-costs-taiwan.html"],
       ["高雄買房自備款要準備多少？四區實算", "../../notes/down-payment-four-districts.html"],
       ["什麼情況會勸客戶不要用寬限期？", "../../notes/mortgage-grace-period-when-not-to-use.html"],
-      ["央行第二戶房貸放寬到 7 成，實際差多少", "../../notes/cbc-second-home-loan-70.html"],
+      ["央行取消第二戶房貸成數上限，同時升息半碼", "../../notes/cbc-second-home-loan-70.html"],
     ],
     ctaTitle: "算出來的數字，跟你想的不一樣？",
     ctaBody: "成數、利率、寬限期都可以談，不同銀行給的條件差距不小。把你的狀況告訴我們，澄果團隊幫你評估合理的總價帶與貸款規劃。",
@@ -302,27 +302,36 @@ function areaBudgetBlock(market, dataNote) {
   </section>`;
 }
 
-/* 央行不動產抵押貸款業務規定摘要（2026/9/18 起）
+/* 央行不動產抵押貸款業務規定摘要（2026/12/18 起）
    放在房貸與新青安兩個工具頁。成數是銀行核貸的硬天花板，
    試算完月付金卻不知道自己能貸幾成，等於白算一次。
-   規定調整時只要改這裡的 CBC_ROWS 與 CBC_EFFECTIVE。 */
-const CBC_EFFECTIVE = "2026-09-18";
-const CBC_SOURCE = "https://www.cbc.gov.tw/tw/cp-357-192864-4319f-1.html";
+   規定調整時只要改這裡的 CBC_ROWS、CBC_EFFECTIVE、CBC_HIGH 與 CBC_SOURCE。
+
+   2026/12/18 的調整：第 2 戶的成數上限刪除（但仍不得有寬限期）、
+   第 3 戶以上與法人／高價住宅／餘屋由 3 成調為 4 成、高價住宅門檻三級距各加 1,000 萬。
+   分級依據是「名下有幾筆房貸」，不是「名下有幾間房子」，所以列名照條文的用語寫。 */
+const CBC_EFFECTIVE = "2026-12-18";
+const CBC_SOURCE = "https://www.cbc.gov.tw/tw/cp-302-197347-b0c83-1.html";
+/* 高價住宅認定門檻（鑑價與買賣金額取較低者） */
+const CBC_HIGH = "台北市 8,000 萬元、新北市 7,000 萬元、其他地區（含高雄市）5,000 萬元";
 const CBC_ROWS = [
-  ["自然人第 1 戶（名下已有房屋者）", "未設上限", "不得有寬限期"],
-  ["自然人第 2 戶", "7 成", "不得有寬限期"],
-  ["自然人第 3 戶以上", "3 成", "不得有寬限期"],
-  ["公司法人購置住宅", "3 成", "不得有寬限期"],
-  ["自然人購置高價住宅", "3 成", "不得有寬限期"],
-  ["餘屋貸款", "3 成", "—"],
+  ["自然人　名下有房、但名下無房貸", "未設上限", "不得有寬限期"],
+  ["自然人　名下已有 1 戶房貸（俗稱第 2 戶）", "未設上限", "不得有寬限期"],
+  ["自然人　名下已有 2 戶以上房貸（俗稱第 3 戶以上）", "4 成", "不得有寬限期"],
+  ["公司法人購置住宅", "4 成", "不得有寬限期"],
+  ["自然人購置高價住宅", "4 成", "不得有寬限期"],
+  ["餘屋貸款", "4 成", "—"],
+  ["購地貸款", "5 成（保留 1 成動工款）", "—"],
 ];
 
 function cbcRulesBlock() {
   return `<section class="mt-16">
-    <h2 class="display text-[23px] mb-4">央行現行成數上限（2026 年 9 月 18 日起）</h2>
+    <h2 class="display text-[23px] mb-4">央行成數上限（2026 年 12 月 18 日起適用）</h2>
     <p class="text-[16px] text-inkSoft leading-[1.9] mb-6 max-w-2xl">
-      自然人第 2 戶購屋貸款的成數上限，自 <time datetime="${CBC_EFFECTIVE}">2026 年 9 月 18 日</time> 起由 6 成調升為 <strong class="font-bold text-ink">7 成</strong>，但仍不得有寬限期。
-      成數是銀行核貸的上限，不是保證；實際成數仍由銀行依物件與個人條件核定。
+      自然人第 2 戶購屋貸款的成數上限，自 <time datetime="${CBC_EFFECTIVE}">2026 年 12 月 18 日</time> 起<strong class="font-bold text-ink">刪除</strong>，但仍不得有寬限期；
+      第 3 戶以上、公司法人、高價住宅與餘屋貸款則由 3 成調升為 4 成。
+      <strong class="font-bold text-ink">央行刪掉的是央行訂的上限，不是銀行的授信標準</strong>——實際成數仍由銀行依物件與個人條件核定，不要假設一定貸得到八成。
+      央行同日也升息半碼，重貼現率由年息 2% 調為 2.125%。
     </p>
     <div class="overflow-x-auto border border-line rounded-sm bg-surface">
       <table class="w-full text-[15px] min-w-[520px]">
@@ -337,21 +346,23 @@ function cbcRulesBlock() {
         <tbody>
           ${CBC_ROWS.map(([a, b, c]) => `<tr class="border-b border-line last:border-0">
             <th scope="row" class="py-3.5 px-4 text-left font-normal text-ink">${esc(a)}</th>
-            <td class="py-3.5 px-4 text-right font-mono text-[14px] ${b === "7 成" ? "font-semibold text-orangeDeep" : "text-ink"}">${esc(b)}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-[14px] ${a.includes("已有 1 戶房貸") ? "font-semibold text-orangeDeep" : "text-ink"}">${esc(b)}</td>
             <td class="py-3.5 px-4 text-right text-[14px] text-inkSoft">${esc(c)}</td>
           </tr>`).join("\n          ")}
         </tbody>
       </table>
     </div>
     <p class="text-[14px] text-inkFaint leading-[1.9] mt-4">
-      名下沒有房屋的首購族不在上述成數規範的限制內。「高價住宅」的認定門檻為鑑價與買賣金額取較低者，
-      台北市 7,000 萬元、新北市 6,000 萬元、其他地區（含高雄市）4,000 萬元。
-      換屋自住者另有協處措施：與承貸金融機構切結、自撥款日起 18 個月內出售原屋並清償原房貸、塗銷抵押權，
-      可不受成數上限與不得有寬限期的限制。
-      資料來源：<a href="${CBC_SOURCE}" target="_blank" rel="noopener noreferrer" class="text-orangeDeep hover:underline">中央銀行 2026 年 9 月 17 日理監事聯席會議決議新聞稿</a>。
+      分級依據是「名下有幾筆房貸」，不是「名下有幾間房子」——銀行查的是聯徵歸戶資料裡用途代號「1」（購置不動產）的擔保放款，
+      所以名下有房但房貸已清償的人不受成數上限。名下沒有房屋的首購族更不在上述成數規範的限制內。
+      「高價住宅」的認定門檻為鑑價與買賣金額取較低者，${CBC_HIGH}。
+      換屋自住者原有協處措施（與承貸金融機構切結、自撥款日起 18 個月內出售原屋並清償原房貸、塗銷抵押權，
+      可不受成數上限與不得有寬限期的限制），但 2026/12/17 的新聞稿與修正重點對照表未提及該措施，
+      修正後的規定全文央行亦尚未公布，請向承貸銀行確認。
+      資料來源：<a href="${CBC_SOURCE}" target="_blank" rel="noopener noreferrer" class="text-orangeDeep hover:underline">中央銀行 2026 年 12 月 17 日理監事聯席會議決議新聞稿</a>。
     </p>
     <p class="mt-5 font-mono text-[13px]">
-      <a href="../../notes/cbc-second-home-loan-70.html" class="text-orangeDeep hover:underline mr-4">第二戶 7 成，高雄實際差多少 →</a>
+      <a href="../../notes/cbc-second-home-loan-70.html" class="text-orangeDeep hover:underline mr-4">央行取消第二戶成數上限，高雄實際差多少 →</a>
       <a href="../../notes/mortgage-grace-period-when-not-to-use.html" class="text-orangeDeep hover:underline">什麼情況不要用寬限期 →</a>
     </p>
   </section>`;
