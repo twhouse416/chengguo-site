@@ -31,16 +31,93 @@ const plain = t => String(t || "")
   .replace(/\*\*/g, "")
   .trim();
 
-/* 取第一句當直答；不足 22 字就補到第二句 */
-function shortAnswer(text) {
-  const t = plain(text);
-  const one = t.match(/^(.{8,90}?[。！？])/);
-  let s = one ? one[1] : t.slice(0, 80);
-  if (s.length < 22) {
-    const two = t.match(/^(.{8,120}?[。！？].{5,90}?[。！？])/);
-    if (two) s = two[1];
+/* 取前幾句當直答。
+ *
+ * 2026/12 改寫。舊版是 `t.match(/^(.{8,90}?[。！？])/)`，第一句若不在 8～90 字之間
+ * 就退回 `t.slice(0, 80)` 硬切——切在句子中間，甚至切在數字中間：
+ *   「…調整為 2.125%、2.5%、4」「…新北市 7,000 萬元以上（原 6,00」
+ * 「有。重貼現率…」這種開頭最容易中招：「有。」只有 2 字不到下限，
+ * 下一個句號又遠超過 90 字，兩邊都不符合就掉進硬切。
+ *
+ * 新作法：先切成句子，一句一句加到夠長為止；真的遇到超長的單句，
+ * 才在標點處軟切並補上刪節號，而且絕不切在數字、百分比或括號中間。
+ */
+const MIN = 22;   // 太短看不出在回答什麼
+const MAX = 120;  // 再長就該點進文章看全文
+
+/* 依句末標點切句，標點留在句尾。
+   引號與括號裡面的句號不算句子結束——法條引文常常是
+   「土地因與公路無適宜之聯絡…得通行周圍地以至公路。」
+   在裡面斷開就會切出沒有關閉的半截引文。 */
+const PAIRS = { "「": "」", "『": "』", "（": "）", "(": ")", "《": "》", "〈": "〉" };
+const CLOSERS = new Set(Object.values(PAIRS));
+function sentences(t) {
+  const out = [];
+  const stack = [];
+  let buf = "";
+  for (const ch of t) {
+    buf += ch;
+    if (PAIRS[ch]) stack.push(PAIRS[ch]);
+    else if (CLOSERS.has(ch) && stack[stack.length - 1] === ch) stack.pop();
+    else if (!stack.length && /[。！？]/.test(ch)) { out.push(buf.trim()); buf = ""; }
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out.filter(Boolean);
+}
+
+/* 收尾檢查：萬一來源本身的括號就不成對，把沒關的那一個連同後面一起去掉 */
+function balance(s) {
+  for (const [open, close] of Object.entries(PAIRS)) {
+    let o = s.lastIndexOf(open);
+    while (o >= 0 && s.indexOf(close, o) < 0) {
+      s = s.slice(0, o).replace(/[，、；：\s]+$/u, "");
+      o = s.lastIndexOf(open);
+    }
   }
   return s;
+}
+
+/* 超長單句的軟切：在標點處斷開，補刪節號，不切壞數字與括號 */
+function softCut(s, max) {
+  if (s.length <= max) return s;
+  let cut = -1;
+  // 在上限內找最後一個可以斷開的標點
+  for (const m of s.slice(0, max).matchAll(/[，、；：]/g)) cut = m.index;
+  // 找不到標點，或斷點太靠前（會變成沒資訊的殘句），就退回上限位置
+  if (cut < max * 0.5) cut = max;
+
+  let out = s.slice(0, cut);
+
+  /* 括號若只開沒關，整段切到那個開括號之前，
+     免得出現「（原 6,00」這種半截括號。 */
+  for (const [open, close] of [["（", "）"], ["(", ")"], ["「", "」"], ["《", "》"]]) {
+    const o = out.lastIndexOf(open);
+    if (o >= 0 && out.indexOf(close, o) < 0) out = out.slice(0, o);
+  }
+
+  /* 數字、百分比、金額不可以切一半：
+     若結尾落在數字串（含千分位、小數點）或其後綴上，往前退到該數字之前。 */
+  out = out.replace(/[\d][\d,.]*\s*(%|％|萬元?|億元?|成|個百分點)?$/u, "");
+
+  out = out.replace(/[，、；：\s]+$/u, "");
+  return out ? out + "…" : s.slice(0, max) + "…";
+}
+
+function shortAnswer(text) {
+  const t = plain(text);
+  if (!t) return "";
+  const parts = sentences(t);
+  if (!parts.length) return softCut(t, MAX);
+
+  let s = parts[0];
+  /* 第一句太短（例如只有「有。」「不可以。」）就把下一句接上來，
+     接到夠長、或接下去會超過上限為止。 */
+  for (let i = 1; i < parts.length && s.length < MIN; i++) {
+    if (s.length + parts[i].length > MAX) break;
+    s += parts[i];
+  }
+  /* 單一長句本身就超過上限時才軟切。 */
+  return balance(s.length > MAX ? softCut(s, MAX) : s);
 }
 
 /* 文章分類 → 這一頁的分組（順序就是頁面上的順序） */

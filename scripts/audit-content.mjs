@@ -1188,6 +1188,41 @@ console.log("\n【S】文章裡寫死的全站數字");
   }
 }
 
+/* ---------- U 常見問題彙整頁的摘要有沒有被切壞 ---------- */
+/* /faq/ 的答案是從文章 FAQ 擷取前幾句而來。原本的擷取規則在「第一句太長」時
+   會硬切 80 字，結果切在句子中間、甚至切在數字中間：
+   「…調整為 2.125%、2.5%、4」「…新北市 7,000 萬元以上（原 6,00」。
+   線上掛了一段時間都沒人發現，是使用者自己看到才回報的。
+   改好之後在這裡設一道關卡，再切壞就擋下來。 */
+console.log("\n【U】常見問題彙整頁的摘要");
+if (!BUILT) {
+  warn("需要 --built 才能檢查（目前沒有已建置的 HTML）");
+} else {
+  const p = path.join(ROOT, "faq/index.html");
+  if (!fs.existsSync(p)) warn("找不到 faq/index.html");
+  else {
+    const html = fs.readFileSync(p, "utf-8").replace(/<script[\s\S]*?<\/script>/g, " ");
+    const answers = [...html.matchAll(/<p class="[^"]*text-inkSoft[^"]*">([^<]+)<\/p>/g)]
+      .map(m => m[1].trim()).filter(Boolean);
+    if (!answers.length) warn("彙整頁抓不到任何答案，擷取規則可能改了");
+    else {
+      let bad = 0;
+      for (const a of answers) {
+        const s = a.replace(/…$/, "");
+        const why = [];
+        if (/[\d][\d,.]*$/.test(s)) why.push("結尾切在數字中間");
+        if (/[，、；：]$/.test(s)) why.push("結尾停在逗號");
+        for (const [o, c] of [["（", "）"], ["(", ")"], ["「", "」"], ["『", "』"]]) {
+          if ((s.split(o).length - 1) > (s.split(c).length - 1)) why.push("括號或引號沒有關閉");
+        }
+        if (!/[。！？…」』）)]$/.test(a)) why.push("沒有正常的句尾");
+        if (why.length) { bad++; fail(`彙整頁摘要被切壞（${why.join("、")}）：…${a.slice(-40)}`); }
+      }
+      if (!bad) ok(`${answers.length} 題摘要的結尾都正常（沒有切在句中、數字中或括號中）`);
+    }
+  }
+}
+
 /* ---------- T 排定換版的內容 ---------- */
 /* 文章區塊可以用 showFrom／showUntil 排定到某天自動換版（例如稅制新制上路）。
    排好之後很容易就忘了，所以在這裡列出來：還沒到的提醒一聲、已經過去很久的
