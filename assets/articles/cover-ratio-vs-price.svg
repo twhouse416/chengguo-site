@@ -39,7 +39,7 @@
   <text x="370" y="594" font-family="'IBM Plex Mono',monospace" font-size="21" fill="#737A83" text-anchor="middle">公設比 × 完工年　相關係數</text>
   <text x="370" y="638" font-family="'Noto Sans TC',sans-serif" font-size="34" font-weight="700" fill="#B85400" text-anchor="middle">r = 0.823</text>
 
-  <text x="672" y="590" font-family="'IBM Plex Mono',monospace" font-size="21" fill="#737A83">11,570 筆住家成交</text>
+  <text x="672" y="590" font-family="'IBM Plex Mono',monospace" font-size="21" fill="#737A83">11,535 筆住家成交</text>
   <text x="672" y="634" font-family="'IBM Plex Mono',monospace" font-size="21" fill="#737A83">229 個社區的公設比</text>
 
   <path d="M120 700 H1080" stroke="#DEDCD7" stroke-width="2"/>

@@ -46,11 +46,55 @@ export function fillStats(text) {
     .replace(/\{\{\s*成交筆數\s*\}\}/g, () => nf(STATS.dealTotal))
     .replace(/\{\{\s*資料更新日\s*\}\}/g, () => STATS.dataUpdated || "")
     .replace(/\{\{\s*有公設比社區數\s*\}\}/g, () => nf(STATS.ratioCount))
+    /* 「2020 年起、排除店面、單價 3–150 萬／坪」這個子集的筆數、總價中位
+       與 1,500 萬以下佔比。文章裡講「本站收錄的 N 筆住家成交中，總價中位數是
+       X 萬，有 Y% 落在 1,500 萬以下」就用這三個。 */
+    .replace(/\{\{\s*住家成交筆數\s*\}\}/g, () => nf(STATS.dealTotal2020))
+    .replace(/\{\{\s*住家總價中位\s*\}\}/g, () => nf(Math.round(STATS.medianTotal2020 ?? 0)))
+    .replace(/\{\{\s*住家總價1500萬以下佔比\s*\}\}/g, () =>
+      STATS.shareUnder1500 == null ? "" : STATS.shareUnder1500.toFixed(0))
     /* 生活圈層級：{{瑞豐社區數}}、{{瑞豐成交筆數}}，四個生活圈都可用 */
     .replace(/\{\{\s*([^}\s]+?)(社區數|成交筆數)\s*\}\}/g, (whole, key, kind) => {
       const a = (STATS.areas || []).find(x => x.key.includes(key) || key.includes(x.key));
       if (!a) return whole;
       return nf(kind === "社區數" ? a.communities : a.deals);
+    })
+    /* 生活圈的成交總價中位，以及依它算出的可貸金額。
+       「央行第二戶 7 成」那篇的表宣稱是近一年的現況，卻把數字寫死，
+       兩個月就差了一成。改用變數之後，行情每月更新它就跟著動。
+       {{美術館總價中位}}{{美術館六成可貸}}{{美術館七成可貸}}{{美術館成數差額}} */
+    .replace(/\{\{\s*([^}\s]+?)(總價中位|六成可貸|七成可貸|成數差額)\s*\}\}/g, (whole, key, kind) => {
+      const a = (STATS.areas || []).find(x => x.key.includes(key) || key.includes(x.key));
+      const t = a?.medianTotal;
+      if (!t) return whole;
+      if (kind === "總價中位") return nf(t);
+      if (kind === "六成可貸") return nf(Math.round(t * 0.6));
+      if (kind === "七成可貸") return nf(Math.round(t * 0.7));
+      return nf(Math.round(t * 0.7) - Math.round(t * 0.6));
+    })
+    /* 月付金：年利率 2.5%、30 年本息平均攤還（文章本文有寫明這組假設）。
+       {{美術館六成月付}}{{美術館七成月付}}{{美術館月付差額}} */
+    .replace(/\{\{\s*([^}\s]+?)(六成月付|七成月付|月付差額)\s*\}\}/g, (whole, key, kind) => {
+      const a = (STATS.areas || []).find(x => x.key.includes(key) || key.includes(x.key));
+      const t = a?.medianTotal;
+      if (!t) return whole;
+      const pay = ratio => {
+        const P = t * 10000 * ratio, i = 0.025 / 12, n = 360;
+        return Math.round(P * i / (1 - Math.pow(1 + i, -n)));
+      };
+      if (kind === "六成月付") return nf(pay(0.6));
+      if (kind === "七成月付") return nf(pay(0.7));
+      return nf(pay(0.7) - pay(0.6));
+    })
+    /* 跨生活圈的極值，給「可以少準備 X 萬到 Y 萬」這種句子用 */
+    .replace(/\{\{\s*(成數差額最低|成數差額最高|總價最高生活圈|總價最高中位)\s*\}\}/g, (whole, kind) => {
+      const list = (STATS.areas || []).filter(a => a.medianTotal);
+      if (!list.length) return whole;
+      const diff = a => Math.round(a.medianTotal * 0.7) - Math.round(a.medianTotal * 0.6);
+      if (kind === "成數差額最低") return nf(Math.min(...list.map(diff)));
+      if (kind === "成數差額最高") return nf(Math.max(...list.map(diff)));
+      const top = list.reduce((m, a) => (a.medianTotal > m.medianTotal ? a : m), list[0]);
+      return kind === "總價最高生活圈" ? top.key : nf(top.medianTotal);
     });
 }
 

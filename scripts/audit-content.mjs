@@ -18,6 +18,14 @@
  */
 import fs from "fs";
 import path from "path";
+/* 變數代入直接用建置時那一支，不要在這裡另抄一份。
+   原本這裡自己抄了一段 {{社區數}} 的代入規則，build-articles.js 後來
+   新增「總價中位、可貸成數、月付金」那幾組變數時這裡沒跟著加，
+   結果【A】把封面上正確的數字當成「內文沒有」報警。
+   同一套規則只留一份，才不會再這樣各走各的。 */
+const { fillArticleStats, setArticleStats } = await import(
+  new URL("./build-articles.js", import.meta.url).href
+);
 
 const ROOT = process.cwd();
 const BUILT = process.argv.includes("--built");
@@ -25,6 +33,8 @@ const read = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf-8"));
 const communities = read("data/communities.json").communities.filter(c => !c.draft);
 const dealsMap = read("data/community-deals.json").deals;
 const articles = read("data/articles.json").articles.filter(a => !a.draft);
+const MARKET = fs.existsSync(path.join(ROOT, "data/market-data.json"))
+  ? read("data/market-data.json") : { areas: [] };
 
 let FAIL = 0, WARN = 0;
 /* 把訊息留下來，讓 CI 能把內容寫進 GitHub issue。
@@ -53,16 +63,33 @@ const STATS = {
   ruifengCount: communities.filter(c => String(c.area || "").includes("瑞豐")).length,
   ruifengDeals: communities.filter(c => String(c.area || "").includes("瑞豐"))
     .reduce((n, c) => n + (dealsMap[c.slug] || []).filter(d => d.use !== "店面").length, 0),
+  /* 「2020 年起、排除店面、單價 3–150」這個子集的筆數、總價中位與 1,500 萬以下佔比。
+     與 build-site.js 的 setArticleStats 同一套定義，否則代入的結果會跟建置不一樣。 */
+  ...(() => {
+    const tp = communities.flatMap(c => dealsMap[c.slug] || [])
+      .filter(d => d.use !== "店面" && String(d.date || "") >= SINCE
+        && d.unitPrice >= 3 && d.unitPrice <= 150);
+    const totals = tp.map(d => d.totalPrice).filter(v => v > 0).sort((a, b) => a - b);
+    const n = totals.length;
+    return {
+      dealTotal2020: tp.length,
+      medianTotal2020: !n ? null : (n % 2 ? totals[(n - 1) / 2] : (totals[n / 2 - 1] + totals[n / 2]) / 2),
+      shareUnder1500: !n ? null : totals.filter(v => v <= 1500).length / n * 100,
+    };
+  })(),
   /* 四個生活圈的通用計數，與 build-site.js 的 STATS.areas 同一套算法 */
-  areaStats: ["美術館特區", "農十六特區", "瑞豐", "中都"].map(key => {
+  areas: ["美術館特區", "農十六特區", "瑞豐", "中都"].map(key => {
     const list = communities.filter(c => String(c.area || "").includes(key.replace("特區", "")));
+    const mk = (MARKET.areas || []).find(x => String(x.name || "").includes(key.replace("特區", "")));
     return {
       key,
       communities: list.length,
       deals: list.reduce((n, c) => n + (dealsMap[c.slug] || []).filter(d => d.use !== "店面").length, 0),
+      medianTotal: mk?.types?.find(t => t.key === "elevator")?.medianTotalPrice ?? null,
     };
   }),
 };
+setArticleStats(STATS);
 
 /* ---------- A 封面圖 ↔ 文章 ---------- */
 console.log("\n【A】封面圖表數字 vs 文章內文");
@@ -74,21 +101,7 @@ for (const a of articles) {
   const svgText = fs.readFileSync(p, "utf-8")
     .replace(/<[^>]*>/g, " ")           // 只留文字節點
     .replace(/&[a-z]+;/g, " ");
-  const body = JSON.stringify(a)
-    .replace(/\{\{\s*社區數\s*\}\}/g, String(STATS.communityCount))
-    .replace(/\{\{\s*成交筆數\s*\}\}/g, STATS.dealTotal.toLocaleString("en-US"))
-    .replace(/\{\{\s*有公設比社區數\s*\}\}/g, String(STATS.ratioCount))
-    .replace(/\{\{\s*瑞豐社區數\s*\}\}/g, String(STATS.ruifengCount))
-    .replace(/\{\{\s*瑞豐成交筆數\s*\}\}/g, STATS.ruifengDeals.toLocaleString("en-US"))
-    /* 生活圈層級的變數原本只寫死瑞豐那兩個，所以其他生活圈的文章
-       （例如農十六那篇）用 {{農十六社區數}} 時，這裡代不進去，
-       封面圖上的數字會被誤判成「內文沒有」。改成和 build-articles.js
-       的 fillStats 同一套通用規則。2026-10 補上。 */
-    .replace(/\{\{\s*([^}\s]+?)(社區數|成交筆數)\s*\}\}/g, (whole, key, kind) => {
-      const a = (STATS.areaStats || []).find(x => x.key.includes(key) || key.includes(x.key));
-      if (!a) return whole;
-      return (kind === "社區數" ? a.communities : a.deals).toLocaleString("en-US");
-    });
+  const body = JSON.stringify(fillArticleStats(a));
   const missing = [...new Set(svgText.match(NUM) || [])]
     .filter(n => {
       const v = parseFloat(n.replace(/,/g, ""));
@@ -165,6 +178,25 @@ push("預售／成屋可配對社區", pr.length, 11, 0.15);
 /* 2026/12 改正：成屋只計交屋後成交（預售交屋時的移轉登錄歸預售，見 lib/dedupe-deals.js），
    門檻與文章一致改為各 10 筆以上。改正前的「中位差 ≈ 0」是重複登錄造成的假象。 */
 push("成屋−預售 中位差（萬）", med(pr), 10.35, 0.15);
+
+/* 實價登錄備註欄的分類統計。
+   〈備註欄怎麼看〉與〈謄本怎麼看〉兩篇引用同一組數字，但各自寫死，
+   結果一篇寫陽台外推 280 筆、另一篇寫 279 筆，增建類一篇 243、一篇 245。
+   兩篇的封面也各自又寫了一次。把它納入重算，數字再分家就會被抓到。
+   口徑：成屋（kind 欄位，不要用完工日推）、2020 年起、排除店面、單價 3–150。 */
+{
+  const resale = all.filter(d => d.kind === "成屋");
+  const note = d => String(d.note || "");
+  const cnt = re => resale.filter(d => re.test(note(d))).length;
+  push("成屋成交（備註統計的分母）", resale.length, 9430, 0.02);
+  push("備註：有備註的佔比 %", resale.filter(d => note(d).trim()).length / resale.length * 100, 28.9, 0.03);
+  push("備註：增建或夾層", cnt(/增建|加建|夾層/), 245, 0.02);
+  push("備註：陽台外推", cnt(/陽台外推/), 279, 0.02);
+  push("備註：地上權", cnt(/地上權/), 22, 0.05);
+  push("備註：毛胚", cnt(/毛胚/), 123, 0.03);
+  push("備註：瑕疵漏水事故", cnt(/瑕疵|漏水|事故/), 47, 0.05);
+  push("備註：含裝潢傢俱", cnt(/裝潢|傢俱|家俱|家具/), 1470, 0.02);
+}
 
 /* 有表格且表格含行情數字，卻沒寫統計基準 */
 const SITEY = /(本站|收錄的|個社區|筆成交|單價中位|成交單價|萬／坪)/;

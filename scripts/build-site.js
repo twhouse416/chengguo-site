@@ -453,6 +453,25 @@ function main() {
        結果 11 個正確的數字永遠在示警。 */
     dealTotal2020: Object.values(_cd.deals || {}).reduce(
       (a, b) => a + b.filter(d => d.use !== "店面" && String(d.date || "") >= "2020-01-01").length, 0),
+    /* 同一個子集的總價中位，以及總價 1,500 萬以下的佔比。
+       〈買房要付哪些錢〉開頭用這兩個數字決定「拿多少錢來拆給你看」，
+       原本寫死 1,475 萬與 51%，兩個月後就變成 1,428 萬與 53.2%——
+       而那段文字宣稱的是現況，所以一樣改成變數。 */
+    ...(() => {
+      const tp = Object.entries(_cd.deals || {})
+        .filter(([slug]) => (_cfg.communities || []).some(c => !c.draft && c.slug === slug))
+        .flatMap(([, list]) => list)
+        .filter(d => d.use !== "店面" && String(d.date || "") >= "2020-01-01"
+          && d.unitPrice >= 3 && d.unitPrice <= 150 && d.totalPrice > 0)
+        .map(d => d.totalPrice)
+        .sort((a, b) => a - b);
+      if (!tp.length) return { medianTotal2020: null, shareUnder1500: null };
+      const n = tp.length;
+      return {
+        medianTotal2020: n % 2 ? tp[(n - 1) / 2] : (tp[n / 2 - 1] + tp[n / 2]) / 2,
+        shareUnder1500: tp.filter(v => v <= 1500).length / n * 100,
+      };
+    })(),
     dataUpdated: (_cd.updatedAt || "").slice(0, 10),
     /* 查得到公設比的社區數：公設比那篇要用，隨社區增減自動更新 */
     ratioCount: (_cfg.communities || []).filter(c => !c.draft
@@ -461,8 +480,13 @@ function main() {
        過期檢查也能用正確的分母比對 */
     areas: ["美術館特區", "農十六特區", "瑞豐", "中都"].map(key => {
       const list = (_cfg.communities || []).filter(c => !c.draft && String(c.area || "").includes(key.replace("特區", "")));
+      /* 總價中位取自 data/market-data.json（近一年、剔除頭尾各一成後的中位數），
+         與首頁、生活圈頁同一份資料，不另外算一套免得兩邊打架 */
+      const mk = (market.areas || []).find(x => String(x.name || "").includes(key.replace("特區", "")));
+      const mt = mk?.types?.find(t => t.key === "elevator")?.medianTotalPrice ?? null;
       return {
         key,
+        medianTotal: mt,
         communities: list.length,
         deals: list.reduce((n, c) => n + (_cd.deals?.[c.slug] || []).filter(d => d.use !== "店面").length, 0),
         deals2020: list.reduce((n, c) => n + (_cd.deals?.[c.slug] || [])
