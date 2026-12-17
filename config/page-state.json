@@ -1,26 +1,26 @@
 {
  "_說明": "每一頁的內容指紋與真正的最後變動日，給 sitemap 的 lastmod 用。由 scripts/lib/page-dates.js 自動維護，不要手改。",
- "generated": "2026-12-16",
+ "generated": "2026-12-17",
  "pages": {
   "about/index.html": {
    "fingerprint": "4f1cca656a50ddb9",
    "lastmod": "2026-12-16"
   },
   "areas/art-museum/index.html": {
-   "fingerprint": "4da7849aa84ffe04",
-   "lastmod": "2026-12-16"
+   "fingerprint": "2c36ddf91dfd2110",
+   "lastmod": "2026-12-17"
   },
   "areas/index.html": {
    "fingerprint": "5639cac6097dd17b",
    "lastmod": "2026-12-16"
   },
   "areas/nong16/index.html": {
-   "fingerprint": "1c13432a8c176579",
-   "lastmod": "2026-12-16"
+   "fingerprint": "2cf1a4a6b69d69e5",
+   "lastmod": "2026-12-17"
   },
   "areas/ruifeng-arena/index.html": {
-   "fingerprint": "52cd73f65ac50d93",
-   "lastmod": "2026-12-16"
+   "fingerprint": "e2d16296aeaedcd3",
+   "lastmod": "2026-12-17"
   },
   "areas/trend/index.html": {
    "fingerprint": "e5cb74c750697472",
@@ -231,12 +231,12 @@
    "lastmod": "2026-12-16"
   },
   "communities/guanshan-guanhai.html": {
-   "fingerprint": "c0e5f5e926534640",
-   "lastmod": "2026-12-10"
+   "fingerprint": "6144f9c40276ff50",
+   "lastmod": "2026-12-17"
   },
   "communities/guojia-meishuguan.html": {
-   "fingerprint": "7cc3fdf02a891021",
-   "lastmod": "2026-12-02"
+   "fingerprint": "b821a7b72964338f",
+   "lastmod": "2026-12-17"
   },
   "communities/guotai-r13.html": {
    "fingerprint": "2dc7ca76fa05e001",
@@ -315,8 +315,8 @@
    "lastmod": "2026-12-16"
   },
   "communities/index.html": {
-   "fingerprint": "8d865f84f153ac2f",
-   "lastmod": "2026-12-16"
+   "fingerprint": "9c1a8cc0c5e1c898",
+   "lastmod": "2026-12-17"
   },
   "communities/jiaan-pushi.html": {
    "fingerprint": "c2387ec0b19a788d",
@@ -543,8 +543,8 @@
    "lastmod": "2026-11-17"
   },
   "communities/maerdaifu.html": {
-   "fingerprint": "c2c91de5f391e75e",
-   "lastmod": "2026-11-22"
+   "fingerprint": "daa6c6444bc99950",
+   "lastmod": "2026-12-17"
   },
   "communities/manguang-mengsuo.html": {
    "fingerprint": "7bbc593d153a5a5f",
@@ -571,8 +571,8 @@
    "lastmod": "2026-12-16"
   },
   "communities/meishu-dongshijie.html": {
-   "fingerprint": "845e1bd1407847fb",
-   "lastmod": "2026-12-02"
+   "fingerprint": "c881ebb965415630",
+   "lastmod": "2026-12-17"
   },
   "communities/meishu-fenghuang.html": {
    "fingerprint": "f12bb3d340f1cbc7",
@@ -815,16 +815,16 @@
    "lastmod": "2026-11-22"
   },
   "communities/taipu-fengge.html": {
-   "fingerprint": "f5c76164509efe09",
-   "lastmod": "2026-12-02"
+   "fingerprint": "dd45add442d5181f",
+   "lastmod": "2026-12-17"
   },
   "communities/taipu-meishu-beiyijie.html": {
    "fingerprint": "334fcce6a6c2f1b5",
    "lastmod": "2026-12-08"
   },
   "communities/taipu-meixue.html": {
-   "fingerprint": "d6dcd8f405ce14b3",
-   "lastmod": "2026-12-02"
+   "fingerprint": "a5dc6bb6bb58d7e2",
+   "lastmod": "2026-12-17"
   },
   "communities/taiwan-nec.html": {
    "fingerprint": "e5c323060c3b50be",
@@ -911,8 +911,8 @@
    "lastmod": "2026-12-16"
   },
   "communities/yangguang-yihuayuan.html": {
-   "fingerprint": "697b3ae48946f1b4",
-   "lastmod": "2026-12-02"
+   "fingerprint": "8c840d8bc092e817",
+   "lastmod": "2026-12-17"
   },
   "communities/yangsen.html": {
    "fingerprint": "2221ba2ceb46c237",
@@ -927,8 +927,8 @@
    "lastmod": "2026-11-17"
   },
   "communities/yinxiang-bali.html": {
-   "fingerprint": "54e5cf905cc2f8d9",
-   "lastmod": "2026-12-16"
+   "fingerprint": "2e53efa54fe65e71",
+   "lastmod": "2026-12-17"
   },
   "communities/yipinyuan.html": {
    "fingerprint": "7674608bfe8f37bd",
@@ -1115,8 +1115,8 @@
    "lastmod": "2026-12-16"
   },
   "developers/taipu/index.html": {
-   "fingerprint": "97deeb87bfd46bcd",
-   "lastmod": "2026-12-16"
+   "fingerprint": "f1930cc6eae2fc98",
+   "lastmod": "2026-12-17"
   },
   "developers/taizi/index.html": {
    "fingerprint": "1e20c53bd870c279",
@@ -1359,8 +1359,8 @@
    "lastmod": "2026-12-16"
   },
   "schools/qixian-js/index.html": {
-   "fingerprint": "c290608e85261f0a",
-   "lastmod": "2026-12-16"
+   "fingerprint": "4728574074e1188b",
+   "lastmod": "2026-12-17"
   },
   "schools/sanmin-es/index.html": {
    "fingerprint": "6e2f7a4edd521131",
@@ -1371,8 +1371,8 @@
    "lastmod": "2026-12-12"
   },
   "schools/shengli-es/index.html": {
-   "fingerprint": "233c30d61b5fcd31",
-   "lastmod": "2026-12-16"
+   "fingerprint": "d7a29ba094d6fd00",
+   "lastmod": "2026-12-17"
   },
   "schools/shiquan-es/index.html": {
    "fingerprint": "2ddbb077984ca7d5",
@@ -1383,12 +1383,12 @@
    "lastmod": "2026-12-16"
   },
   "schools/zhongshan-es/index.html": {
-   "fingerprint": "3f7e0bac3e938eaf",
-   "lastmod": "2026-12-16"
+   "fingerprint": "a3de7d8a712b4103",
+   "lastmod": "2026-12-17"
   },
   "schools/zuoying-js/index.html": {
-   "fingerprint": "747b0259fb51ab95",
-   "lastmod": "2026-12-16"
+   "fingerprint": "65b1353b0c225aad",
+   "lastmod": "2026-12-17"
   },
   "tools/index.html": {
    "fingerprint": "e9418655a05122c1",
