@@ -13,6 +13,7 @@
 import { readFileSync } from "node:fs";
 import { fillArticleStats } from "../build-articles.js";
 import path from "node:path";
+import { normSchool } from "../build-index-pages.js";
 import { fileURLToPath } from "node:url";
 import { esc } from "./layout.js";
 
@@ -240,7 +241,9 @@ export function schoolZoneRelated(up = "../../") {
 
   const bySchool = new Map();
   all.forEach(c => {
-    const s = c.school?.primary;
+    /* 直接拿原字串當分組鍵，會把「龍華國小（約491公尺）」當成一所獨立的學校，
+       印在這一區與 JSON-LD 上。正規化之後才是真正的校名。 */
+    const s = normSchool(c.school?.primary);
     if (!s) return;
     if (!bySchool.has(s)) bySchool.set(s, []);
     bySchool.get(s).push(c);

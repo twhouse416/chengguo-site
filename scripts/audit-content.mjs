@@ -1046,6 +1046,76 @@ console.log("\n【Q】統計值的名稱 vs 實際算法");
   }
 }
 
+
+/* ---------- R 社區學區欄位 vs 官方學區表 ---------- */
+console.log("\n【R】社區學區欄位 vs 官方學區表");
+{
+  /* 為什麼要有這一項：社區的國小／國中是手填的，過去沒有任何檢查。
+     2026/12 查出三類問題——校名帶著括號註記（變成不存在的學校、還印進 JSON-LD）、
+     國小國中的配對在官方表裡從未共存、說明文字講的學校跟欄位填的不是同一所。 */
+  const zp = path.join(ROOT, "data/school-zones.json");
+  const cp = path.join(ROOT, "data/communities.json");
+  if (!fs.existsSync(zp) || !fs.existsSync(cp)) warn("找不到 school-zones.json 或 communities.json，略過");
+  else {
+    const Z = JSON.parse(fs.readFileSync(zp, "utf-8"));
+    const C = JSON.parse(fs.readFileSync(cp, "utf-8"));
+    const list = (Array.isArray(C) ? C : C.communities || []).filter(x => !x.draft);
+    const norm = x => String(x || "")
+      .replace(/^高雄市/, "").replace(/^(市立|私立|縣立)/, "")
+      .replace(/^[\u4e00-\u9fa5]{1,3}區/, "")
+      .replace(/[（(][^）)]*[）)]\s*$/, "")
+      .replace("國民小學", "國小").replace("國民中學", "國中").trim();
+    const split = x => String(x || "").split(/[\/／、]/).map(norm).filter(Boolean);
+
+    const NOT = ["全里", "各里", "該里", "本里", "此里", "上里"];
+    const vil = zone => {
+      const o = [];
+      for (const m of String(zone).matchAll(/(^|[^\u4e00-\u9fff])([\u4e00-\u9fff]{2,3}里)/g)) {
+        if (!NOT.includes(m[2]) && !o.includes(m[2])) o.push(m[2]);
+      }
+      return o;
+    };
+    const esByLi = {}, jsByLi = {};
+    (Z.entries || []).forEach(e => {
+      const t = e.stage === "國民中學" ? jsByLi : esByLi;
+      vil(e.zone).forEach(v => {
+        const k = e.zoneDistrict + v;
+        (t[k] = t[k] || new Set()).add(norm(e.school));
+      });
+    });
+    const allES = new Set(Object.values(esByLi).flatMap(x => [...x]));
+    const allJS = new Set(Object.values(jsByLi).flatMap(x => [...x]));
+    const pairs = new Set();
+    for (const k of Object.keys(esByLi)) {
+      if (!jsByLi[k]) continue;
+      for (const a of esByLi[k]) for (const b of jsByLi[k]) pairs.add(a + "｜" + b);
+    }
+
+    let n1 = 0, n2 = 0, n3 = 0;
+    for (const c of list) {
+      const ps = split(c.school?.primary), js2 = split(c.school?.junior);
+      for (const p of ps) if (!allES.has(p)) { fail(`${c.name}：國小「${p}」不在官方學區表裡`); n1++; }
+      for (const j of js2) if (!allJS.has(j)) { fail(`${c.name}：國中「${j}」不在官方學區表裡`); n1++; }
+      /* 只有單填一所國小、一所國中時才判配對，並列的情況跳過 */
+      if (ps.length === 1 && js2.length === 1 && allES.has(ps[0]) && allJS.has(js2[0])
+          && !pairs.has(ps[0] + "｜" + js2[0])) {
+        fail(`${c.name}：「${ps[0]} ＋ ${js2[0]}」這組配對在官方學區表裡沒有任何一個里同時成立`);
+        n2++;
+      }
+      const note = c.school?.note || "";
+      const mine = new Set([...ps, ...js2]);
+      for (const m of note.matchAll(/([\u4e00-\u9fa5]{2,4}(?:國小|國中))(?:為|是)[^。]{0,12}(?:總量管制|學區)/g)) {
+        const nm = norm(m[1]);
+        if (nm && !mine.has(nm)) {
+          fail(`${c.name}：學區說明斷言「${m[1]}」，但欄位填的是 ${[...mine].join("／")}`);
+          n3++;
+        }
+      }
+    }
+    if (!n1 && !n2 && !n3) ok(`${list.length} 個社區的學區欄位都對得上官方學區表（校名、配對、說明一致）`);
+  }
+}
+
 console.log(`\n═══ 稽核結束：${FAIL} 項錯誤、${WARN} 項提醒 ═══`);
 
 /* ---------- 給 CI 用的輸出 ---------- */

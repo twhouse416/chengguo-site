@@ -585,6 +585,34 @@ function relatedBlocks(c, groups) {
   </nav>`;
 }
 
+/* 學區原始資料：總量管制一律以這份為準 */
+const ZONES = (() => {
+  try { return JSON.parse(readFileSync(path.join(ROOT, "data/school-zones.json"), "utf-8")); }
+  catch { return { entries: [] }; }
+})();
+
+/* 總量管制的那一句改由資料產生，不再依賴每個社區手寫。
+   2026/12 補上國中名單時發現：255 個社區裡有 227 個的說明只提到國小，
+   因為寫的時候還不知道國中也有名單。靠手寫就會這樣一路過期下去。 */
+function cappedLine(c, zones) {
+  if (!c?.school) return "";
+  const norm = x => String(x || "")
+    .replace(/^高雄市/, "").replace(/^(市立|私立|縣立)/, "")
+    .replace(/^[\u4e00-\u9fa5]{1,3}區/, "")
+    .replace(/[（(][^）)]*[）)]\s*$/, "")
+    .replace("國民小學", "國小").replace("國民中學", "國中").trim();
+  const capped = new Set((zones?.entries || []).filter(e => e.capped).map(e => norm(e.school)));
+  const hit = [c.school.primary, c.school.junior]
+    .flatMap(x => String(x || "").split(/[\/／、]/))
+    .map(norm).filter(n => n && capped.has(n));
+  const uniq = [...new Set(hit)];
+  if (!uniq.length) return "";
+  const year = zones?.schoolYear || "115";
+  return `${uniq.join("與")}為 ${year} 學年度總量管制學校，即使設籍在學區內，`
+    + `新生分發仍可能需要抽籤或改分發。在校生中途轉入則看該年級當下的缺額，`
+    + `這個不在名單上，要直接問學校。`;
+}
+
 /* 建商名稱正規化：「皇邑建設（信義房屋記為天邑建設）」取括號前，
    「全泉開發、寶日營造」取第一個。同一家建商在不同社區的寫法常不一致。 */
 /* 建商名稱正規化（建商頁 scripts/build-index-pages.js 也用同一支）。
@@ -597,8 +625,10 @@ export function devName(c) {
   const raw = typeof c === "string" ? c : specVal(c, "建設公司");
   if (!raw) return "";
   return raw
-    .split(/[（(]/)[0]              /* 去掉括號附註 */
-    .split(/[、,，/]/)[0]           /* 多家並列取第一家 */
+    .split(/[（(「]/)[0]            /* 去掉括號附註與引號說明 */
+    /* 並列的寫法不只頓號和斜線：資料裡還有「城揚建設＋日宇建設」
+       「聖山建設／堅山」「樹藤建設 或 龍騰建設」，不切就整串被當成建商名 */
+    .split(/[、,，/／＋+;；]|\s+或\s+/)[0]
     .trim()
     .replace(/(股份有限公司|有限公司|股份公司|公司)$/, "")  /* 去掉法人尾綴 */
     .replace(/機構$/, "")
@@ -1139,7 +1169,17 @@ ${videoSection(c)}
           <div class="text-[19px] font-bold tracking-tight">${esc(c.school.junior || "—")}</div>
         </div>
       </div>
-      ${c.school.note ? `<p class="text-[15px] text-orangeDeep leading-[1.9] mt-6 pt-6 border-t border-line">${esc(c.school.note)}</p>` : ""}
+      ${(() => {
+        /* 手寫的說明照出，但總量管制那一句一律以 school-zones.json 為準。
+           舊的說明裡若已經講過同一件事，就不重複印。 */
+        const auto = cappedLine(c, ZONES);
+        const note = String(c.school.note || "");
+        const noteSansCapped = note.replace(/[^。]*總量管制[^。]*。/g, "").trim();
+        const lines = [auto, noteSansCapped].filter(Boolean);
+        return lines.length
+          ? `<p class="text-[15px] text-orangeDeep leading-[1.9] mt-6 pt-6 border-t border-line">${esc(lines.join(""))}</p>`
+          : "";
+      })()}
       <div class="mt-5 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[13px]">
         <a href="../tools/school-zone/index.html" class="text-orangeDeep hover:underline">用學區查詢工具核對里別 →</a>
         ${[c.school.primary, c.school.junior].filter(Boolean)
