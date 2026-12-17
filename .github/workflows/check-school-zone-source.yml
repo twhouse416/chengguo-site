@@ -1,0 +1,84 @@
+name: 學區資料對帳（跟官方公文比）
+
+# 為什麼要有這支：
+# data/school-zones.json 是從教育局的學區劃分一覽表逐字轉錄的。
+# 2026/12 發現當初只抄了「各校的學區欄位」，而國中的總量管制名單
+# 集中列在公文最後一頁，整份資料少了那一半，站上錯了約五個月都沒人發現——
+# 因為站上所有的檢查都是拿網站跟它自己比，來源一漏，底下會一致地錯。
+#
+# 這支會回去讀原始公文，拿它跟我們的資料對帳，並記下公文的內容指紋，
+# 教育局換版時看得出來。
+#
+# 每月一號跑一次就夠（學區一學年才換一次），也可以手動執行。
+
+on:
+  schedule:
+    # 每月 1 日台灣時間早上 9:40（UTC 01:40）
+    - cron: "40 1 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 安裝 PDF 轉文字工具
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      - name: 對帳
+        id: check
+        run: node scripts/check-school-zone-source.mjs
+
+      - name: 提交報告與公文全文
+        run: |
+          bash scripts/git-push-retry.sh \
+            "學區資料對帳 $(date +'%Y-%m-%d %H:%M')" \
+            .github/school-zone-check.md \
+            .github/school-zone-fingerprints.json \
+            .github/source-extracts \
+            || echo "::warning::報告推不上去，結果仍在本頁的摘要裡"
+
+      - name: 有問題就開或更新 issue
+        if: steps.check.outputs.has_problems == 'true'
+        uses: actions/github-script@v7
+        env:
+          N: ${{ steps.check.outputs.problems }}
+        with:
+          script: |
+            const title = "學區資料與官方公文對不上";
+            const body = `對帳發現 ${process.env.N} 項要處理。`
+              + `詳細內容在 .github/school-zone-check.md，`
+              + `公文全文在 .github/source-extracts/。\n\n`
+              + `最後檢查：${new Date().toISOString().slice(0,16).replace("T"," ")} UTC`;
+            const open = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo, state: "open", per_page: 100 });
+            const hit = open.data.find(i => i.title === title);
+            if (hit) await github.rest.issues.update({
+              owner: context.repo.owner, repo: context.repo.repo, issue_number: hit.number, body });
+            else await github.rest.issues.create({
+              owner: context.repo.owner, repo: context.repo.repo, title, body });
+
+      - name: 全部相符就關掉舊的 issue
+        if: steps.check.outputs.has_problems == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = "學區資料與官方公文對不上";
+            const open = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo, state: "open", per_page: 100 });
+            const hit = open.data.find(i => i.title === title);
+            if (hit) {
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: hit.number, body: "已全部相符，自動關閉。" });
+              await github.rest.issues.update({ owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: hit.number, state: "closed" });
+            }
