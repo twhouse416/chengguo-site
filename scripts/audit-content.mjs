@@ -1116,6 +1116,46 @@ console.log("\n【R】社區學區欄位 vs 官方學區表");
   }
 }
 
+
+/* ---------- S 文章裡寫死的全站數字 ---------- */
+console.log("\n【S】文章裡寫死的全站數字");
+{
+  const ap = path.join(ROOT, "data/articles.json");
+  const cdp = path.join(ROOT, "data/community-deals.json");
+  const cp = path.join(ROOT, "data/communities.json");
+  if (![ap, cdp, cp].every(x => fs.existsSync(x))) warn("資料檔不全，略過");
+  else {
+    const arts = JSON.parse(fs.readFileSync(ap, "utf-8")).articles.filter(a => !a.draft);
+    const cd = JSON.parse(fs.readFileSync(cdp, "utf-8"));
+    const C = JSON.parse(fs.readFileSync(cp, "utf-8"));
+    const commCount = (Array.isArray(C) ? C : C.communities || []).filter(x => !x.draft).length;
+    const dealTotal = Object.values(cd.deals || {}).reduce((a, b) => a + b.length, 0);
+    /* 容忍度 8%：窄到不會誤判「本文樣本 12,029 筆」，寬到抓得出久未更新的全站數字 */
+    const near = (n, target) => n !== target && Math.abs(n - target) / target <= 0.08;
+    let bad = 0;
+    for (const a of arts) {
+      const txt = JSON.stringify(a);
+      for (const m of txt.matchAll(/([\d,]{4,})\s*筆/g)) {
+        const n = parseInt(m[1].replace(/,/g, ""), 10);
+        if (near(n, dealTotal)) {
+          fail(`${a.slug}：寫死「${m[1]} 筆」，但全站實際是 ${dealTotal.toLocaleString("en-US")} 筆`
+            + `——全站數字請改用 {{成交筆數}}，建置時會自動填`);
+          bad++;
+        }
+      }
+      for (const m of txt.matchAll(/收錄[^。]{0,8}?([\d,]{2,5})\s*個社區/g)) {
+        const n = parseInt(m[1].replace(/,/g, ""), 10);
+        if (near(n, commCount)) {
+          fail(`${a.slug}：寫死「收錄 ${m[1]} 個社區」，但全站實際是 ${commCount} 個`
+            + `——請改用 {{社區數}}`);
+          bad++;
+        }
+      }
+    }
+    if (!bad) ok(`${arts.length} 篇文章裡沒有過期的全站數字（目前全站 ${commCount} 個社區、${dealTotal.toLocaleString("en-US")} 筆）`);
+  }
+}
+
 console.log(`\n═══ 稽核結束：${FAIL} 項錯誤、${WARN} 項提醒 ═══`);
 
 /* ---------- 給 CI 用的輸出 ---------- */
