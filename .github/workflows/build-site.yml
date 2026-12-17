@@ -18,6 +18,16 @@ on:
     - cron: "20 1 1 * *"
   workflow_dispatch: {}
 
+# 四支會重建全站的 workflow 共用同一個併發群組。
+# 2026/12/17 踩過一次：使用者先上傳 scripts、20 秒後再匯入文章，
+# 兩個建置同時在跑——先開始的那個讀到的是舊的 articles.json，
+# 卻比較晚推上去，於是把新資料建出來的 faq/index.html 整個蓋回舊版，
+# 文章內頁是新的、彙整頁是舊的，看起來像資料錯其實是搶推。
+# cancel-in-progress 讓新的建置直接取消還在跑的舊建置，只留最後一份。
+concurrency:
+  group: build-site
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
