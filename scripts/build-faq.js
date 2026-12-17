@@ -139,7 +139,13 @@ export function buildFaq({ articles = [], hasBuyers = false, dataUpdated = "" } 
     (a.faq || []).forEach((f, i) => {
       items.push({
         q: plain(fillStats(f.q)),
-        short: shortAnswer(fillStats(f.a)),
+        /* 摘要的優先順序：
+             1. 文章自己寫的 faq[].short —— 需要獨立成立、又不能漏掉限制條件的題目用這個
+             2. 沒寫才從答案自動擷取前幾句
+           自動擷取碰到「法規有變、第一句只講結論、限制條件在第二三句」的題目時，
+           摘要會失去必要的前提（例如「新版問與答已未再列出」）。
+           那種題目就在資料裡直接寫 short，不要再去遷就擷取規則。 */
+        short: plain(fillStats(f.short || "")) || shortAnswer(fillStats(f.a)),
         tag: a.tag || "其他",
         source: a.title,
         href: `../notes/${webSlug(a.slug)}.html#faq-${i + 1}`,

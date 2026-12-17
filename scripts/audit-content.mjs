@@ -1238,7 +1238,10 @@ if (!BUILT) {
           const filled = fillArticleStats(f);
           const q = String(filled.q || "")
             .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "").trim();
-          const s = shortAnswer(filled.a);
+          /* 與 build-faq.js 同一套優先順序：有自己寫的 short 就用它。 */
+          const plainText = x => String(x || "")
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "").trim();
+          const s = plainText(filled.short) || shortAnswer(filled.a);
           if (!s) continue;
           if (!byQuestion.has(q)) byQuestion.set(q, { q, slugs: [], snippets: [] });
           const e = byQuestion.get(q);
@@ -1317,12 +1320,18 @@ console.log("\n【W】央行政策數字的一致性");
   const calc = path.join(ROOT, "scripts/tools/mortgage.calc.js");
   if (fs.existsSync(calc)) {
     const src = fs.readFileSync(calc, "utf-8");
-    const want = CURRENT.highValue.thresholdsWan.其他地區.toLocaleString("en-US");
-    if (!src.includes(want)) {
-      fail(`mortgage.calc.js 裡找不到現行的高價住宅門檻 ${want} 萬元——`
-        + "政策檔改了但計算器沒跟著改");
+    /* 三個級距的門檻都要在，而且數字本身（不帶千分位）也要用在分級判斷上，
+       否則會出現「文字寫 5,000 萬、判斷卻還用舊數字」這種看不出來的不一致。 */
+    const missing = [];
+    for (const [area, wan] of Object.entries(CURRENT.highValue.thresholdsWan)) {
+      const label = wan.toLocaleString("en-US");
+      if (!src.includes(label)) missing.push(`${area} ${label} 萬元（文字）`);
+      if (!new RegExp(`>=\\s*${wan}\\b`).test(src)) missing.push(`${area} ${wan}（判斷式）`);
+    }
+    if (missing.length) {
+      fail(`mortgage.calc.js 的高價住宅門檻與 lib/cbc-policy.js 不一致，缺少：${missing.join("、")}`);
     } else {
-      ok(`計算器的高價住宅門檻（${want} 萬元）與 lib/cbc-policy.js 一致`);
+      ok("計算器的三個高價住宅門檻（文字與判斷式）都與 lib/cbc-policy.js 一致");
     }
   }
 
