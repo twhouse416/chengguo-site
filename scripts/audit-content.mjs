@@ -1188,6 +1188,38 @@ console.log("\n【S】文章裡寫死的全站數字");
   }
 }
 
+/* ---------- T 排定換版的內容 ---------- */
+/* 文章區塊可以用 showFrom／showUntil 排定到某天自動換版（例如稅制新制上路）。
+   排好之後很容易就忘了，所以在這裡列出來：還沒到的提醒一聲、已經過去很久的
+   表示舊版區塊可以清掉了。另外也檢查「換版那天網站會不會剛好建置」——
+   build-site.yml 要有每月 1 日的排程，否則排好的內容不會自己上線。 */
+console.log("\n【T】排定換版的內容（showFrom／showUntil）");
+{
+  const t = new Date().toISOString().slice(0, 10);
+  const sched = [];
+  for (const a of articles) {
+    for (const b of a.blocks || []) {
+      if (b.showFrom) sched.push({ slug: a.slug, when: b.showFrom, kind: "起" });
+      if (b.showUntil) sched.push({ slug: a.slug, when: b.showUntil, kind: "止" });
+    }
+  }
+  const future = [...new Set(sched.filter(s => s.when > t).map(s => `${s.slug} → ${s.when}`))];
+  const stale = [...new Set(sched.filter(s => s.when <= t).map(s => s.slug))]
+    .filter(slug => !sched.some(s => s.slug === slug && s.when > t));
+
+  if (future.length) warn(`排定在未來換版：${future.join("、")}（換版當天網站要有建置才會生效）`);
+  if (stale.length) warn(`這些文章的日期區塊都已過期，舊版區塊可以清掉：${stale.join("、")}`);
+  if (!future.length && !stale.length) ok("沒有排定中的換版");
+
+  const wf = path.join(ROOT, ".github/workflows/build-site.yml");
+  if (future.length && fs.existsSync(wf)) {
+    const y = fs.readFileSync(wf, "utf-8");
+    if (/cron:\s*"[^"]*\s1\s\*\s\*"/.test(y)) ok("build-site.yml 有每月 1 日的排程建置，換版會自己上線");
+    else fail("有排定換版的內容，但 build-site.yml 沒有每月 1 日的排程建置——"
+      + "若換版當天 data/ 與 scripts/ 都沒有異動，新版不會上線");
+  }
+}
+
 console.log(`\n═══ 稽核結束：${FAIL} 項錯誤、${WARN} 項提醒 ═══`);
 
 /* ---------- 給 CI 用的輸出 ---------- */
