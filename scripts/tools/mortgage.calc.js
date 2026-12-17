@@ -82,6 +82,25 @@ function Calculator() {
               <NumInput value={price} onChange={setPrice} suffix="萬" step={10} />
             </Field>
 
+            {/* 高價住宅提醒。
+                這個工具只收總價、沒有收銀行鑑價，所以不可以替使用者「判定」是不是高價住宅——
+                央行的認定是「鑑價或買賣金額任一達到門檻」，成交價沒到、鑑價到了一樣算。
+                因此這裡只在接近門檻時提醒，用字一律是「可能」，不給確定性結論。
+                門檻數字見 scripts/lib/cbc-policy.js，稽核會比對這裡有沒有跟著改。 */}
+            {price >= 4500 && (
+              <div className="text-[13px] leading-[1.9] text-inkSoft border-l-2 border-orange pl-4">
+                <strong className="font-bold text-ink">總價接近高價住宅門檻。</strong>
+                自 2026/12/18 起，高雄（臺北市及新北市以外地區）的認定門檻是
+                <strong className="font-bold text-ink"> 5,000 萬元</strong>，
+                而且是<strong className="font-bold text-ink">鑑價或買賣金額任一達到</strong>就適用，
+                不是取較低者。被認定為高價住宅者，成數上限 4 成（以鑑價與買賣金額較低者計算），
+                且不得有寬限期。
+                <br />
+                本工具沒有銀行鑑價資料，無法判定你的物件是否屬於高價住宅，
+                上面的試算也不會自動套用 4 成上限，請向承貸銀行確認鑑價結果與適用條件。
+              </div>
+            )}
+
             <Field label={`貸款成數　${ratio}%`} hint={r ? `貸款 ${fmtWan(r.loanWan)} 萬・自備 ${fmtWan(r.downWan)} 萬` : null}>
               <input type="range" min="10" max="90" step="1" value={ratio}
                 onChange={e => setRatio(Number(e.target.value))} className="w-full mt-1" />

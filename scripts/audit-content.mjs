@@ -1256,8 +1256,98 @@ if (!BUILT) {
       } else {
         ok(`彙整頁的 ${expected.length} 題摘要與 articles.json 完全同步`);
       }
+
+      /* 錨點有沒有指到不存在的題目。
+         彙整頁的「完整說明」連到 notes/<slug>.html#faq-N，
+         N 是文章 FAQ 的第幾題。文章刪題之後 N 就可能超出範圍，
+         點進去會落在頁面頂端，看起來沒壞但其實沒跳到該題。 */
+      /* 網址用的是 webSlug(a.slug)，不是原始 slug——中文 slug 的文章會被轉過，
+         拿原始 slug 當 key 會把正常的錨點誤判成壞掉（第一次寫就踩到了）。 */
+      const { webSlug } = await import(new URL("./build-articles.js", import.meta.url).href);
+      const counts = new Map(articles.map(a => [webSlug(a.slug), (a.faq || []).length]));
+      const anchors = [...html.matchAll(/href="\.\.\/notes\/([a-z0-9-]+)\.html#faq-(\d+)"/g)];
+      const broken = anchors
+        .map(m => ({ slug: m[1], n: Number(m[2]) }))
+        .filter(x => !counts.has(x.slug) || x.n < 1 || x.n > counts.get(x.slug));
+      if (broken.length) {
+        const uniq = [...new Set(broken.map(x => `${x.slug}#faq-${x.n}`))];
+        fail(`彙整頁有 ${uniq.length} 個 FAQ 錨點指到不存在的題目：${uniq.slice(0, 5).join("、")}`);
+      } else {
+        ok(`彙整頁的 ${anchors.length} 個 FAQ 錨點都指得到實際存在的題目`);
+      }
     }
   }
+}
+
+/* ---------- W 央行政策數字的一致性 ---------- */
+/* 2026 年內央行調了四次，每次都要在文章、FAQ、工具頁、封面圖逐處手改，
+   漏一處就是對外錯誤資訊——12/17 那次就漏了好幾處，是使用者自己發現的。
+   現在政策常數集中在 scripts/lib/cbc-policy.js：
+     ・FORBIDDEN 是明確寫錯的說法（例如把額度算法寫成認定標準），出現就報錯誤
+     ・SUPERSEDED 是被取代的舊值，出現只提醒——歷史對照、舊制比較表本來就該保留，
+       所以這裡不自動判斷對錯，只列出位置讓人看一眼
+     ・工具頁與計算器裡的門檻數字，比對有沒有跟著 cbc-policy.js 改 */
+console.log("\n【W】央行政策數字的一致性");
+{
+  const pol = await import(new URL("./lib/cbc-policy.js", import.meta.url).href);
+  const { CURRENT, FORBIDDEN } = pol;
+
+  /* 1. 明確寫錯的說法：掃原始資料與（有建置時）產出 */
+  const haystacks = [["data/articles.json", JSON.stringify(articles)]];
+  for (const f of ["scripts/build-tools.js", "scripts/tools/mortgage.calc.js", "scripts/tools/qingan.calc.js"]) {
+    const p = path.join(ROOT, f);
+    if (fs.existsSync(p)) haystacks.push([f, fs.readFileSync(p, "utf-8")]);
+  }
+  if (BUILT) {
+    for (const f of ["tools/mortgage/index.html", "tools/qingan/index.html", "faq/index.html"]) {
+      const p = path.join(ROOT, f);
+      if (fs.existsSync(p)) haystacks.push([f, fs.readFileSync(p, "utf-8")]);
+    }
+  }
+  let wrong = 0;
+  for (const { text, why } of FORBIDDEN) {
+    for (const [where, hay] of haystacks) {
+      if (hay.includes(text)) { wrong++; fail(`${where} 出現「${text}」——${why}`); }
+    }
+  }
+  if (!wrong) ok(`沒有出現已知寫錯的政策說法（檢查 ${FORBIDDEN.length} 種寫法、${haystacks.length} 個檔案）`);
+
+  /* 2. 工具頁的門檻數字有沒有跟著政策檔改。
+        計算器是瀏覽器端的 JSX，沒辦法 import 常數，只能靠這裡比對。 */
+  const calc = path.join(ROOT, "scripts/tools/mortgage.calc.js");
+  if (fs.existsSync(calc)) {
+    const src = fs.readFileSync(calc, "utf-8");
+    const want = CURRENT.highValue.thresholdsWan.其他地區.toLocaleString("en-US");
+    if (!src.includes(want)) {
+      fail(`mortgage.calc.js 裡找不到現行的高價住宅門檻 ${want} 萬元——`
+        + "政策檔改了但計算器沒跟著改");
+    } else {
+      ok(`計算器的高價住宅門檻（${want} 萬元）與 lib/cbc-policy.js 一致`);
+    }
+  }
+
+  /* 3. 生效日：文章裡若還在把舊的生效日講成現行制度，列出來看一眼 */
+  const oldDates = ["2026 年 9 月 18 日", "2026/9/18", "2026-09-18"];
+  const stillOld = [];
+  for (const a of articles) {
+    const t = JSON.stringify(fillArticleStats(a));
+    for (const d of oldDates) if (t.includes(d)) { stillOld.push(`${a.slug}（${d}）`); break; }
+  }
+  if (stillOld.length) {
+    warn(`這些文章還提到舊的生效日 ${CURRENT.effectiveLabel} 之前的日期，`
+      + `請確認是歷史對照還是漏改：${stillOld.join("、")}`);
+  } else {
+    ok("沒有文章把舊的生效日當成現行制度");
+  }
+
+  /* 4. 已知失效的官方網址 */
+  let dead = 0;
+  for (const url of CURRENT.tradeUpMeasure.deadUrls) {
+    for (const [where, hay] of haystacks) {
+      if (hay.includes(url)) { dead++; fail(`${where} 還連到已失效的官方網址：${url}`); }
+    }
+  }
+  if (!dead) ok(`沒有引用已知失效的官方網址（${CURRENT.tradeUpMeasure.deadUrls.length} 個）`);
 }
 
 /* ---------- T 排定換版的內容 ---------- */

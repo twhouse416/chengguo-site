@@ -35,6 +35,34 @@ const CANDIDATES = [
   "https://ep.land.nat.gov.tw/",      // 應為 全國地政電子謄本系統
 ];
 
+/* 回 200 卻是錯誤頁的偵測（俗稱 soft 404）。
+   2026/12 踩到：央行把舊的問與答單題頁撤掉之後，網址還在、HTTP 也回 200，
+   但正文是「對不起，本網頁內容不存在，無法顯示網頁。」
+   只看狀態碼會以為連結正常，我們就這樣引用了一個已經失效的法規依據。
+   所以除了狀態碼，再看正文有沒有這類「查無內容」的字樣。
+   比對的是去掉標籤與 script 之後的純文字，而且只看前段，避免頁尾常見字詞誤判。 */
+const SOFT_404 = [
+  /本網頁內容不存在/, /網頁內容不存在/, /查無此頁/, /查無資料，請重新查詢/,
+  /頁面不存在/, /該頁面不存在/,
+  /抱歉[，,][^。]{0,12}不存在/, /對不起[，,][^。]{0,12}不存在/,
+  /Page\s+not\s+found/i, /The\s+page\s+you\s+requested\s+(was\s+)?not\s+found/i,
+  /404\s*[-–—:：]?\s*(Not\s+Found|找不到)/i,
+];
+
+function detectSoft404(body) {
+  const text = String(body)
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&[a-z#0-9]+;/gi, " ")
+    .replace(/\s+/g, " ")
+    .slice(0, 4000);
+  for (const re of SOFT_404) {
+    const m = text.match(re);
+    if (m) return m[0].trim().slice(0, 30);
+  }
+  return "";
+}
+
 /* ---------- 收集文章裡的外部連結 ---------- */
 function collect() {
   const p = path.join(ROOT, "data/articles.json");
@@ -74,16 +102,20 @@ async function probe(url) {
       const res = await fetch(url, { headers, redirect: "follow", signal: ac.signal });
       clearTimeout(timer);
       let title = "";
+      let soft404 = "";
       const ct = res.headers.get("content-type") || "";
       if (/html/i.test(ct)) {
         const body = (await res.text()).slice(0, 200000);
         const m = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
         if (m) title = m[1].replace(/\s+/g, " ").trim().slice(0, 70);
+        soft404 = detectSoft404(body);
       } else {
         title = `（${ct.split(";")[0] || "非 HTML"}）`;
       }
-      return { ok: res.status >= 200 && res.status < 400, status: res.status,
-               finalUrl: res.url !== url ? res.url : "", title };
+      const httpOk = res.status >= 200 && res.status < 400;
+      return { ok: httpOk && !soft404, status: res.status, soft404,
+               finalUrl: res.url !== url ? res.url : "",
+               title: soft404 ? `${soft404}（HTTP ${res.status}）` : title };
     } catch (e) {
       clearTimeout(timer);
       if (attempt === 2) {
@@ -107,7 +139,7 @@ const dead = [], moved = [], rows = [];
 for (const u of urls) {
   const r = await probe(u);
   const users = map.get(u);
-  const tag = r.ok ? (r.finalUrl ? "→轉址" : " 正常 ") : " 失效 ";
+  const tag = r.ok ? (r.finalUrl ? "→轉址" : " 正常 ") : (r.soft404 ? "內容失效" : " 失效 ");
   console.log(`[${tag}] ${String(r.status).padStart(3)}  ${u}`);
   if (r.title) console.log(`             ${r.title}`);
   if (r.finalUrl) console.log(`             轉到 ${r.finalUrl}`);
@@ -128,7 +160,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   for (const r of rows) {
     const who = [...new Set(r.users.map(x => x.slug))].slice(0, 2).join("、")
       + (new Set(r.users.map(x => x.slug)).size > 2 ? " 等" : "");
-    md += `| ${r.ok ? (r.finalUrl ? "轉址" : "正常") : "**失效 " + r.status + "**"} `
+    md += `| ${r.ok ? (r.finalUrl ? "轉址" : "正常") : (r.soft404 ? "**內容失效（HTTP " + r.status + "）**" : "**失效 " + r.status + "**")} `
         + `| ${esc(r.url)} | ${esc(r.title)}${r.finalUrl ? `<br>→ ${esc(r.finalUrl)}` : ""} | ${esc(who)} |\n`;
   }
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
@@ -146,7 +178,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
       + `| 狀態 | 網址 | 實際頁面標題 | 用在哪 |\n|---|---|---|---|\n`;
     for (const r of rows) {
       const who = [...new Set(r.users.map(x => x.slug))].slice(0, 3).join("、");
-      md += `| ${r.ok ? (r.finalUrl ? "轉址" : "正常") : "失效 " + r.status} `
+      md += `| ${r.ok ? (r.finalUrl ? "轉址" : "正常") : (r.soft404 ? "內容失效（HTTP " + r.status + "）" : "失效 " + r.status)} `
           + `| ${esc(r.url)} | ${esc(r.title)}${r.finalUrl ? `<br>→ ${esc(r.finalUrl)}` : ""} | ${esc(who)} |\n`;
     }
     fs.writeFileSync(path.join(dir, "link-check-report.md"), md, "utf-8");
