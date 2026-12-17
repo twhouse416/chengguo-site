@@ -660,8 +660,17 @@ function schoolPage(name, items, ctx) {
 
   /* 官方學區原文：data/school-zones.json 是逐字轉錄的，
      這裡只挑出這所學校的那幾筆，不改寫一個字。 */
-  const official = (zones.entries || []).filter(e => e.school === name || e.school === name.replace("國小", "國民小學"));
-  const capped = items.some(c => /總量管制/.test(c.school?.note || ""));
+  /* 官方表格寫「七賢國民中學」，本站頁面寫「七賢國中」，兩邊要正規化之後才比得到。
+     原本只處理國小，所以國中頁一直比不到、完全沒有顯示官方學區原文。 */
+  const sameSchool = (a, b) => {
+    const n = x => String(x || "").replace("國民中學", "國中").replace("國民小學", "國小");
+    return n(a) === n(b);
+  };
+  const official = (zones.entries || []).filter(e => sameSchool(e.school, name));
+  /* 總量管制一律以官方資料的 capped 欄位為準。
+     原本是看「這所學校底下任一社區的介紹文字有沒有『總量管制』四個字」，
+     但那句話講的往往是鄰近的另一所學校，會把沒有管制的學校誤標（例如勝利國小）。 */
+  const capped = official.some(e => e.capped === true);
 
   const lead = `本站收錄的高雄四大生活圈社區中，學區欄位登載為${name}的有 ${items.length} 個社區，`
     + `合計 ${dealTotal.toLocaleString("en-US")} 筆內政部實價登錄成交紀錄，`
@@ -696,7 +705,8 @@ function schoolPage(name, items, ctx) {
       + `查到里別之後再用本站的學區查詢工具對應學校，最後向學校或區公所確認。`
       + `學區每學年可能調整，簽約前再確認一次最保險。`],
     ...(capped ? [[`${name}是總量管制學校嗎？設籍就一定能讀嗎？`,
-      `本站的社區資料中，${name}被標示為總量管制學校。總量管制表示該校容量已接近上限、名額有限，`
+      `依高雄市${zones.schoolYear || "115"}學年度學區劃分一覽表，${name}列為總量管制學校`
+      + `（國小的註記寫在學區欄位，國中列於該表最後一頁的名單）。總量管制表示該校容量已接近上限、名額有限，`
       + `即使戶籍設在學區內，仍可能需要抽籤或改分發到鄰近學校。`
       + `部分熱門學校還會要求一定的設籍期間。以就學為主要購屋考量的話，`
       + `務必在下訂之前直接向學校確認當學年度的實際狀況與設籍要求。`]] : []),
