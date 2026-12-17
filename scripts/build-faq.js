@@ -103,7 +103,10 @@ function softCut(s, max) {
   return out ? out + "…" : s.slice(0, max) + "…";
 }
 
-function shortAnswer(text) {
+/* export 是給稽核用的：稽核會拿 articles.json 重算一次摘要，
+   跟建置出來的 faq/index.html 比對，藉此抓出「產出比資料舊」的情況
+   （2026/12/17 發生過：兩個建置同時在跑，舊資料那個比較晚推，把新的蓋掉）。 */
+export function shortAnswer(text) {
   const t = plain(text);
   if (!t) return "";
   const parts = sentences(t);

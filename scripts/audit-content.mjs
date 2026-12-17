@@ -1219,6 +1219,43 @@ if (!BUILT) {
         if (why.length) { bad++; fail(`彙整頁摘要被切壞（${why.join("、")}）：…${a.slice(-40)}`); }
       }
       if (!bad) ok(`${answers.length} 題摘要的結尾都正常（沒有切在句中、數字中或括號中）`);
+
+      /* 再比對一次：拿 articles.json 重算摘要，看彙整頁是不是真的跟資料同步。
+         2026/12/17 發生過——使用者先上傳 scripts、20 秒後匯入文章，
+         兩個建置同時在跑，讀到舊 articles.json 的那個比較晚推上去，
+         把新資料建出來的 faq/index.html 整個蓋回舊版。
+         文章內頁是新的、彙整頁是舊的，表面上看起來像資料錯，其實是搶推。
+         workflow 已加 concurrency 擋住，這裡再設一道，萬一又發生看得出來。 */
+      const { shortAnswer } = await import(new URL("./build-faq.js", import.meta.url).href);
+      /* 彙整頁對相同的問題只留一個版本（build-faq.js 的 uniq），而留下的是哪一篇
+         取決於文章的排序——建置時是依日期排過的，這裡讀到的是原始順序，兩邊不一定一樣。
+         所以不要去猜哪一篇會勝出：把同一個問題的所有候選答案收在一起，
+         頁面上只要出現其中任何一個就算同步。
+         （「房地合一稅怎麼算？」兩篇都有，就是踩在這裡。） */
+      const byQuestion = new Map();
+      for (const a of articles) {
+        for (const f of a.faq || []) {
+          const filled = fillArticleStats(f);
+          const q = String(filled.q || "")
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "").trim();
+          const s = shortAnswer(filled.a);
+          if (!s) continue;
+          if (!byQuestion.has(q)) byQuestion.set(q, { q, slugs: [], snippets: [] });
+          const e = byQuestion.get(q);
+          e.slugs.push(a.slug);
+          e.snippets.push(s);
+        }
+      }
+      const expected = [...byQuestion.values()];
+      const missing = expected.filter(e => !e.snippets.some(s => html.includes(s)));
+      if (missing.length) {
+        fail(`彙整頁與 articles.json 不同步，有 ${missing.length} 題的摘要對不上`
+          + `（最可能的原因是兩個建置同時在跑、舊的比較晚推）：`
+          + missing.slice(0, 3).map(e => `${e.slugs[0]}「${e.q}」`).join("、")
+          + (missing.length > 3 ? `…另 ${missing.length - 3} 題` : ""));
+      } else {
+        ok(`彙整頁的 ${expected.length} 題摘要與 articles.json 完全同步`);
+      }
     }
   }
 }
