@@ -31,8 +31,12 @@ jobs:
         with:
           node-version: "22"
 
-      - name: 安裝 PDF 轉文字工具
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: 安裝 PDF 轉文字與 OCR 工具
+        # tesseract 是給掃描檔用的：國中完整版那份公文沒有文字層，
+        # 只能先把每頁轉成圖片再 OCR，否則總量管制名單比不到。
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-chi-tra
 
       - name: 對帳
         id: check
