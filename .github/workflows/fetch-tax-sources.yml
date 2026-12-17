@@ -1,0 +1,28 @@
+name: 稅務與貸款條文擷取（一次性）
+
+# 站上 18 篇文章的數字來自外部官方來源（稅率、央行成數、法定期限）。
+# 開發端連不到 .gov.tw，這支在 Actions 這邊把原文抓回 repo 供對照。
+# 只有手動才會跑。對照完成之後，這支與工作流程可以一起刪掉。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: 抓取條文
+        run: node scripts/fetch-tax-sources.mjs
+      - name: 提交回 repo
+        run: |
+          bash scripts/git-push-retry.sh \
+            "稅務條文擷取 $(date +'%Y-%m-%d %H:%M')" \
+            .github/source-extracts \
+            || echo "::warning::推不上去，內容仍在本頁摘要裡"
