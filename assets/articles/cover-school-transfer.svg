@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <rect width="1200" height="800" fill="#F4F4F2"/>
+  <text x="120" y="100" font-family="'IBM Plex Mono',monospace" font-size="23" fill="#737A83">買學區房能不能轉學</text>
+  <text x="120" y="168" font-family="'Noto Sans TC',sans-serif" font-size="52" font-weight="700" fill="#16191D">資格符合，<tspan fill="#B85400">不等於那個年級收得下</tspan></text>
+
+  <text x="640" y="256" font-family="'IBM Plex Mono',monospace" font-size="24" fill="#737A83" text-anchor="middle">新生入學</text>
+  <text x="960" y="256" font-family="'IBM Plex Mono',monospace" font-size="24" fill="#FD7305" text-anchor="middle">在校生轉學</text>
+  <line x1="120" y1="278" x2="1080" y2="278" stroke="#C9C6C0" stroke-width="2"/>
+  <text x="120" y="340" font-family="'Noto Sans TC',sans-serif" font-size="26" fill="#16191D">看的是</text>
+  <text x="640" y="340" font-family="'Noto Sans TC',sans-serif" font-size="26" fill="#737A83" text-anchor="middle">分發規定與容量上限</text>
+  <text x="960" y="340" font-family="'Noto Sans TC',sans-serif" font-size="26" fill="#FD7305" text-anchor="middle">該年級當下缺額</text>
+
+  <line x1="120" y1="372" x2="1080" y2="372" stroke="#C9C6C0" stroke-width="1"/>
+  <text x="120" y="434" font-family="'Noto Sans TC',sans-serif" font-size="26" fill="#16191D">查得到嗎</text>
+  <text x="640" y="434" font-family="'Noto Sans TC',sans-serif" font-size="26" fill="#737A83" text-anchor="middle">名單有公告</text>
+  <text x="960" y="434" font-family="'Noto Sans TC',sans-serif" font-size="26" fill="#FD7305" text-anchor="middle">沒有公告，只能問學校</text>
+
+  <line x1="120" y1="466" x2="1080" y2="466" stroke="#C9C6C0" stroke-width="1"/>
+  <text x="120" y="528" font-family="'Noto Sans TC',sans-serif" font-size="26" fill="#16191D">額滿時</text>
+  <text x="640" y="528" font-family="'Noto Sans TC',sans-serif" font-size="26" fill="#737A83" text-anchor="middle">依排序或抽籤</text>
+  <text x="960" y="528" font-family="'Noto Sans TC',sans-serif" font-size="26" fill="#FD7305" text-anchor="middle">輔導至鄰近未額滿學校</text>
+
+
+  <rect x="120" y="596" width="960" height="92" fill="none" stroke="#FD7305" stroke-width="3"/>
+  <text x="152" y="638" font-family="'Noto Sans TC',sans-serif" font-size="27" font-weight="700" fill="#16191D">轉出後三日內要到轉入學校報到</text>
+  <text x="152" y="672" font-family="'Noto Sans TC',sans-serif" font-size="23" fill="#737A83">高雄市國民中小學學生學籍管理辦法第六條</text>
+  <text x="120" y="752" font-family="'IBM Plex Mono',monospace" font-size="20" fill="#737A83">本站收錄範圍內總量管制：國小 3 所、國中 7 所</text>
+</svg>
