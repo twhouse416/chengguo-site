@@ -503,6 +503,12 @@ if (!dirty) ok("學區欄位格式乾淨");
 const noDeal = communities.filter(c => !(dealsMap[c.slug]||[]).length);
 if (noDeal.length) warn(`零成交社區 ${noDeal.length} 個：${noDeal.map(c=>c.name).join("、")}`);
 
+/* 人工維護、不是建置產生的頂層目錄。
+   這些目錄的檔案是直接上傳進版本庫的，建置程式不會去動它們，
+   所以不必出現在 build-site.yml 的提交清單裡，GitHub Pages 一樣會發布。
+   要新增的話加在這裡就好。 */
+const HANDMADE = new Set(["CGSYS", "listing"]);
+
 /* ---------- E 建置產出 ---------- */
 if (BUILT) {
   console.log("\n【E】建置產出");
@@ -534,7 +540,12 @@ if (BUILT) {
       }
     }
     if (rel.endsWith(".html")) {
-      for (const m of s.matchAll(/href="((?!https?:|#|tel:|mailto:|javascript:)[^"]+)"/g)) {
+      /* <script> 與 <style> 裡面的 href 是程式碼不是連結：
+         例如 '<a href="'+LINK+encodeURIComponent(id)+'">' 是執行時才組出網址，
+         直接拿去當檔名找一定找不到。掃之前先把這兩種區塊拿掉。 */
+      const markup = s.replace(/<script[\s\S]*?<\/script>/gi, "")
+                      .replace(/<style[\s\S]*?<\/style>/gi, "");
+      for (const m of markup.matchAll(/href="((?!https?:|#|tel:|mailto:|javascript:)[^"]+)"/g)) {
         const t = m[1].split("#")[0].split("?")[0]; if (!t) continue;
         let q = path.resolve(path.dirname(f), t);
         if (!fs.existsSync(q) && !fs.existsSync(path.join(q, "index.html"))) { fail(`${rel}：死連結 ${t}`); dead++; }
@@ -566,13 +577,17 @@ console.log("\n【I】建置產出 vs workflow 提交清單");
       .map(x => x.replace(/\/.*$/, "")));
     /* 建置會產生的頂層目錄：有 index.html 而且不是原始碼或資料夾 */
     const SKIP = new Set(["node_modules", ".git", ".github", "scripts", "data", "config", "src", "admin", "assets"]);
-    const made = fs.readdirSync(ROOT, { withFileTypes: true })
+    const dirs = fs.readdirSync(ROOT, { withFileTypes: true })
       .filter(e => e.isDirectory() && !SKIP.has(e.name) && !e.name.startsWith("."))
       .filter(e => fs.existsSync(path.join(ROOT, e.name, "index.html")))
       .map(e => e.name);
+    const made = dirs.filter(d => !HANDMADE.has(d));
+    const hand = dirs.filter(d => HANDMADE.has(d));
     const missing = made.filter(d => !listed.has(d));
     if (missing.length) missing.forEach(d => fail(`/${d}/ 有產出但不在 build-site.yml 的提交清單裡——頁面不會上線`));
     else ok(`${made.length} 個產出目錄都在提交清單裡（${made.join("、")}）`);
+    if (hand.length) ok(`另有 ${hand.length} 個人工維護的目錄不納入比對（${hand.join("、")}）——`
+      + `檔案直接在版本庫裡，建置不會動它們，Pages 照樣發布`);
   }
 }
 
