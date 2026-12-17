@@ -230,25 +230,25 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://k7.com.tw/schools/qixian-js/</loc>
-    <lastmod>2026-12-17</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://k7.com.tw/schools/zhongshan-es/</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://k7.com.tw/schools/longhua-es/</loc>
+    <loc>https://k7.com.tw/schools/qixian-js/</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://k7.com.tw/schools/minghua-js/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://k7.com.tw/schools/longhua-es/</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
