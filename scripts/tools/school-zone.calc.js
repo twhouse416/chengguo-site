@@ -140,6 +140,11 @@ function Calculator() {
                 <article key={i} className="bg-surface border border-line rounded-sm p-6">
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
                     <h3 className="text-[19px] font-bold tracking-tight">{r.school}</h3>
+                    {r.capped && (
+                      <span className="font-mono text-[12px] text-white bg-orangeDeep rounded-sm px-2 py-0.5">
+                        總量管制
+                      </span>
+                    )}
                     {r.schoolDistrict !== district && (
                       <span className="font-mono text-[12px] text-orangeDeep border border-orange/40 rounded-sm px-2 py-0.5">
                         校址位於 {r.schoolDistrict}
