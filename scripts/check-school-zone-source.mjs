@@ -162,7 +162,11 @@ say("\n── 總量管制名單 ──");
       ...ZONES.entries.filter(e => e.stage === "國民中學")
         .map(e => e.school.replace("國民中學", "國中"))]);
     const near = new Set(), unknown = new Set();
-    for (const m of capEntry.flat.matchAll(/總量管制[\s\S]{0,400}/g)) {
+    /* 公文同一頁第二點是「空間充裕學校」，就接在總量管制名單後面。
+       窗口開太大會把壽山國中那一串也掃進來，誤判成漏記的總量管制學校。
+       所以每個窗口在遇到「空間充裕」時就切斷。 */
+    for (const m0 of capEntry.flat.matchAll(/總量管制[\s\S]{0,400}/g)) {
+      const m = [m0[0].split("空間充裕")[0]];
       for (const raw of (m[0].match(/[\u4e00-\u9fa5]{2,4}(?:高中國中部|國民中學|國中)/g) || [])) {
         const c = raw.replace("國民中學", "國中");
         const hit = [c, c.slice(1), c.slice(2)].find(x => known.has(x));
@@ -189,7 +193,12 @@ for (const [f, d] of Object.entries(texts)) {
   });
   /* PDF 轉文字偶爾會在字與字之間插入換行或缺字，所以找不到時再寬鬆試一次：
      允許每個字之間夾雜其他字元。還是找不到才算真的對不上。 */
-  const loose = v => new RegExp(v.split("").join("[\\s\\S]{0,3}")).test(d.txt);
+  /* 表格會把學校名稱插在學區文字中間：
+         …達明里、達勇里、達
+     36  博愛國小  三民區  德里、德仁里…
+     去掉空白也會變成「達36博愛國小三民區德里」，所以字與字之間要容許一段距離。
+     這個寬鬆比對只用來把「排版造成」跟「真的對不上」分開，不會拿來當作相符的依據。 */
+  const loose = v => new RegExp(v.split("").join("[^。、]{0,20}")).test(d.flat);
   const missing = [...mine].filter(v => !d.flat.includes(v) && !loose(v));
   const fuzzy = [...mine].filter(v => !d.flat.includes(v) && loose(v));
   if (fuzzy.length) say(`  （${f}：這些里要放寬比對才找得到，多半是 PDF 排版造成的：${fuzzy.join("、")}）`);
