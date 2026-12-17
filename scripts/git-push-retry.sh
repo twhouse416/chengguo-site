@@ -57,6 +57,13 @@ fi
 git config user.name "chengguo-bot"
 git config user.email "actions@users.noreply.github.com"
 
+# 中文檔名一定要關掉 quotepath。
+# git 預設會把非 ASCII 的路徑印成 "d/\345\255\270..." 這種八進位跳脫字串，
+# 下面重試時用 git diff --name-only 取出這次改到的檔案清單，
+# 拿那串跳脫字串去 git cat-file 一定找不到，檔案就被當成「這次刪掉的」而丟掉。
+# 2026/12/17 學區對帳的三個中文檔名就是這樣消失的——推送看起來成功，檔案卻沒進版本庫。
+git config core.quotepath false
+
 # 保險：萬一進來時就卡在 rebase／merge 中途，先清乾淨，
 # 否則 git add 會把含衝突標記的檔案加進去。
 # 正常情況下 actions/checkout 取出來是乾淨的，這三行不會做任何事。

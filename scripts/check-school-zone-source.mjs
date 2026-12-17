@@ -38,12 +38,12 @@ const ZONES = JSON.parse(fs.readFileSync(path.join(ROOT, "data/school-zones.json
 const YEAR = String(ZONES.schoolYear || "115");
 
 const SOURCES = [
-  { stage: "國民小學", file: "學區劃分-國小.txt",
+  { stage: "國民小學", file: "school-zone-es.txt",
     url: ZONES.sourceUrl },
-  { stage: "國民中學", file: "學區劃分-國中.txt",
+  { stage: "國民中學", file: "school-zone-js.txt",
     url: ZONES.sourceJuniorUrl },
   /* 總量管制名單所在的那一份（國中表完整版，第 14 頁第一點） */
-  { stage: "國民中學", file: "學區劃分-國中-完整版.txt", capList: true,
+  { stage: "國民中學", file: "school-zone-js-full.txt", capList: true,
     url: "https://orgws.kcg.gov.tw/001/KcgOrgUploadFiles/10/RelFile/7330/514384/00ef66e4-072e-452b-8fc8-c40e4b365425.pdf" },
 ];
 
@@ -86,7 +86,28 @@ for (const S of SOURCES) {
     const buf = await grab(S.url);
     const hash = crypto.createHash("sha256").update(buf).digest("hex").slice(0, 16);
     fs.writeFileSync("/tmp/z.pdf", buf);
-    const txt = execSync("pdftotext -layout -enc UTF-8 /tmp/z.pdf -", { maxBuffer: 80e6 }).toString();
+    let txt = execSync("pdftotext -layout -enc UTF-8 /tmp/z.pdf -", { maxBuffer: 80e6 }).toString();
+    /* 有些公文是掃描檔，沒有文字層：檔案一兩百 KB 以上卻只抽得出幾個字。
+       2026/12 第一次跑就遇到——國中完整版 1135 KB 只抽出 14 個字，
+       所以總量管制名單怎麼比都比不到。這種情況改用 OCR。 */
+    if (txt.replace(/\s+/g, "").length < 300 && buf.length > 100 * 1024) {
+      say(`  （${S.file} 看起來是掃描檔，沒有文字層，改用 OCR 辨識）`);
+      try {
+        execSync("rm -rf /tmp/ocr && mkdir -p /tmp/ocr && pdftoppm -r 200 -png /tmp/z.pdf /tmp/ocr/p");
+        const pages = execSync("ls /tmp/ocr").toString().trim().split("\n").filter(Boolean);
+        const parts = [];
+        for (const pg of pages) {
+          try {
+            parts.push(execSync(`tesseract /tmp/ocr/${pg} - -l chi_tra 2>/dev/null`,
+              { maxBuffer: 40e6 }).toString());
+          } catch { /* 單頁辨識失敗就跳過，其他頁照常 */ }
+        }
+        txt = parts.join("\n");
+        say(`  （OCR 完成：${pages.length} 頁 → ${txt.replace(/\s+/g, "").length} 字）`);
+      } catch (e) {
+        say(`  （OCR 失敗：${e.message}）`);
+      }
+    }
     /* PDF 轉文字會在名稱中間斷行（「立德國民中\n學」），直接比對一定失敗。
        所以另存一份把所有空白拿掉的版本，所有比對都用這一份。 */
     texts[S.file] = { txt, flat: txt.replace(/\s+/g, ""), hash, stage: S.stage, capList: S.capList, url: S.url };
@@ -166,7 +187,12 @@ for (const [f, d] of Object.entries(texts)) {
       if (!NOT.includes(m[2])) mine.add(m[2]);
     }
   });
-  const missing = [...mine].filter(v => !d.flat.includes(v));
+  /* PDF 轉文字偶爾會在字與字之間插入換行或缺字，所以找不到時再寬鬆試一次：
+     允許每個字之間夾雜其他字元。還是找不到才算真的對不上。 */
+  const loose = v => new RegExp(v.split("").join("[\\s\\S]{0,3}")).test(d.txt);
+  const missing = [...mine].filter(v => !d.flat.includes(v) && !loose(v));
+  const fuzzy = [...mine].filter(v => !d.flat.includes(v) && loose(v));
+  if (fuzzy.length) say(`  （${f}：這些里要放寬比對才找得到，多半是 PDF 排版造成的：${fuzzy.join("、")}）`);
   if (missing.length) bad(`${f}：本站有這些里，PDF 文字裡找不到 → ${missing.join("、")}`);
   else good(`${f}：本站收錄的 ${mine.size} 個里，PDF 裡都找得到`);
 }
