@@ -1714,7 +1714,9 @@ function Calculator() {
       className: "flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3"
     }, React.createElement("h3", {
       className: "text-[19px] font-bold tracking-tight"
-    }, r.school), r.capped && React.createElement("span", {
+    }, r.school), r.ample && React.createElement("span", {
+      className: "font-mono text-[12px] text-inkSoft border border-line rounded-sm px-2 py-0.5"
+    }, "\u7A7A\u9593\u5145\u88D5"), r.capped && React.createElement("span", {
       className: "font-mono text-[12px] text-white bg-orangeDeep rounded-sm px-2 py-0.5"
     }, "\u7E3D\u91CF\u7BA1\u5236"), r.schoolDistrict !== district && React.createElement("span", {
       className: "font-mono text-[12px] text-orangeDeep border border-orange/40 rounded-sm px-2 py-0.5"
