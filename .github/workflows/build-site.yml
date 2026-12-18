@@ -46,7 +46,24 @@ jobs:
         # 沒先裝好的話會退回瀏覽器端編譯（頁面仍可用，但會多載一個很大的腳本）。
         run: npm ci --no-audit --no-fund
 
+      - name: 檢查文章分享圖是否要重轉
+        # 社群平台不顯示 SVG，文章封面要另外轉成 PNG 給 og:image 用（scripts/build-og-images.mjs）。
+        # 只在有新封面或封面改過時才需要轉，平常這一步幾秒就結束。
+        id: og
+        run: node scripts/build-og-images.mjs --check
+
+      - name: 安裝中文字型並轉分享圖
+        # ubuntu 機器沒有中文字型，不裝的話轉出來是方塊。只有要轉時才裝，平常不花這個時間。
+        # 這一步失敗也不擋建置：頁面會沿用 SVG，跟原本一樣。
+        if: steps.og.outputs.need == 'true'
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          node scripts/build-og-images.mjs
+
       - name: 產生全站靜態頁
+        # 必須在轉分享圖之後：文章頁的 og:image 會看 assets/og/ 有沒有對應的 PNG。
         run: node scripts/build-site.js
 
       - name: 編譯 Tailwind CSS
@@ -64,4 +81,4 @@ jobs:
         # 不做合併，所以不會像舊寫法那樣卡在未合併狀態一路失敗到底。
         run: |
           bash scripts/git-push-retry.sh "全站重新建置 $(date +'%Y-%m-%d %H:%M')" \
-            index.html 404.html about notes videos tools communities areas developers schools faq deals buyer-intake sitemap.xml robots.txt llms.txt assets/tailwind.css config/page-state.json
+            index.html 404.html about notes videos tools communities areas developers schools faq deals buyer-intake sitemap.xml robots.txt llms.txt assets/tailwind.css assets/og config/page-state.json
