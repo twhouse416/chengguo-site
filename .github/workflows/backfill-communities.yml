@@ -52,6 +52,12 @@ jobs:
         # 沒先裝好的話會退回瀏覽器端編譯（頁面仍可用，但會多載一個很大的腳本）。
         run: npm ci --no-audit --no-fund
 
+      - name: 建置防護（一）核心計算測試，不通過就停止
+        # 2026/12/18 使用者同意加入。新青安、一般房貸、房地合一稅、金額顯示、央行文章的計算，
+        # 用寫死的預期值檢查正式程式。任何一項失敗、測試被跳過或數量不足，這一步就失敗，
+        # 後面的建置與推送都不會執行，線上網站維持上一個正常版本。
+        run: node scripts/ci-gate.mjs pre
+
       - name: 重新建置全站
         run: node scripts/build-site.js
 
@@ -60,10 +66,28 @@ jobs:
         # 一定要在 build-site.js 之後跑，否則掃到的是上一版的 HTML。
         run: npm run css
 
+      - name: 建置防護（二）檢查實際產出，有重大錯誤就停止
+        # 主要頁面消失、JSON-LD 壞掉、FAQ 結構化資料與畫面不符、舊的錯誤政策文字重新出現、
+        # 工具頁沒有吃到最新的計算程式 → 失敗，不推送。SEO 細節與格式問題只記警告。
+        run: node scripts/ci-gate.mjs post
+
+      - name: 建置防護（三）寫入部署紀錄
+        # 兩關都通過才會走到這裡；紀錄跟著這次的建置一起推送（config/deploy-history.jsonl）。
+        run: node scripts/ci-gate.mjs record
+
       - name: 提交結果
         # 提交與推送統一交給 scripts/git-push-retry.sh：
         # 兩個流程同時跑而被擋下來時，它會以遠端最新為底重做這一筆，
         # 不做合併，所以不會像舊寫法那樣卡在未合併狀態一路失敗到底。
         run: |
           bash scripts/git-push-retry.sh "回補社區歷史成交 $(date +'%Y-%m-%d %H:%M')" \
-            data/community-deals.json index.html 404.html about notes videos tools communities areas developers schools deals sitemap.xml robots.txt llms.txt assets/tailwind.css
+            data/community-deals.json index.html 404.html about notes videos tools communities areas developers schools deals sitemap.xml robots.txt llms.txt assets/tailwind.css config/deploy-history.jsonl
+
+      - name: 保存這次的檢查報告（成功或失敗都保存 90 天）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-reports-${{ github.run_id }}
+          path: reports/ci/
+          retention-days: 90
+          if-no-files-found: ignore
