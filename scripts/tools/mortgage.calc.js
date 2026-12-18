@@ -47,11 +47,12 @@ function Field({ label, hint, children }) {
   );
 }
 
-function NumInput({ value, onChange, suffix, step = 1, min = 0 }) {
+function NumInput({ value, onChange, suffix, step = 1, min = 0, describedBy, invalid }) {
   return (
-    <div className="flex items-center border border-line rounded-sm bg-surface focus-within:border-orange">
+    <div className={`flex items-center border rounded-sm bg-surface focus-within:border-orange ${invalid ? "border-orangeDeep" : "border-line"}`}>
       <input
         type="number" inputMode="decimal" step={step} min={min}
+        aria-describedby={describedBy} aria-invalid={invalid ? "true" : undefined}
         className="w-full px-4 py-3 text-[17px] font-mono bg-transparent outline-none"
         value={value}
         onChange={e => onChange(e.target.value === "" ? "" : Number(e.target.value))} />
@@ -69,8 +70,19 @@ function Calculator() {
   const [graceYears, setGraceYears] = useState(0);
   const [income, setIncome] = useState("");
 
-  const ok = price > 0 && years > 0 && rate >= 0;
-  const r = useMemo(() => ok ? calc({ price, ratio, years, rate, graceYears }) : null, [price, ratio, years, rate, graceYears, ok]);
+  /* 輸入檢查：只擋會讓算式失真的值，並且說出是哪一欄、要怎麼改。
+     寬限期原本沒檢查，填負數會算出錯的月付，填到等於年限時會被偷偷壓成「只剩 1 期攤還」。 */
+  const num = v => typeof v === "number" && Number.isFinite(v);
+  const g0 = graceYears === "" ? 0 : graceYears;
+  const errors = [];
+  if (!num(price) || price <= 0) errors.push("房屋總價請填大於 0 的數字。");
+  if (!num(years) || years <= 0) errors.push("貸款年限請填大於 0 的數字。");
+  if (!num(rate) || rate < 0) errors.push("年利率請填 0 以上的數字。");
+  if (!num(g0) || g0 < 0 || !Number.isInteger(g0)) errors.push("寬限期請填 0 以上的整數年。");
+  else if (num(years) && years > 0 && g0 >= years) errors.push("寬限期必須短於貸款年限，否則沒有攤還本金的期間。");
+  const ok = errors.length === 0;
+  const graceOn = num(g0) && g0 > 0;
+  const r = useMemo(() => ok ? calc({ price, ratio, years, rate, graceYears: g0 }) : null, [price, ratio, years, rate, g0, ok]);
 
   const burden = r && income > 0 ? (r.payment / (income * 10000)) * 100 : null;
   return (
@@ -118,8 +130,12 @@ function Calculator() {
 
             <Field label={`貸款成數　${ratio}%`} hint={r ? `貸款 ${fmtWan(r.loanWan)} 萬・自備 ${fmtWan(r.downWan)} 萬` : null}>
               <input type="range" min="10" max="90" step="1" value={ratio}
+                aria-describedby="ratio-note"
                 onChange={e => setRatio(Number(e.target.value))} className="w-full mt-1" />
             </Field>
+            <p id="ratio-note" className="-mt-3 text-[13px] leading-[1.8] text-inkSoft">
+              預設成數僅供試算，非保證核貸成數。實際貸款金額依銀行鑑價、個人條件及相關規定核定。
+            </p>
 
             <Field label="貸款年限">
               <NumInput value={years} onChange={setYears} suffix="年" min={1} />
@@ -130,8 +146,29 @@ function Calculator() {
             </Field>
 
             <Field label="寬限期" hint="寬限期內只繳利息，不還本金">
-              <NumInput value={graceYears} onChange={setGraceYears} suffix="年" min={0} />
+              <NumInput value={graceYears} onChange={setGraceYears} suffix="年" min={0}
+                describedBy="grace-alert" invalid={!ok && errors.some(e => e.startsWith("寬限期"))} />
             </Field>
+
+            {/* 寬限期申貸資格提醒。
+                容器一直存在、內容隨輸入切換，螢幕閱讀器才會在出現時唸出來（aria-live）；
+                不用彈出視窗，也不只靠顏色——標題有「注意」字樣。
+                只在寬限期大於 0 時出現，改回 0 就消失，不會重複產生。 */}
+            <div id="grace-alert" role="status" aria-live="polite" className={graceOn ? "" : "!mt-0"}>
+              {graceOn && (
+                <div className="bg-tint border-l-4 border-orange rounded-sm px-4 py-3.5 text-[14px] leading-[1.85] text-ink">
+                  <p className="font-bold text-orangeDeep">注意｜寬限期申貸資格提醒</p>
+                  <p className="mt-1.5">
+                    本試算為假設還款情境，<strong className="font-bold">不代表銀行已核准寬限期</strong>。
+                  </p>
+                  <p className="mt-1.5">
+                    依央行規定，部分購屋貸款不得有寬限期，包括一般自然人第 2 戶購屋貸款、
+                    名下已有房屋者的第 1 戶購屋貸款、第 3 戶以上、公司法人與高價住宅。
+                    原 18 個月換屋協處措施對新申請案件的適用情形尚待確認，實際資格請向承貸銀行確認。
+                  </p>
+                </div>
+              )}
+            </div>
 
             <Field label="家庭月收入（選填）" hint="填了才會顯示負擔比">
               <NumInput value={income} onChange={setIncome} suffix="萬" step={0.5} />
@@ -141,8 +178,11 @@ function Calculator() {
           {/* 結果 */}
           <div className="lg:col-span-3 space-y-6">
             {!ok && (
-              <div className="bg-surface border border-line rounded-sm p-7 text-[16px] text-inkSoft">
-                請填入總價、年限與利率。
+              <div role="alert" className="bg-surface border border-line rounded-sm p-7 text-[16px] text-inkSoft leading-[1.9]">
+                <p className="font-bold text-ink">還不能試算，請修正：</p>
+                <ul className="mt-2 space-y-1">
+                  {errors.map(e => <li key={e}>・ {e}</li>)}
+                </ul>
               </div>
             )}
 
@@ -152,7 +192,7 @@ function Calculator() {
                   {r.graceMonths > 0 && (
                     <div className="mb-6 pb-6 border-b border-line">
                       <div className="font-mono text-[12px] tracking-wider text-inkFaint mb-1">
-                        寬限期月付（前 {graceYears} 年，只繳息）
+                        寬限期月付（前 {g0} 年，只繳息・假設銀行核准）
                       </div>
                       <div className="font-mono text-[32px] font-semibold leading-none">
                         {fmtMoney(r.gracePayment)}
@@ -162,7 +202,7 @@ function Calculator() {
                   )}
 
                   <div className="font-mono text-[12px] tracking-wider text-inkFaint mb-1">
-                    {r.graceMonths > 0 ? `寬限期後月付（第 ${graceYears + 1} 年起）` : "每月應繳"}
+                    {r.graceMonths > 0 ? `寬限期後月付（第 ${g0 + 1} 年起）` : "每月應繳"}
                   </div>
                   <div className="font-mono text-[40px] font-semibold text-orangeDeep leading-none">
                     {fmtMoney(r.payment)}
@@ -222,8 +262,26 @@ function Calculator() {
                     <p className="text-[14px] text-inkSoft leading-[1.85] mt-6 pt-6 border-t border-line">
                       寬限期讓前期壓力變小，但本金沒有減少，寬限期結束後月付會跳升，
                       而且整段期間付出的利息會比不用寬限期更多。用之前先確認寬限期滿後的月付負擔得起。
+                      <br />
+                      <strong className="font-bold text-ink">以上寬限期數字是假設情境</strong>，
+                      第 2 戶、名下已有房屋者等多種購屋貸款依規定不得有寬限期，
+                      能不能用請先向承貸銀行確認（說明見<a href="#grace-alert" className="text-orangeDeep underline underline-offset-2">寬限期欄位下方的提醒</a>）。
                     </p>
                   )}
+                </div>
+
+                {/* 換屋與第 2 戶貸款提醒：放在試算結果旁，讀者看完數字就看得到限制。 */}
+                <div className="bg-surface border border-line rounded-sm p-7 text-[14px] leading-[1.9] text-inkSoft">
+                  <div className="font-mono text-[12px] tracking-[0.18em] text-orangeDeep mb-3">換屋與第 2 戶貸款提醒</div>
+                  <p>
+                    自 2026 年 12 月 18 日起，央行取消一般自然人第 2 戶購屋貸款的成數上限，
+                    <strong className="font-bold text-ink">但仍維持不得有寬限期</strong>的規定；成數上限取消也不代表銀行一定核貸較高成數。
+                  </p>
+                  <p className="mt-2">
+                    原 18 個月實質換屋協處措施對新申請案件的適用情形尚待確認，
+                    <strong className="font-bold text-ink">本工具不會自動認定你符合任何例外</strong>。
+                    已簽署換屋切結書者，應向原承貸銀行確認契約履約內容及期限。
+                  </p>
                 </div>
               </>
             )}

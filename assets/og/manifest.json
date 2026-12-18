@@ -1,0 +1,254 @@
+{
+  "down-payment-four-districts": {
+    "svg": "assets/articles/cover-down-payment.svg",
+    "svgHash": "7b904597d6149a6e",
+    "width": 1200,
+    "height": 630
+  },
+  "repurchase-tax-refund-order": {
+    "svg": "assets/articles/cover-repurchase-tax.svg",
+    "svgHash": "f50e5f720e022b78",
+    "width": 1200,
+    "height": 630
+  },
+  "buy-first-or-sell-first": {
+    "svg": "assets/articles/cover-trade-up.svg",
+    "svgHash": "8f7151e7c3d75dd5",
+    "width": 1200,
+    "height": 630
+  },
+  "school-district-worth-buying": {
+    "svg": "assets/articles/cover-school-district.svg",
+    "svgHash": "9c44d36053a65005",
+    "width": 1200,
+    "height": 630
+  },
+  "same-road-different-school-zone": {
+    "svg": "assets/articles/cover-same-road-school.svg",
+    "svgHash": "9c0df1a330ca993f",
+    "width": 1200,
+    "height": 630
+  },
+  "mortgage-grace-period-when-not-to-use": {
+    "svg": "assets/articles/cover-grace-period.svg",
+    "svgHash": "4acbb10871ee33de",
+    "width": 1200,
+    "height": 630
+  },
+  "cbc-second-home-loan-70": {
+    "svg": "assets/articles/cover-cbc-second-home.svg",
+    "svgHash": "f67e21fdb26952b0",
+    "width": 1200,
+    "height": 630
+  },
+  "public-area-ratio-kaohsiung": {
+    "svg": "assets/articles/cover-public-area-ratio.svg",
+    "svgHash": "c08ce6d979082a7e",
+    "width": 1200,
+    "height": 630
+  },
+  "ruifeng-arena-area-guide": {
+    "svg": "assets/articles/cover-ruifeng-arena.svg",
+    "svgHash": "4133b12d1e5e3d68",
+    "width": 1200,
+    "height": 630
+  },
+  "building-age-vs-price-kaohsiung": {
+    "svg": "assets/articles/cover-building-age.svg",
+    "svgHash": "712f711191874bcc",
+    "width": 1200,
+    "height": 630
+  },
+  "public-area-ratio-vs-price": {
+    "svg": "assets/articles/cover-ratio-vs-price.svg",
+    "svgHash": "96e59e7f21492a08",
+    "width": 1200,
+    "height": 630
+  },
+  "how-to-read-actual-price-registration": {
+    "svg": "assets/articles/cover-read-lvr.svg",
+    "svgHash": "b6e2cee769838232",
+    "width": 1200,
+    "height": 630
+  },
+  "how-to-price-your-home-kaohsiung": {
+    "svg": "assets/articles/cover-pricing.svg",
+    "svgHash": "fa7dea32436c66a6",
+    "width": 1200,
+    "height": 630
+  },
+  "floor-premium-kaohsiung": {
+    "svg": "assets/articles/cover-floor-premium.svg",
+    "svgHash": "0dcf34b24954ba00",
+    "width": 1200,
+    "height": 630
+  },
+  "home-selling-costs-taiwan": {
+    "svg": "assets/articles/cover-selling-costs.svg",
+    "svgHash": "f7c67dd76f0b50c9",
+    "width": 1200,
+    "height": 630
+  },
+  "community-turnover-kaohsiung": {
+    "svg": "assets/articles/cover-turnover.svg",
+    "svgHash": "7ab92932ab39c8d2",
+    "width": 1200,
+    "height": 630
+  },
+  "presale-vs-completed-resale": {
+    "svg": "assets/articles/cover-presale.svg",
+    "svgHash": "67136c96357e4103",
+    "width": 1200,
+    "height": 630
+  },
+  "seller-disclosure-duty": {
+    "svg": "assets/articles/cover-disclosure.svg",
+    "svgHash": "8937f38245bb7abe",
+    "width": 1200,
+    "height": 630
+  },
+  "exclusive-vs-general-listing": {
+    "svg": "assets/articles/cover-listing.svg",
+    "svgHash": "debbcda604a9e166",
+    "width": 1200,
+    "height": 630
+  },
+  "parking-space-price-kaohsiung": {
+    "svg": "assets/articles/cover-parking.svg",
+    "svgHash": "07b974d7efce2f0c",
+    "width": 1200,
+    "height": 630
+  },
+  "building-height-vs-price-kaohsiung": {
+    "svg": "assets/articles/cover-building-height.svg",
+    "svgHash": "eac2d3097c9477f5",
+    "width": 1200,
+    "height": 630
+  },
+  "room-count-vs-price-kaohsiung": {
+    "svg": "assets/articles/cover-room-count.svg",
+    "svgHash": "35fc0e9458381985",
+    "width": 1200,
+    "height": 630
+  },
+  "lvr-remarks-column": {
+    "svg": "assets/articles/cover-lvr-remarks.svg",
+    "svgHash": "3eb5b5dc31dbf2f6",
+    "width": 1200,
+    "height": 630
+  },
+  "property-tax-2-0-complete-guide": {
+    "svg": "assets/articles/cover-property-tax.svg",
+    "svgHash": "3e94babe006a58fd",
+    "width": 1200,
+    "height": 630
+  },
+  "gift-property-to-children-tax": {
+    "svg": "assets/articles/cover-gift-property.svg",
+    "svgHash": "18733cccea0ed70d",
+    "width": 1200,
+    "height": 630
+  },
+  "home-buying-costs-taiwan": {
+    "svg": "assets/articles/cover-buying-costs.svg",
+    "svgHash": "7ab3109be11f74e4",
+    "width": 1200,
+    "height": 630
+  },
+  "inherited-property-sale-tax": {
+    "svg": "assets/articles/cover-inherited-sale.svg",
+    "svgHash": "1cd2337215901517",
+    "width": 1200,
+    "height": 630
+  },
+  "check-before-mortgage": {
+    "svg": "assets/articles/cover-check-deed.svg",
+    "svgHash": "9c2751eda4d9b813",
+    "width": 1200,
+    "height": 630
+  },
+  "jcic-credit-inquiry-mortgage": {
+    "svg": "assets/articles/cover-jcic.svg",
+    "svgHash": "8b794811f4febd9a",
+    "width": 1200,
+    "height": 630
+  },
+  "self-use-land-value-tax": {
+    "svg": "assets/articles/cover-land-tax.svg",
+    "svgHash": "515afd29c52fab7e",
+    "width": 1200,
+    "height": 630
+  },
+  "nong16-area-guide": {
+    "svg": "assets/articles/cover-nong16-guide.svg",
+    "svgHash": "84aea75ad95ea225",
+    "width": 1200,
+    "height": 630
+  },
+  "kaohsiung-developers-compared": {
+    "svg": "assets/articles/cover-developers-compared.svg",
+    "svgHash": "a8f947396cd0898a",
+    "width": 1200,
+    "height": 630
+  },
+  "art-museum-worth-buying": {
+    "svg": "assets/articles/cover-art-museum-worth.svg",
+    "svgHash": "b30e392d07405378",
+    "width": 1200,
+    "height": 630
+  },
+  "earnest-money-vs-offer-letter": {
+    "svg": "assets/articles/cover-earnest-offer.svg",
+    "svgHash": "244b38a55827192d",
+    "width": 1200,
+    "height": 630
+  },
+  "home-inspection-and-handover": {
+    "svg": "assets/articles/cover-handover.svg",
+    "svgHash": "cc76ea0b3cb64c28",
+    "width": 1200,
+    "height": 630
+  },
+  "home-buying-process-overview": {
+    "svg": "assets/articles/cover-process.svg",
+    "svgHash": "6aa4ae715845543b",
+    "width": 1200,
+    "height": 630
+  },
+  "escrow-guarantee-explained": {
+    "svg": "assets/articles/cover-escrow.svg",
+    "svgHash": "052873a39e95e679",
+    "width": 1200,
+    "height": 630
+  },
+  "moving-day-gap-when-trading-up": {
+    "svg": "assets/articles/cover-moveup-gap.svg",
+    "svgHash": "d7ceb6c70a04b25b",
+    "width": 1200,
+    "height": 630
+  },
+  "ruifeng-arena-selling-prep-checklist": {
+    "svg": "assets/articles/cover-ruifeng-selling-prep.svg",
+    "svgHash": "abc9a025c66f2e5c",
+    "width": 1200,
+    "height": 630
+  },
+  "how-to-check-developer-kaohsiung": {
+    "svg": "assets/articles/cover-developer-roles.svg",
+    "svgHash": "a49994f91a03a322",
+    "width": 1200,
+    "height": 630
+  },
+  "kaohsiung-art-museum-2-vs-3-bedroom": {
+    "svg": "assets/articles/cover-art-museum-2-vs-3-bedroom.svg",
+    "svgHash": "37207df76922c70c",
+    "width": 1200,
+    "height": 630
+  },
+  "school-transfer-kaohsiung": {
+    "svg": "assets/articles/cover-school-transfer.svg",
+    "svgHash": "a1dfda724117d574",
+    "width": 1200,
+    "height": 630
+  }
+}

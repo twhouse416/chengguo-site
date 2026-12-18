@@ -244,7 +244,7 @@ function Calculator() {
                 <NumInput value={graceYears} onChange={setGraceYears} suffix="年" min={0} />
               </Field>
               <Field label="補貼期滿後利率"
-                hint="一段式機動利率的原始水準。目前約 2.275%（郵儲基準 1.72% ＋ 0.555%），會隨升降息變動">
+                hint="一段式機動利率的原始水準。預設 2.275%＝中華郵政二年期定儲機動利率 1.72% ＋ 0.555%（2026/12/18 查核）。央行 12/18 升息半碼後，郵儲利率預期跟進調整，實際以中華郵政與承貸銀行公告為準，可自行改填">
                 <NumInput value={baseRate} onChange={setBaseRate} suffix="%" step={0.005} />
               </Field>
             </div>

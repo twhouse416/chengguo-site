@@ -14,7 +14,7 @@
  * 但所有文字內容都在 HTML 裡，不執行 JS 也讀得到。
  */
 
-import { SITE, BRAND, esc, head, header, footer, orgRef, dispWidth } from "./layout.js";
+import { SITE, BRAND, esc, head, header, footer, orgRef, dispWidth, rich, ldPlain } from "./layout.js";
 
 /**
  * @param {object} o
@@ -71,8 +71,8 @@ export function buildTool(o, hasBuyers = false) {
       "@context": "https://schema.org",
       "@type": "FAQPage",
       mainEntity: o.faq.map(([q, a]) => ({
-        "@type": "Question", name: q,
-        acceptedAnswer: { "@type": "Answer", text: a },
+        "@type": "Question", name: ldPlain("", q),
+        acceptedAnswer: { "@type": "Answer", text: ldPlain("", a) },
       })),
     });
   }
@@ -136,7 +136,7 @@ export function buildTool(o, hasBuyers = false) {
           <h3 class="text-[17px] font-bold leading-snug tracking-tight group-hover:text-orangeDeep transition">${esc(q)}</h3>
           <span class="faq-plus font-mono text-[20px] text-orangeDeep shrink-0 leading-none mt-1 transition-transform">＋</span>
         </summary>
-        <p class="text-[16px] text-inkSoft leading-[2] pb-7 pr-12">${esc(a)}</p>
+        <p class="text-[16px] text-inkSoft leading-[2] pb-7 pr-12">${rich(a)}</p>
       </details>`).join("\n      ")}
     </div>
   </section>` : ""}

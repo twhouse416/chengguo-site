@@ -1391,6 +1391,209 @@ console.log("\n【T】排定換版的內容（showFrom／showUntil）");
   }
 }
 
+/* ======================================================================
+   【X】試算工具的防護與計算回歸測試
+   2026-12-18 加入。房貸試算曾經在寬限期填 3 年時，完全沒有提醒「第 2 戶等貸款依規定不得有寬限期」；
+   房地合一稅試算曾經在持有未滿 6 年時，仍照自住優惠 400 萬免稅計算。
+   這裡確認這些提醒與判斷還在，並用固定案例重算房貸月付，公式被改壞會直接報錯。
+   ====================================================================== */
+console.log("\n【X】試算工具的防護與計算回歸測試");
+{
+  const mf = path.join(ROOT, "scripts/tools/mortgage.calc.js");
+  const ms = fs.readFileSync(mf, "utf-8");
+  const must = [
+    ["寬限期申貸資格提醒", "寬限期大於 0 時的資格提醒"],
+    ["不代表銀行已核准寬限期", "寬限期提醒的核心句"],
+    ["aria-live=\"polite\"", "寬限期提醒要讓螢幕閱讀器唸出"],
+    ["預設成數僅供試算，非保證核貸成數", "貸款成數欄位的假設提示"],
+    ["換屋與第 2 戶貸款提醒", "試算結果旁的換屋提醒"],
+    ["本工具不會自動認定你符合任何例外", "換屋例外不得自動認定"],
+    ["寬限期必須短於貸款年限", "寬限期 ≥ 年限的輸入檢查"],
+  ];
+  const miss = must.filter(([t]) => !ms.includes(t));
+  if (miss.length) miss.forEach(([t, why]) => fail(`scripts/tools/mortgage.calc.js（/tools/mortgage/）少了「${t}」：${why}`));
+  else ok(`房貸試算的 ${must.length} 項提醒與輸入檢查都在`);
+
+  /* 從原始碼取出 calc() 直接跑固定案例。抓不到函式本身就算錯：代表結構被改了，回歸測試失效。 */
+  const m = ms.match(/function calc\(\{[\s\S]*?\n\}\n/);
+  if (!m) fail("scripts/tools/mortgage.calc.js：找不到 calc() 函式，房貸回歸測試無法執行");
+  else {
+    const calcFn = new Function(`${m[0]}; return calc;`)();
+    const cases = [
+      { name: "測試A 1,200 萬・8 成・30 年・2.3%・無寬限期", in: { price: 1200, ratio: 80, years: 30, rate: 2.3, graceYears: 0 },
+        expect: { downWan: 240, payment: 36941, totalInterest: 3698733, totalPaid: 13298733 } },
+      { name: "測試B 同上加 3 年寬限期", in: { price: 1200, ratio: 80, years: 30, rate: 2.3, graceYears: 3 },
+        expect: { gracePayment: 18400, payment: 39803, totalInterest: 3958655, totalPaid: 13558655 } },
+      { name: "利率 0%", in: { price: 1200, ratio: 80, years: 30, rate: 0, graceYears: 0 },
+        expect: { payment: 26667, totalInterest: 0 } },
+    ];
+    let bad = 0;
+    for (const c of cases) {
+      const r = calcFn(c.in);
+      for (const [k, v] of Object.entries(c.expect)) {
+        if (Math.abs(Math.round(r[k]) - v) > 1) { bad++; fail(`房貸試算回歸測試「${c.name}」：${k} 應約為 ${v.toLocaleString()}，實際 ${Math.round(r[k]).toLocaleString()}`); }
+      }
+    }
+    if (!bad) ok(`房貸試算 ${cases.length} 組固定案例的月付、利息、本息合計都正確`);
+  }
+
+  const ps = fs.readFileSync(path.join(ROOT, "scripts/tools/property-tax.calc.js"), "utf-8");
+  if (/const selfUseOk = selfUse && yrs >= 6/.test(ps) && /if \(selfUseOk\)/.test(ps))
+    ok("房地合一稅試算：持有未滿 6 年時不會套用自住優惠");
+  else fail("scripts/tools/property-tax.calc.js（/tools/property-tax/）：找不到「未滿 6 年不套用自住優惠」的判斷，勾選自住就會直接給 400 萬免稅");
+}
+
+/* ======================================================================
+   【Y】產出 HTML 的顯示與結構化資料
+   2026-12-18 加入。房貸試算 FAQ 曾經直接顯示「成數上限**刪除**」——
+   工具頁的 FAQ 沒有經過 rich()，Markdown 原樣外露，同一段也原樣進了 FAQPage。
+   這裡掃全部產出頁：可見文字不能有 Markdown／模板痕跡，JSON-LD 要能解析、
+   FAQPage 的問答必須是畫面上看得到的內容，title／description 不重複。
+   ====================================================================== */
+if (BUILT) {
+  console.log("\n【Y】產出 HTML 的顯示與結構化資料");
+  const SITE_URL = "https://k7.com.tw/";
+  const files = [];
+  const walk = d => {
+    for (const f of fs.readdirSync(d)) {
+      const p = path.join(d, f);
+      if (fs.statSync(p).isDirectory()) {
+        if (!/^(node_modules|\.git|admin|assets|data|scripts|config|src|lib|\.github)$/.test(f)) walk(p);
+      } else if (f.endsWith(".html") && !/^google[0-9a-f]+\.html$/.test(f)) files.push(p);
+    }
+  };
+  walk(ROOT);
+  const urlOf = f => SITE_URL + path.relative(ROOT, f).replace(/\\/g, "/").replace(/index\.html$/, "");
+  const strip = s => s.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ")
+    .replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ");
+  const norm = s => s.replace(/\s+/g, "").replace(/[「」『』（）()，,。.、：:；;！!？?—–\-·・"'*]/g, "");
+  const LEAKS = [
+    [/\*\*[^*\s][^*]{0,40}\*\*/, "未解析的 **粗體**"],
+    [/__[^_\s][^_]{0,30}__/, "未解析的 __粗體__"],
+    [/\[[^\]]{1,40}\]\((https?:|\.{0,2}\/|[\w-]+\.html)[^)]*\)/, "未解析的 Markdown 連結"],
+    [/\{\{[^}]{1,30}\}\}/, "佔位符沒有被代入"],
+    [/\$\{[^}]{1,30}\}/, "程式模板外露"],
+    [/\bundefined\b|\bNaN\b|\[object Object\]/, "undefined／NaN 外露"],
+    [/&lt;\/?(strong|a|br|p|em|span)\b/, "HTML 標籤被跳脫後直接顯示"],
+    [/。。|，，|、、/, "重複標點"],
+  ];
+  let leak = 0, ldBad = 0, faqBad = 0, svgOg = 0;
+  const titles = new Map(), descs = new Map();
+  for (const f of files) {
+    const h = fs.readFileSync(f, "utf-8");
+    const u = urlOf(f);
+    const noindex = /<meta name="robots" content="[^"]*noindex/.test(h);
+    const vis = strip(h.replace(/<head>[\s\S]*?<\/head>/, ""));
+    for (const [re, why] of LEAKS) {
+      const mm = vis.match(re);
+      if (mm) { leak++; fail(`${u}：${why}「…${vis.slice(Math.max(0, mm.index - 15), mm.index + mm[0].length + 15)}…」`); }
+    }
+    if (!noindex) {
+      const t = (h.match(/<title>([^<]*)<\/title>/) || [])[1];
+      const d = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1];
+      if (t) titles.set(t, [...(titles.get(t) || []), u]);
+      if (d) descs.set(d, [...(descs.get(d) || []), u]);
+      const og = (h.match(/property="og:image" content="([^"]*)"/) || [])[1];
+      if (og && /\.svg$/i.test(og)) svgOg++;
+      /* 分享圖指向站內檔案時，檔案必須真的存在（assets/og/ 沒提交上去的話，社群平台會抓到 404） */
+      if (og && og.startsWith(SITE_URL) && !fs.existsSync(path.join(ROOT, decodeURIComponent(og.slice(SITE_URL.length)))))
+        fail(`${u}：og:image 指向的檔案不存在 ${og}`);
+    }
+    for (const mm of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      let j;
+      try { j = JSON.parse(mm[1]); } catch (e) { ldBad++; fail(`${u}：JSON-LD 無法解析（${e.message}）`); continue; }
+      const nodes = Array.isArray(j) ? j : j["@graph"] || [j];
+      for (const n of nodes) {
+        const sj = JSON.stringify(n);
+        if (/localhost|127\.0\.0\.1/.test(sj)) { ldBad++; fail(`${u}：JSON-LD 含 localhost 網址`); }
+        if (/\*\*|\]\(/.test(sj)) { ldBad++; fail(`${u}：${n["@type"]} 的 JSON-LD 含 Markdown 符號`); }
+        if ([].concat(n["@type"]).includes("FAQPage")) {
+          const nv = norm(vis);
+          for (const q of n.mainEntity || []) {
+            const at = norm(q.acceptedAnswer?.text || "");
+            if (!nv.includes(norm(q.name))) { faqBad++; fail(`${u}：FAQPage 的問題不在畫面上「${q.name}」`); }
+            else if (!nv.includes(at.slice(0, 60)) || !nv.includes(at.slice(-40))) {
+              faqBad++; fail(`${u}：FAQPage 的答案與畫面上的答案不同「${q.name}」（改了一邊、沒改另一邊）`);
+            }
+          }
+        }
+      }
+    }
+  }
+  if (!leak) ok(`${files.length} 個頁面的可見文字沒有 Markdown、佔位符或跳脫錯誤外露`);
+  if (!ldBad) ok("JSON-LD 全部能解析，沒有 localhost 或 Markdown 符號");
+  if (!faqBad) ok("FAQPage 的每一題問答都和畫面上看得到的內容一致");
+  const dupT = [...titles].filter(([, l]) => l.length > 1);
+  const dupD = [...descs].filter(([, l]) => l.length > 1);
+  dupT.forEach(([t, l]) => warn(`重複的 title「${t}」：${l.join("、")}`));
+  dupD.forEach(([d, l]) => warn(`重複的 meta description「${d.slice(0, 30)}…」：${l.slice(0, 4).join("、")}${l.length > 4 ? ` 等 ${l.length} 頁` : ""}`));
+  if (!dupT.length && !dupD.length) ok("沒有重複的 title 與 meta description");
+  if (svgOg) warn(`${svgOg} 頁的 og:image 是 SVG：Facebook、LINE 等社群平台不顯示 SVG 預覽圖，分享時會沒有圖`);
+}
+
+/* ======================================================================
+   【Z】需要定期人工重查的政策狀態
+   2026-12-18 加入。只提醒，不會自動改任何文章——
+   政策與法規的判斷一律由人讀過官方資料後決定。
+   ====================================================================== */
+console.log("\n【Z】需要定期人工重查的政策狀態");
+{
+  const { CURRENT } = await import(new URL("./lib/cbc-policy.js", import.meta.url).href);
+  const today = new Date().toISOString().slice(0, 10);
+  const days = d => Math.round((Date.parse(today) - Date.parse(d)) / 86400000);
+  const tu = CURRENT.tradeUpMeasure || {};
+  if (tu.newApplications === "pending-confirmation") {
+    const age = tu.lastVerified ? days(tu.lastVerified) : null;
+    if (age === null || age > 30)
+      warn(`換屋協處措施（新申請案件）仍是「待正式確認」，上次查核 ${tu.lastVerified || "沒有紀錄"}（${age ?? "?"} 天前）：`
+        + `請重讀 ${(tu.verifiedAgainst || []).join("、")}，有新公告就更新 lib/cbc-policy.js 與相關文章`);
+    else ok(`換屋協處措施狀態「待正式確認」，${age} 天前查核過（30 天內不提醒）`);
+  }
+  if (CURRENT.secondHomeLtvCap !== null) fail("lib/cbc-policy.js：secondHomeLtvCap 應為 null（未設上限 ≠ 0% 或 100%）");
+
+  /* 舊版問與答題號殘留：講換屋或切結時引用第 17／18 題，卻沒有標明是舊版 */
+  const hits = [];
+  for (const a of articles) {
+    const s = JSON.stringify(a);
+    for (const mm of s.matchAll(/第 ?1[78] ?題/g)) {
+      const ctx = s.slice(Math.max(0, mm.index - 60), mm.index + 40);
+      if (/換屋|切結|協處/.test(ctx) && !/舊版|原列|原本|原第|9\s*月\s*18|9\/18|115\.9\.18|新版第/.test(ctx)) hits.push(`${a.slug}「…${ctx}…」`);
+    }
+  }
+  if (hits.length) hits.forEach(h => warn(`引用問與答第 17／18 題講換屋，卻沒寫明是舊版：${h}`));
+  else ok("沒有把舊版問與答第 17、18 題當成現行條文引用");
+
+  /* 封面圖上的政策文字：文章內文改了，封面常常忘了改（換屋封面 2026/12/18 就是這樣被發現的）。
+     只掃 SVG 封面裡的文字，有標明「之前／原／舊制」的視為新舊對照，不報。 */
+  const COVER_RISK = [
+    [/第\s*2\s*戶[^。／/]{0,16}(上限|最高)\s*7\s*成/, "第 2 戶成數上限 7 成（12/18 起已刪除）"],
+    [/(可以|也能|就能)有寬限期/, "暗示可以取得寬限期"],
+    [/(第\s*3\s*戶|高價住宅|法人)[^。]{0,12}(最高|上限)\s*3\s*成/, "3 成上限（12/18 起為 4 成）"],
+    [/(高雄|其他地區)[^。]{0,10}4,?000\s*萬/, "高價住宅舊門檻 4,000 萬"],
+  ];
+  let coverHits = 0;
+  for (const a of articles) {
+    if (!/\.svg$/i.test(a.cover || "") || !fs.existsSync(path.join(ROOT, a.cover))) continue;
+    const txt = [...fs.readFileSync(path.join(ROOT, a.cover), "utf-8").matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)]
+      .map(m => m[1].replace(/<[^>]+>/g, "")).join(" / ");
+    for (const [re, why] of COVER_RISK) {
+      const mm = txt.match(re);
+      if (!mm) continue;
+      const ctx = txt.slice(Math.max(0, mm.index - 20), mm.index + mm[0].length + 20);
+      if (/之前|原本|原為|舊制|調為|提高為|→/.test(ctx)) continue;
+      coverHits++;
+      warn(`${a.cover}（notes/${a.slug}.html 的封面）：${why}「…${ctx}…」——請確認是不是舊政策沒改到`);
+    }
+  }
+  if (!coverHits) ok("文章封面圖上沒有已知的舊政策說法");
+
+  /* 文章日期：更新日不能早於發布日、不能是未來 */
+  const badDate = articles.filter(a => (a.updated && a.date && a.updated < a.date) || (a.updated && a.updated > today));
+  if (badDate.length) badDate.forEach(a => fail(`notes/${a.slug}.html：更新日 ${a.updated} 早於發布日 ${a.date} 或晚於今天`));
+  else ok("所有文章的更新日都介於發布日與今天之間");
+}
+
 console.log(`\n═══ 稽核結束：${FAIL} 項錯誤、${WARN} 項提醒 ═══`);
 
 /* ---------- 給 CI 用的輸出 ---------- */

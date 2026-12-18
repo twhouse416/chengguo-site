@@ -78,6 +78,9 @@ function Calculator() {
   const [newPrice, setNewPrice] = useState(1200);
 
   const yrs = Number(years) >= 0 ? Number(years) : 0;
+  /* 自住優惠必須持有並居住連續滿 6 年。勾了但年數未滿時，原本仍照 400 萬免稅計算，
+     等於替使用者推定符合優惠；改成不套用、改用一般稅率，並在勾選處說明原因。 */
+  const selfUseOk = selfUse && yrs >= 6;
   const bracket = bracketOf(yrs);
   const holding = bracket.key;
 
@@ -87,7 +90,7 @@ function Calculator() {
       return { income, taxable: 0, rate: 0, tax: 0, refund: 0, final: 0, loss: true };
     }
     let taxable, rate, tax;
-    if (selfUse) {
+    if (selfUseOk) {
       taxable = Math.max(0, income - SELF_USE_EXEMPT);
       rate = SELF_USE_RATE;
       tax = taxable * rate / 100;
@@ -99,10 +102,10 @@ function Calculator() {
     const ratio = repurchase && sell > 0 ? Math.min(1, newPrice / sell) : 0;
     const refund = tax * ratio;
     return { income, taxable, rate, tax, refund, ratio, final: tax - refund, loss: false };
-  }, [sell, buy, fee, landGain, selfUse, repurchase, newPrice, bracket]);
+  }, [sell, buy, fee, landGain, selfUseOk, repurchase, newPrice, bracket]);
   /* 下一個級距還差幾個月、少繳多少。用來提醒級距邊界。 */
   const next = useMemo(() => {
-    if (selfUse || bracket.upTo === Infinity) return null;
+    if (selfUseOk || bracket.upTo === Infinity) return null;
     const i = BRACKETS.indexOf(bracket);
     const nb = BRACKETS[i + 1];
     const gapYears = bracket.upTo - yrs;
@@ -112,7 +115,7 @@ function Calculator() {
     const months = gapYears <= 0 ? 0 : Math.max(1, Math.ceil(gapYears * 12));
     const saving = r.loss ? 0 : r.income * (bracket.rate - nb.rate) / 100;
     return { months, at: bracket.upTo, rate: nb.rate, saving };
-  }, [selfUse, bracket, yrs, r]);
+  }, [selfUseOk, bracket, yrs, r]);
 
   return (
     <>
@@ -166,11 +169,11 @@ function Calculator() {
                 <span>
                   <span className="block text-[15px] leading-snug">符合自住房地優惠
                     {selfUse && yrs < 6 &&
-                      <span className="font-mono text-[12px] text-fail ml-2">持有年數未滿 6 年</span>}
+                      <span className="block font-mono text-[12px] text-fail mt-1">持有年數未滿 6 年，不符合自住優惠，試算已改用一般稅率</span>}
                   </span>
                   <span className="block text-[13px] text-inkFaint mt-1 leading-relaxed">
-                    本人、配偶或未成年子女設籍、持有並居住連續滿 6 年，期間無出租或營業使用，
-                    且前 6 年內未曾使用過此優惠。
+                    本人、配偶或未成年子女設有戶籍、持有並居住於該房屋連續滿 6 年；交易前 6 年內無出租、供營業或執行業務使用；
+                    且本人與配偶及未成年子女交易前 6 年內未曾適用此優惠。三項要同時符合，勾選代表你自行確認，本工具無法替你判定。
                   </span>
                 </span>
               </label>
@@ -218,7 +221,7 @@ function Calculator() {
                   </div>
                   <div className="font-mono text-[13px] text-inkSoft mt-2">
                     適用稅率 {r.rate}%
-                    {selfUse && "・自住優惠"}
+                    {selfUseOk && "・自住優惠"}
                   </div>
                 </div>
 
@@ -230,14 +233,14 @@ function Calculator() {
                   <Row label="減：土地漲價總數額" value={`− ${fmtW(landGain)} 萬`} />
                   <Row label="課稅所得" value={`${fmtW(r.income)} 萬`} strong />
 
-                  {selfUse && (
+                  {selfUseOk && (
                     <Row label="減：自住免稅額" value={`− ${fmtW(Math.min(r.income, SELF_USE_EXEMPT))} 萬`}
                       note="自住房地優惠，課稅所得 400 萬元以下免稅" />
                   )}
 
                   <Row label="課稅基礎" value={`${fmtW(r.taxable)} 萬`} />
                   <Row label={`乘：適用稅率 ${r.rate}%`} value={`${fmtW(r.tax)} 萬`} strong
-                    note={selfUse ? "超過免稅額部分適用 10% 優惠稅率" : `持有${bracket.label}`} />
+                    note={selfUseOk ? "超過免稅額部分適用 10% 優惠稅率" : `持有${bracket.label}`} />
 
                   {r.refund > 0 && (
                     <>
@@ -270,20 +273,20 @@ function Calculator() {
                       <tbody>
                         {BRACKETS.map(b => (
                           <tr key={b.key}
-                            className={`border-b border-line last:border-0 ${!selfUse && b.key === holding ? "bg-tint" : ""}`}>
+                            className={`border-b border-line last:border-0 ${!selfUseOk && b.key === holding ? "bg-tint" : ""}`}>
                             <td className="py-3">
                               {b.label}
-                              {!selfUse && b.key === holding &&
+                              {!selfUseOk && b.key === holding &&
                                 <span className="font-mono text-[12px] text-orangeDeep ml-2">← 你的情況</span>}
                             </td>
                             <td className="py-3 text-right font-mono text-inkSoft">{b.rate}%</td>
                             <td className="py-3 text-right font-mono">{fmtW(r.income * b.rate / 100)} 萬</td>
                           </tr>
                         ))}
-                        <tr className={`border-t-2 border-ink ${selfUse ? "bg-tint" : ""}`}>
+                        <tr className={`border-t-2 border-ink ${selfUseOk ? "bg-tint" : ""}`}>
                           <td className="py-3">
                             符合自住優惠（滿 6 年）
-                            {selfUse && <span className="font-mono text-[12px] text-orangeDeep ml-2">← 你的情況</span>}
+                            {selfUseOk && <span className="font-mono text-[12px] text-orangeDeep ml-2">← 你的情況</span>}
                           </td>
                           <td className="py-3 text-right font-mono text-inkSoft">10%</td>
                           <td className="py-3 text-right font-mono text-pass">

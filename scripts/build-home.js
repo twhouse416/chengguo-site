@@ -798,7 +798,8 @@ export function buildHome({ market, articles, buyers, videos, deals }) {
       identifier: { "@type": "PropertyValue", propertyID: "統一編號", value: BRAND.taxId },
       vatID: BRAND.taxId,
       brand: { "@type": "Brand", name: BRAND.franchiseBrand, url: BRAND.franchiseBrandUrl },
-      parentOrganization: { "@type": "Organization", name: BRAND.franchiseBrand, url: BRAND.franchiseBrandUrl },
+      /* 不寫 parentOrganization：加盟店是獨立公司（澄果資產有限公司），不是台灣房屋的子公司，
+         寫成上層組織會讓搜尋引擎誤認為直營。加盟關係用上面的 brand 表達就夠了。（2026/12/18） */
       foundingDate: BRAND.foundingYear,
       numberOfEmployees: { "@type": "QuantitativeValue", value: BRAND.teamSize },
       knowsAbout: [

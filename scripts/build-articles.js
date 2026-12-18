@@ -19,6 +19,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE, BRAND, esc, rich, fmtDate, visible, head, header, footer , thumbOf, imgSize, orgRef } from "./lib/layout.js";
 import { articleRelated, articleNext, pickRelated, coverOrphans } from "./lib/related.js";
+import { ogPngFor } from "./build-og-images.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -299,6 +300,8 @@ function jsonLd(a) {
 function pageHtml(a, others, hasBuyers) {
   const url = `${SITE}/notes/${webSlug(a.slug)}.html`;
   const img = a.cover ? `${SITE}/${a.cover}` : `${SITE}/assets/area-01-artmuseum.jpg`;
+  /* 社群平台不顯示 SVG：有轉好的 PNG 就給分享用（見 build-og-images.mjs），頁面與結構化資料仍用原封面 */
+  const ogPng = ogPngFor(a.slug, a.cover);
   const stale = a.reviewBy && today >= a.reviewBy;
 
   return [
@@ -306,8 +309,11 @@ function pageHtml(a, others, hasBuyers) {
       title: `${a.title}｜${BRAND.teamName}`,
       description: fillStats(a.summary),
       keywords: a.keywords?.length ? a.keywords.join("、") : "",
-      canonical: url, ogImage: img, ogType: "article", depth: 1,
-      extra: `<meta property="article:published_time" content="${a.date}" />
+      canonical: url, ogImage: ogPng ? `${SITE}/${ogPng}` : img, ogType: "article", depth: 1,
+      extra: (ogPng ? `<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="${esc(a.coverAlt || a.title)}" />
+` : "") + `<meta property="article:published_time" content="${a.date}" />
 <meta property="article:modified_time" content="${a.updated || a.date}" />`,
       jsonLd: jsonLd(a),
     }),

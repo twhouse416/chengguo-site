@@ -57,6 +57,11 @@ export const CURRENT = {
   /* 政策利率。同日調整，幅度 0.125 個百分點（半碼）。
      注意：這是央行的政策利率，不是個人房貸利率。
      個人房貸何時調、調多少，看銀行的指標利率與契約約定。 */
+  /* 第 2 戶成數「未設上限」是央行不另訂上限，不是 100%，也不是保證核貸。
+     程式若要用數字表示，請用 null，不要用 0 或 100。 */
+  secondHomeLtvCap: null,
+  secondHomeGrace: "not-allowed",
+  lastVerified: "2026-12-18",
   rates: {
     stepPct: 0.125,
     stepLabel: "半碼（0.125 個百分點）",
@@ -86,6 +91,18 @@ export const CURRENT = {
      但「新版沒列出」不等於「已簽的切結自動解除」，兩邊都不要替讀者下結論。 */
   tradeUpMeasure: {
     status: "not-in-current-qa",
+    /* 下列欄位刻意用文字狀態，不用 true/false：
+       「待正式確認」不能被程式當成有效，也不能當成已廢止。
+       沒有任何程式依這些欄位自動改寫文章，它們只供稽核提醒與人工查核。 */
+    historicalDeadlineMonths: 18,                   // 歷史措施的出售期限（114/9/8 起由 1 年延長為 18 個月）
+    newApplications: "pending-confirmation",        // 新申請案件：待正式確認（不是有效、也不是廢止）
+    existingContracts: "per-original-contract",     // 已簽切結：依原契約確認
+    lastVerified: "2026-12-18",                     // 最近一次人工查核官方資料的日期
+    verifiedAgainst: [
+      "https://www.cbc.gov.tw/tw/lp-6299-1.html",            // 問答列表 18 題，無換屋題
+      "https://www.cbc.gov.tw/tw/cp-302-184033-43ff2-1.html", // 114/9/8 協處措施新聞稿，仍在、無停止註記
+      "https://www.cbc.gov.tw/tw/cp-302-197347-b0c83-1.html", // 12/17 決議，未提協處措施
+    ],
     note: "115 年 12 月 18 日生效的問與答全文（購置住宅貸款 18 題）未再列出"
       + "實質換屋自住協處措施（原 115.9.18 版第 17、18 題）。"
       + "新申請案件的適用情形請向承貸銀行確認；已簽切結者應向原承貸銀行確認履約義務，"
