@@ -52,7 +52,10 @@ rows.forEach((r, i) => {
   /* 每多貸一成，自備款少準備多少。算法與內文那組變數一致：
      先各自四捨五入成可貸金額再相減，不要寫成「總價的一成」，
      否則瑞豐會差 1 萬，稽核就把它當成「封面有、內文沒有的數字」。 */
-  const gap = Math.round(r.median * 0.7) - Math.round(r.median * 0.6);
+  /* 2026/12/18：原本是「七成可貸四捨五入 − 六成可貸四捨五入」，瑞豐 1,434 萬會算成 144（實際一成是 143.4）。
+     改成總價中位數 × 10%，只在最後進位一次（保留一位小數，整數不顯示小數點）；
+     文章表格（build-articles.js 的 {{X成數差額}}）用同一條算式。 */
+  const gap = Math.round(r.median * 0.1 * 10) / 10;
   g += `    <text x="120" y="${y}" font-size="27" fill="${INK}">${r.name}</text>\n`;
   g += `    <text x="520" y="${y}" font-size="22" font-family="${MONO}" fill="${SOFT}" text-anchor="end">${fmt(r.median)} 萬</text>\n`;
   g += `    <rect x="${BAR_X}" y="${y - 22}" width="${w}" height="30" fill="${OR}" fill-opacity="${OPACITY[i] ?? 0.4}"/>\n`;
@@ -105,5 +108,5 @@ for (const stale of ["6 成", "9/18"]) {
 
 writeFileSync(OUT, svg, "utf-8");
 console.log("封面已重畫：", rows.map(r =>
-  `${r.name} ${fmt(r.median)}萬／多貸一成少備 ${fmt(Math.round(r.median * 0.7) - Math.round(r.median * 0.6))}萬`
+  `${r.name} ${fmt(r.median)}萬／多貸一成少備 ${fmt(Math.round(r.median * 0.1 * 10) / 10)}萬`
 ).join("　"));

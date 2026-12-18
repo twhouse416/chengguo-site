@@ -37,17 +37,17 @@
     <text x="120" y="532" font-size="27" fill="#16191D">中都重劃區</text>
     <text x="520" y="532" font-size="22" font-family="'IBM Plex Mono',monospace" fill="#737A83" text-anchor="end">1,581 萬</text>
     <rect x="560" y="510" width="287" height="30" fill="#FD7305" fill-opacity="0.7"/>
-    <text x="867" y="533" font-size="26" font-weight="700" font-family="'IBM Plex Mono',monospace" fill="#B85400">158 萬</text>
+    <text x="867" y="533" font-size="26" font-weight="700" font-family="'IBM Plex Mono',monospace" fill="#B85400">158.1 萬</text>
 
     <text x="120" y="592" font-size="27" fill="#16191D">瑞豐・巨蛋</text>
     <text x="520" y="592" font-size="22" font-family="'IBM Plex Mono',monospace" fill="#737A83" text-anchor="end">1,434 萬</text>
     <rect x="560" y="570" width="261" height="30" fill="#FD7305" fill-opacity="0.55"/>
-    <text x="841" y="593" font-size="26" font-weight="700" font-family="'IBM Plex Mono',monospace" fill="#B85400">144 萬</text>
+    <text x="841" y="593" font-size="26" font-weight="700" font-family="'IBM Plex Mono',monospace" fill="#B85400">143.4 萬</text>
 
     <text x="120" y="652" font-size="27" fill="#16191D">農十六特區</text>
     <text x="520" y="652" font-size="22" font-family="'IBM Plex Mono',monospace" fill="#737A83" text-anchor="end">1,273 萬</text>
     <rect x="560" y="630" width="231" height="30" fill="#FD7305" fill-opacity="0.4"/>
-    <text x="811" y="653" font-size="26" font-weight="700" font-family="'IBM Plex Mono',monospace" fill="#B85400">127 萬</text>
+    <text x="811" y="653" font-size="26" font-weight="700" font-family="'IBM Plex Mono',monospace" fill="#B85400">127.3 萬</text>
   </g>
 
   <path d="M120 702 H1080" stroke="#DEDCD7" stroke-width="2"/>

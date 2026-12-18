@@ -301,10 +301,12 @@ ${(indexPages.developers || []).length ? `- 建商頁（該建商在本站收錄
 ${indexPages.developers.map(d => `  - ${d.name}：${SITE}/developers/${d.slug}/ ｜${d.count} 個社區`).join("\n")}` : ""}
 ${(indexPages.schools || []).length ? `- 學區頁（學區欄位登載為該校的社區一覽，含官方里鄰劃分原文）：
 ${indexPages.schools.map(x => `  - ${x.name}：${SITE}/schools/${x.slug}/ ｜${x.count} 個社區`).join("\n")}` : ""}
-- ${SITE}/tools/mortgage/ ：房貸試算
-- ${SITE}/tools/qingan/ ：新青安貸款資格與額度試算
-- ${SITE}/tools/property-tax/ ：房地合一稅與土地增值稅概算
-- ${SITE}/tools/school-zone/ ：學區查詢
+- ${SITE}/tools/ ：高雄買房與賣房實用工具總覽（學區查詢、房貸、新青安、房地合一稅）
+- ${SITE}/tools/mortgage/ ：房貸月付金試算，含寬限期情境與家庭收入負擔比；寬限期資格依央行規定另需銀行確認
+- ${SITE}/tools/qingan/ ：新青安 3.0 資格檢核與貸款額度試算（最高 8 成、家庭額度上限、總價門檻以鑑價與買賣總價較高者判斷）
+- ${SITE}/tools/property-tax/ ：房地合一稅2.0試算，提供持有期間稅率比較、自住房地租稅優惠及重購退稅情境估算。
+- ${SITE}/tools/school-zone/ ：高雄國中小學區查詢（鼓山、左營、三民三區，依里別查詢）
+- ${SITE}/faq/ ：台灣房屋澄果團隊高雄房地產常見問題，整理買房、賣房、換屋、學區、房貸、實價登錄、稅務及在地生活圈相關問答，並提供延伸閱讀。
 - ${SITE}/notes/ ：購屋知識文章（${articles.length} 篇）
 ${articles.map(a => `  - ${a.title}：${SITE}/notes/${webSlug(a.slug)}.html ｜${a.updated || a.date} 更新${a.summary ? `\n    ${a.summary}` : ""}`).join("\n")}
 - ${SITE}/videos/ ：社區與區域介紹影片

@@ -147,7 +147,7 @@ export function buildTool(o, hasBuyers = false) {
     <h2 class="display text-[20px] text-white">${esc(o.ctaTitle)}</h2>
     <p class="mt-3 text-[16px] leading-[1.9] max-w-xl">${o.ctaBody}</p>
     <div class="mt-6 flex flex-wrap gap-3">
-      <a href="${BRAND.phoneHref}" class="inline-flex items-center px-7 py-3.5 text-[15px] font-medium rounded-sm bg-orange text-white hover:bg-orangeDeep transition">來電諮詢 ${BRAND.phone}</a>
+      <a href="${BRAND.phoneHref}" class="inline-flex items-center px-7 py-3.5 text-[15px] font-medium rounded-sm bg-orange text-white hover:bg-orangeDeep transition">${o.ctaPhoneLabel ? `${esc(o.ctaPhoneLabel)}　${BRAND.phone}` : `來電諮詢 ${BRAND.phone}`}</a>
       <a href="${BRAND.officialSite}" target="_blank" rel="noopener noreferrer"
         class="inline-flex items-center px-7 py-3.5 text-[15px] font-medium rounded-sm border border-white/30 text-white hover:bg-white hover:text-ink transition">官方網站</a>
     </div>

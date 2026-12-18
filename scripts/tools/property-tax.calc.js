@@ -77,7 +77,20 @@ function Calculator() {
   const [repurchase, setRepurchase] = useState(false);
   const [newPrice, setNewPrice] = useState(1200);
 
-  const yrs = Number(years) >= 0 ? Number(years) : 0;
+  /* 輸入檢查（2026/12/18）：原本空白會被當成 0、負數照算——
+     必要費用填 −50 會把稅額算成 182 萬，持有年數清空會被當成 0 年算出 189 萬。
+     現在空白、負數、非數字一律擋下，並且分清楚「填 0」和「沒填」。 */
+  const pn = v => (v === "" || v === null || v === undefined || !Number.isFinite(Number(v))) ? null : Number(v);
+  const S = pn(sell), B = pn(buy), F = pn(fee), LG = pn(landGain), YR = pn(years), NP = pn(newPrice);
+  const errors = [];
+  if (S === null || S <= 0) errors.push("賣出成交總價：請輸入大於 0 的金額。");
+  if (B === null || B < 0) errors.push("當初取得成本：必填，不得為負數。");
+  if (F === null || F < 0) errors.push("必要費用：不得為負數；確實沒有費用請填 0。");
+  if (LG === null || LG < 0) errors.push("土地漲價總數額：不得為負數；沒有可減除的金額請填 0。");
+  if (YR === null || YR < 0) errors.push("持有年數：請輸入 0 以上的數字（可填小數，例如 2.5 年）。");
+  const inputOk = errors.length === 0;
+  const repurchaseOk = repurchase && NP !== null && NP > 0;
+  const yrs = YR ?? 0;
   /* 自住優惠必須持有並居住連續滿 6 年。勾了但年數未滿時，原本仍照 400 萬免稅計算，
      等於替使用者推定符合優惠；改成不套用、改用一般稅率，並在勾選處說明原因。 */
   const selfUseOk = selfUse && yrs >= 6;
@@ -85,7 +98,8 @@ function Calculator() {
   const holding = bracket.key;
 
   const r = useMemo(() => {
-    const income = sell - buy - fee - landGain;   // 課稅所得
+    if (!inputOk) return { income: 0, taxable: 0, rate: 0, tax: 0, refund: 0, final: 0, loss: false, invalid: true };
+    const income = S - B - F - LG;   // 課稅所得（萬元）
     if (income <= 0) {
       return { income, taxable: 0, rate: 0, tax: 0, refund: 0, final: 0, loss: true };
     }
@@ -99,13 +113,13 @@ function Calculator() {
       rate = bracket.rate;
       tax = taxable * rate / 100;
     }
-    const ratio = repurchase && sell > 0 ? Math.min(1, newPrice / sell) : 0;
+    const ratio = repurchaseOk ? Math.min(1, NP / S) : 0;
     const refund = tax * ratio;
     return { income, taxable, rate, tax, refund, ratio, final: tax - refund, loss: false };
-  }, [sell, buy, fee, landGain, selfUseOk, repurchase, newPrice, bracket]);
+  }, [inputOk, S, B, F, LG, selfUseOk, repurchaseOk, NP, bracket]);
   /* 下一個級距還差幾個月、少繳多少。用來提醒級距邊界。 */
   const next = useMemo(() => {
-    if (selfUseOk || bracket.upTo === Infinity) return null;
+    if (!inputOk || selfUseOk || bracket.upTo === Infinity) return null;
     const i = BRACKETS.indexOf(bracket);
     const nb = BRACKETS[i + 1];
     const gapYears = bracket.upTo - yrs;
@@ -115,7 +129,7 @@ function Calculator() {
     const months = gapYears <= 0 ? 0 : Math.max(1, Math.ceil(gapYears * 12));
     const saving = r.loss ? 0 : r.income * (bracket.rate - nb.rate) / 100;
     return { months, at: bracket.upTo, rate: nb.rate, saving };
-  }, [selfUseOk, bracket, yrs, r]);
+  }, [inputOk, selfUseOk, bracket, yrs, r]);
 
   return (
     <>
@@ -129,23 +143,23 @@ function Calculator() {
                 <NumInput value={sell} onChange={setSell} suffix="萬" step={10} />
               </Field>
 
-              <Field label="當初取得成本" hint="買入總價，含契稅、代書費等取得時支出">
+              <Field label="當初取得成本" hint={B === 0 ? "你填了 0，請確認是否正確（繼承、受贈的取得成本另有認定方式）" : "買入總價，含契稅、代書費等取得時支出"}>
                 <NumInput value={buy} onChange={setBuy} suffix="萬" step={10} />
               </Field>
 
-              <Field label="必要費用" hint="仲介費、廣告費、清潔搬運費、印花稅、代書費、規費等，須有憑證">
+              <Field label="必要費用" hint="仲介費、廣告費、清潔搬運費、印花稅、代書費、規費等，須有憑證；沒有請填 0">
                 <NumInput value={fee} onChange={setFee} suffix="萬" step={1} />
               </Field>
 
-              <Field label="土地漲價總數額" hint="土地增值稅單上的金額，可自所得中減除">
+              <Field label="依法可減除的土地漲價總數額" hint="請填寫計算房地合一稅時依法可減除的土地漲價總數額。此金額與實際繳納的土地增值稅稅額不同，若申報土地移轉現值高於公告土地現值，應另行確認可減除上限。">
                 <NumInput value={landGain} onChange={setLandGain} suffix="萬" step={1} />
               </Field>
 
-              <Field label="持有年數" hint="從取得日到出售日，可填小數（例如 2.5 年）。繼承或受贈取得可併計前手持有期間。">
+              <Field label="持有年數" hint="從取得日至出售日計算，可輸入小數年進行概算；級距最終以實際取得及交易日期認定。一般受贈取得的房地，原則上自受贈移轉登記日起算。繼承或配偶贈與等特殊情況，請先確認依法適用的持有期間。">
                 <NumInput value={years} onChange={setYears} suffix="年" step={0.5} />
               </Field>
 
-              <div className="bg-paper border border-line rounded-sm px-4 py-3">
+              {YR !== null && YR >= 0 && <div className="bg-paper border border-line rounded-sm px-4 py-3">
                 <span className="font-mono text-[12px] text-inkFaint">持有 {fmtW(yrs)} 年　落在</span>
                 <span className="block text-[15px] mt-1">
                   {bracket.label}　<strong className="font-semibold text-orangeDeep">稅率 {bracket.rate}%</strong>
@@ -158,7 +172,7 @@ function Calculator() {
                     {next.saving > 0 && <>，以目前的課稅所得估算，稅額少 <strong className="font-semibold text-orangeDeep">{fmtW(next.saving)} 萬</strong></>}。
                   </span>
                 )}
-              </div>
+              </div>}
             </div>
 
             <div className="bg-surface border border-line rounded-sm p-7 space-y-5">
@@ -189,7 +203,7 @@ function Calculator() {
               </label>
 
               {repurchase && (
-                <Field label="重購房屋總價" hint="新屋價格大於等於舊屋售價可全額退稅，否則按比例退還">
+                <Field label="重購房屋總價" hint={repurchaseOk ? "新屋價格大於等於舊屋售價可全額退稅，否則按比例退還" : "請填大於 0 的重購房屋總價；填好之前不計算退稅"}>
                   <NumInput value={newPrice} onChange={setNewPrice} suffix="萬" step={10} />
                 </Field>
               )}
@@ -198,11 +212,19 @@ function Calculator() {
 
           {/* 結果 */}
           <div className="lg:col-span-3 space-y-6">
-            {r.loss ? (
+            {!inputOk ? (
+              <div role="alert" className="bg-surface border border-fail/40 rounded-sm p-7 text-[16px] text-inkSoft leading-[1.9]">
+                <p className="font-bold text-ink">輸入資料有誤，暫不試算：</p>
+                <ul className="mt-2 space-y-1">{errors.map(e => <li key={e}>・ {e}</li>)}</ul>
+                <p className="mt-3 text-[14px]">改正後會立即重新計算，其他欄位不受影響。</p>
+              </div>
+            ) : r.loss ? (
               <div className="bg-surface border border-line rounded-sm p-7">
                 <div className="display text-[22px] mb-3">本次交易無應納稅額</div>
                 <p className="text-[15px] text-inkSoft leading-[1.9]">
-                  課稅所得為 {fmtW(r.income)} 萬元，未產生所得，因此不需繳納房地合一稅。
+                  {r.income < 0
+                    ? `交易損失 ${fmtW(-r.income)} 萬元（課稅所得為負），不需繳納房地合一稅。`
+                    : "課稅所得為 0，未產生所得，因此不需繳納房地合一稅。"}
                 </p>
                 <p className="text-[15px] text-orangeDeep leading-[1.9] mt-4 pt-4 border-t border-line">
                   即使賠錢賣，仍須在所有權移轉登記日次日起 30 日內完成申報。
@@ -223,14 +245,24 @@ function Calculator() {
                     適用稅率 {r.rate}%
                     {selfUseOk && "・自住優惠"}
                   </div>
+                  {selfUseOk && r.tax === 0 && (
+                    <p className="text-[14px] text-inkSoft leading-[1.85] mt-3">
+                      符合自住優惠，課稅所得在 400 萬元以內，免稅（仍須在期限內申報）。
+                    </p>
+                  )}
+                  {repurchase && !repurchaseOk && (
+                    <p className="text-[14px] text-ink leading-[1.85] mt-3 bg-tint px-4 py-2.5 rounded-sm">
+                      已勾選重購退稅，但還沒填重購房屋總價，以上稅額尚未計入退稅。
+                    </p>
+                  )}
                 </div>
 
                 <div className="bg-surface border border-line rounded-sm p-7">
                   <div className="font-mono text-[12px] tracking-[0.18em] text-orangeDeep uppercase mb-4">計算過程</div>
-                  <Row label="賣出成交總價" value={`${fmtW(sell)} 萬`} />
-                  <Row label="減：取得成本" value={`− ${fmtW(buy)} 萬`} />
-                  <Row label="減：必要費用" value={`− ${fmtW(fee)} 萬`} />
-                  <Row label="減：土地漲價總數額" value={`− ${fmtW(landGain)} 萬`} />
+                  <Row label="賣出成交總價" value={`${fmtW(S)} 萬`} />
+                  <Row label="減：取得成本" value={`− ${fmtW(B)} 萬`} />
+                  <Row label="減：必要費用" value={`− ${fmtW(F)} 萬`} />
+                  <Row label="減：依法可減除的土地漲價總數額" value={`− ${fmtW(LG)} 萬`} />
                   <Row label="課稅所得" value={`${fmtW(r.income)} 萬`} strong />
 
                   {selfUseOk && (
@@ -246,7 +278,7 @@ function Calculator() {
                     <>
                       <Row label="減：重購退稅"
                         value={`− ${fmtW(r.refund)} 萬`}
-                        note={`退還比例 ${(r.ratio * 100).toFixed(1)}%（重購 ${fmtW(newPrice)} 萬 ÷ 出售 ${fmtW(sell)} 萬）`} />
+                        note={`退還比例 ${(r.ratio * 100).toFixed(1)}%（重購 ${fmtW(NP)} 萬 ÷ 出售 ${fmtW(S)} 萬）`} />
                       <Row label="實際負擔" value={`${fmtW(r.final)} 萬`} strong />
                     </>
                   )}
@@ -285,7 +317,7 @@ function Calculator() {
                         ))}
                         <tr className={`border-t-2 border-ink ${selfUseOk ? "bg-tint" : ""}`}>
                           <td className="py-3">
-                            符合自住優惠（滿 6 年）
+                            符合全部自住優惠條件
                             {selfUseOk && <span className="font-mono text-[12px] text-orangeDeep ml-2">← 你的情況</span>}
                           </td>
                           <td className="py-3 text-right font-mono text-inkSoft">10%</td>

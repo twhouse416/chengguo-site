@@ -1594,6 +1594,89 @@ console.log("\n【Z】需要定期人工重查的政策狀態");
   else ok("所有文章的更新日都介於發布日與今天之間");
 }
 
+/* ======================================================================
+   【V】新青安與房地合一稅試算的規則回歸（2026/12/18 第三輪加入）
+   依據：財政部國庫署「青安3.0問答集」第 4、10、14、32 題；房地合一稅 2.0 稅率級距。
+   這段只檢查程式裡的規則還在、數字沒被改掉；政策本身若有變動，要人工查證後再改程式與這裡。
+   ====================================================================== */
+console.log("\n【V】新青安與房地合一稅試算的規則回歸");
+{
+  const qs = fs.readFileSync(path.join(ROOT, "scripts/tools/qingan.calc.js"), "utf-8");
+  const rules = [
+    [/const MAX_LTV = 0\.8\b/, "新青安最高 8 成（MAX_LTV = 0.8）"],
+    [/const MAX_GRACE = 5\b/, "新青安寬限期最長 5 年"],
+    [/const MAX_YEARS = 40\b/, "新青安貸款最長 40 年"],
+    [/A \+ Y <= 80/, "年齡加年限不得超過 80"],
+    [/A >= 18 && A < 50/, "成年且未滿 50 歲"],
+    [/Math\.max\(P, AP\)/, "總價門檻以鑑價與買賣總價「較高者」判斷"],
+    [/Math\.min\(P, AP\)/, "可貸金額以兩者「較低者」保守估算"],
+    [/Math\.min\(L, schemeCap\)/, "預估貸款＝希望貸款、家庭額度、8 成三者取小"],
+    [/quota: 1000[\s\S]*quota: 1200[\s\S]*quota: 1500/, "家庭額度 1,000／1,200／1,500 萬"],
+    [/核貸農安貸款/, "限貸一次看青安與農安的「核貸」紀錄"],
+    [/useState\(""\);\s*\/\/ "" 未回答 \/ yes/, "住宅持有不可預設為符合"],
+    [/useState\(""\);\s*\/\/ "" 未回答 \/ never/, "過去獲貸紀錄不可預設為符合"],
+  ];
+  const missQ = rules.filter(([re]) => !re.test(qs));
+  missQ.forEach(([, why]) => fail(`scripts/tools/qingan.calc.js（/tools/qingan/）：找不到規則「${why}」`));
+  if (!missQ.length) ok(`新青安試算 ${rules.length} 條規則都在（8 成、額度、寬限期、年限、年齡、鑑價取高、獲貸紀錄）`);
+
+  const ps = fs.readFileSync(path.join(ROOT, "scripts/tools/property-tax.calc.js"), "utf-8");
+  const prules = [
+    [/F === null \|\| F < 0/, "必要費用不得為負數或空白"],
+    [/B === null \|\| B < 0/, "取得成本不得為負數或空白"],
+    [/LG === null \|\| LG < 0/, "土地漲價總數額不得為負數或空白"],
+    [/YR === null \|\| YR < 0/, "持有年數不得為負數或空白"],
+    [/S === null \|\| S <= 0/, "賣出價必須大於 0"],
+  ];
+  const missP = prules.filter(([re]) => !re.test(ps));
+  missP.forEach(([, why]) => fail(`scripts/tools/property-tax.calc.js（/tools/property-tax/）：找不到輸入檢查「${why}」`));
+  if (!missP.length) ok(`房地合一稅試算 ${prules.length} 項輸入檢查都在`);
+
+  /* 級距邊界：取出 BRACKETS 與 bracketOf() 實際跑 */
+  const m = ps.match(/const BRACKETS = \[[\s\S]*?\];\s*\n[\s\S]*?function bracketOf\(years\) \{[\s\S]*?\n\}/);
+  if (!m) fail("scripts/tools/property-tax.calc.js：找不到 BRACKETS／bracketOf()，級距回歸測試無法執行");
+  else {
+    const bracketOf = new Function(`${m[0]}; return bracketOf;`)();
+    const cases = [[1.9, 45], [2, 45], [2.01, 35], [5, 35], [5.01, 20], [10, 20], [10.01, 15]];
+    const bad = cases.filter(([y, r]) => bracketOf(y).rate !== r);
+    bad.forEach(([y, r]) => fail(`房地合一稅級距：持有 ${y} 年應為 ${r}%，實際 ${bracketOf(y).rate}%`));
+    if (!bad.length) ok(`房地合一稅級距邊界 ${cases.length} 組都正確（2、5、10 年是「超過」才跨級）`);
+  }
+
+  /* 受贈持有期間：一般受贈不能併計前手，掃原始資料與工具文字 */
+  const GIFT_BAD = /(繼承或受贈|繼承及受贈|繼承、受贈)[^。；]{0,12}(可|可以|得)\s*(\*\*)?(併計|合併)|受贈[^。；]{0,8}(可|可以)(併計|合併)前手/;
+  const giftHits = [];
+  for (const a of articles) {
+    const s = JSON.stringify(a);
+    const mm = s.match(GIFT_BAD);
+    if (mm) giftHits.push(`notes/${a.slug}.html「…${s.slice(Math.max(0, mm.index - 15), mm.index + mm[0].length + 15)}…」`);
+  }
+  for (const f of ["scripts/build-tools.js", "scripts/tools/property-tax.calc.js"]) {
+    const s = fs.readFileSync(path.join(ROOT, f), "utf-8");
+    const mm = s.match(GIFT_BAD);
+    if (mm) giftHits.push(`${f}「…${s.slice(Math.max(0, mm.index - 15), mm.index + mm[0].length + 15)}…」`);
+  }
+  giftHits.forEach(h => fail(`把一般受贈寫成可以併計前手持有期間（一般受贈自受贈移轉登記日起算）：${h}`));
+  if (!giftHits.length) ok("沒有把一般受贈寫成可以併計前手的持有期間");
+
+  /* 工具名稱與稅目：第四個工具是房地合一稅，不是房屋稅、地價稅或土地增值稅試算 */
+  if (BUILT) {
+    const WRONG = /持有稅試算|房屋稅與地價稅試算|房屋稅試算|地價稅試算|房地合一稅與土地增值稅概算|、持有稅/;
+    const toolHits = [];
+    for (const f of ["tools/index.html", "llms.txt", "index.html"]) {
+      const p = path.join(ROOT, f);
+      if (!fs.existsSync(p)) continue;
+      const s = fs.readFileSync(p, "utf-8");
+      const mm = s.match(WRONG);
+      if (mm) toolHits.push(`${f}「${mm[0]}」`);
+    }
+    toolHits.forEach(h => fail(`試算工具的稅目寫錯（站上第四個工具是房地合一稅試算）：${h}`));
+    if (!toolHits.length) ok("工具總覽、首頁與 llms.txt 的工具名稱都正確（房地合一稅試算）");
+    const llms = fs.existsSync(path.join(ROOT, "llms.txt")) ? fs.readFileSync(path.join(ROOT, "llms.txt"), "utf-8") : "";
+    if (llms && !llms.includes("/faq/")) fail("llms.txt 沒有 FAQ 專區（/faq/）的入口");
+  }
+}
+
 console.log(`\n═══ 稽核結束：${FAIL} 項錯誤、${WARN} 項提醒 ═══`);
 
 /* ---------- 給 CI 用的輸出 ---------- */

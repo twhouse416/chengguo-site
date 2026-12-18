@@ -71,7 +71,11 @@ export function fillStats(text) {
       if (kind === "總價中位") return nf(t);
       if (kind === "六成可貸") return nf(Math.round(t * 0.6));
       if (kind === "七成可貸") return nf(Math.round(t * 0.7));
-      return nf(Math.round(t * 0.7) - Math.round(t * 0.6));
+      /* 多貸一成＝總價中位數 × 10%，只在最後進位一次（保留一位小數）。
+         原本是「七成可貸四捨五入 − 六成可貸四捨五入」，進位兩次，瑞豐 1,434 萬會變成 144 而不是 143.4。
+         總價中位數在 fetch-market-data.js 已以萬元為單位存檔，這裡直接用存檔值，不再另外進位。
+         封面 regen-cbc-cover.mjs 用同一條算式。（2026/12/18） */
+      return nf(Math.round(t * 0.1 * 10) / 10);
     })
     /* 月付金：年利率 2.5%、30 年本息平均攤還（文章本文有寫明這組假設）。
        {{美術館六成月付}}{{美術館七成月付}}{{美術館月付差額}} */
@@ -79,19 +83,21 @@ export function fillStats(text) {
       const a = (STATS.areas || []).find(x => x.key.includes(key) || key.includes(x.key));
       const t = a?.medianTotal;
       if (!t) return whole;
+      /* 月付先算到元以下、不進位，最後輸出時才四捨五入一次。
+         原本差額是「七成月付四捨五入 − 六成月付四捨五入」，美術館會算成 7,388（一次進位是 7,389）。（2026/12/18） */
       const pay = ratio => {
         const P = t * 10000 * ratio, i = 0.025 / 12, n = 360;
-        return Math.round(P * i / (1 - Math.pow(1 + i, -n)));
+        return P * i / (1 - Math.pow(1 + i, -n));
       };
-      if (kind === "六成月付") return nf(pay(0.6));
-      if (kind === "七成月付") return nf(pay(0.7));
-      return nf(pay(0.7) - pay(0.6));
+      if (kind === "六成月付") return nf(Math.round(pay(0.6)));
+      if (kind === "七成月付") return nf(Math.round(pay(0.7)));
+      return nf(Math.round(pay(0.7) - pay(0.6)));
     })
     /* 跨生活圈的極值，給「可以少準備 X 萬到 Y 萬」這種句子用 */
     .replace(/\{\{\s*(成數差額最低|成數差額最高|總價最高生活圈|總價最高中位)\s*\}\}/g, (whole, kind) => {
       const list = (STATS.areas || []).filter(a => a.medianTotal);
       if (!list.length) return whole;
-      const diff = a => Math.round(a.medianTotal * 0.7) - Math.round(a.medianTotal * 0.6);
+      const diff = a => Math.round(a.medianTotal * 0.1 * 10) / 10;
       if (kind === "成數差額最低") return nf(Math.min(...list.map(diff)));
       if (kind === "成數差額最高") return nf(Math.max(...list.map(diff)));
       const top = list.reduce((m, a) => (a.medianTotal > m.medianTotal ? a : m), list[0]);
