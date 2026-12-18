@@ -10,17 +10,53 @@ const BRAND = {
 const fmtWan = n => (Math.round(n * 10) / 10).toLocaleString("zh-TW");
 const fmtMoney = n => Math.round(n).toLocaleString("zh-TW");
 
-/* 本息平均攤還，支援寬限期（寬限期內只繳息） */
+/* @pure-begin ─────────────────────────────────────────────
+   這一段只有純計算，沒有 React。scripts/test-calculators.mjs 會把它取出來直接跑固定案例，
+   請不要在這段裡使用 React 或畫面元件。 */
+
+const isNum = v => typeof v === "number" && Number.isFinite(v);
+
+/* 輸入檢查（2026/12/18 第二輪）：
+   原本貸款年限只檢查「大於 0」，填 0.01 年時總期數只有 0.12 期，算出單月應繳 961 萬、
+   比本息合計還高；填 3.01 年配 3 年寬限期也一樣。改成整數年制，和新青安工具一致。
+   家庭月收入是選填：填錯只停掉負擔比，不擋月付試算。 */
+function validateMortgage({ price, ratio, years, rate, graceYears, income }) {
+  const errors = [];
+  if (!isNum(price) || price <= 0) errors.push("房屋總價請填大於 0 的數字。");
+  if (!isNum(ratio) || ratio < 10 || ratio > 90) errors.push("貸款成數請在 10% 至 90% 之間。");
+  const yearsOk = isNum(years) && Number.isInteger(years) && years > 0;
+  if (!yearsOk) errors.push("貸款年限請填寫大於0的整數年，例如20年、30年或40年。");
+  const g = graceYears === "" ? 0 : graceYears;
+  if (!isNum(g) || !Number.isInteger(g) || g < 0 || (yearsOk && g >= years))
+    errors.push("寬限期請填寫0以上的整數年，且必須短於貸款年限，才能保留償還本金的期間。");
+  if (!isNum(rate)) errors.push("年利率請填寫數字（可以填 0）。");
+  else if (rate < 0) errors.push("年利率不得為負數，請重新確認貸款利率。");
+  let incomeError = null;
+  if (income !== "" && income !== null && income !== undefined && (!isNum(income) || income <= 0))
+    incomeError = "家庭月收入請填寫大於0的金額，如不需要計算房貸負擔比，可將此欄留白。";
+  return { errors, incomeError, graceYears: isNum(g) ? g : 0 };
+}
+
+/* 本息平均攤還，支援寬限期（寬限期內只繳息）。
+   金額以元計算，回傳值不取整，畫面顯示時才四捨五入。
+   計算前自己再檢查一次：不合規則就回傳 null，不讓呼叫端拿到矛盾的數字。 */
 function calc({ price, ratio, years, rate, graceYears }) {
+  if (!isNum(price) || price <= 0 || !isNum(ratio) || ratio <= 0) return null;
+  if (!isNum(years) || !Number.isInteger(years) || years <= 0) return null;
+  if (!isNum(graceYears) || !Number.isInteger(graceYears) || graceYears < 0 || graceYears >= years) return null;
+  if (!isNum(rate) || rate < 0) return null;
+
   const loanWan = price * (ratio / 100);          // 貸款金額（萬）
-  const P = loanWan * 10000;                       // 元
+  const P = loanWan * 10000;                       // 本金（元）
   const i = rate / 100 / 12;                       // 月利率
   const n = years * 12;                            // 總期數
-  const g = Math.min(graceYears * 12, n - 1);      // 寬限期數
+  const g = graceYears * 12;                       // 寬限期數
+  const m = n - g;                                 // 攤還期數（必為正整數）
 
   const gracePayment = P * i;                      // 寬限期月付（只繳息）
-  const m = n - g;                                 // 攤還期數
-  const payment = i === 0 ? P / m : (P * i) / (1 - Math.pow(1 + i, -m));
+  /* 分母 1 − (1+i)^−m 改用 expm1／log1p 計算：利率極小時 (1+i)^−m 非常接近 1，
+     直接相減會失去精度（測過 1e-7% 時本息合計比本金少 1 元）。利率為 0 時改用 P ÷ m。 */
+  const payment = i === 0 ? P / m : (P * i) / -Math.expm1(-m * Math.log1p(i));
 
   const totalPaid = gracePayment * g + payment * m;
   const totalInterest = totalPaid - P;
@@ -32,10 +68,13 @@ function calc({ price, ratio, years, rate, graceYears }) {
     gracePayment,
     payment,
     graceMonths: g,
+    amortMonths: m,
+    totalMonths: n,
     totalPaid,
     totalInterest,
   };
 }
+/* @pure-end ─────────────────────────────────────────────── */
 
 function Field({ label, hint, children }) {
   return (
@@ -70,21 +109,15 @@ function Calculator() {
   const [graceYears, setGraceYears] = useState(0);
   const [income, setIncome] = useState("");
 
-  /* 輸入檢查：只擋會讓算式失真的值，並且說出是哪一欄、要怎麼改。
-     寬限期原本沒檢查，填負數會算出錯的月付，填到等於年限時會被偷偷壓成「只剩 1 期攤還」。 */
-  const num = v => typeof v === "number" && Number.isFinite(v);
-  const g0 = graceYears === "" ? 0 : graceYears;
-  const errors = [];
-  if (!num(price) || price <= 0) errors.push("房屋總價請填大於 0 的數字。");
-  if (!num(years) || years <= 0) errors.push("貸款年限請填大於 0 的數字。");
-  if (!num(rate) || rate < 0) errors.push("年利率請填 0 以上的數字。");
-  if (!num(g0) || g0 < 0 || !Number.isInteger(g0)) errors.push("寬限期請填 0 以上的整數年。");
-  else if (num(years) && years > 0 && g0 >= years) errors.push("寬限期必須短於貸款年限，否則沒有攤還本金的期間。");
+  /* 輸入檢查集中在 validateMortgage()（上方純計算區），畫面只負責顯示 */
+  const v = validateMortgage({ price, ratio, years, rate, graceYears, income });
+  const errors = v.errors;
+  const g0 = v.graceYears;
   const ok = errors.length === 0;
-  const graceOn = num(g0) && g0 > 0;
+  const graceOn = isNum(g0) && g0 > 0;
   const r = useMemo(() => ok ? calc({ price, ratio, years, rate, graceYears: g0 }) : null, [price, ratio, years, rate, g0, ok]);
 
-  const burden = r && income > 0 ? (r.payment / (income * 10000)) * 100 : null;
+  const burden = r && !v.incomeError && isNum(income) && income > 0 ? (r.payment / (income * 10000)) * 100 : null;
   return (
     <>
 <div className="mt-8 grid lg:grid-cols-5 gap-8">
@@ -137,8 +170,8 @@ function Calculator() {
               預設成數僅供試算，非保證核貸成數。實際貸款金額依銀行鑑價、個人條件及相關規定核定。
             </p>
 
-            <Field label="貸款年限">
-              <NumInput value={years} onChange={setYears} suffix="年" min={1} />
+            <Field label="貸款年限" hint="請填整數年">
+              <NumInput value={years} onChange={setYears} suffix="年" min={1} invalid={!ok && errors.some(e => e.startsWith("貸款年限"))} />
             </Field>
 
             <Field label="年利率" hint="預設 2.3% 僅供試算，實際以銀行核貸為準">
@@ -171,8 +204,11 @@ function Calculator() {
             </div>
 
             <Field label="家庭月收入（選填）" hint="填了才會顯示負擔比">
-              <NumInput value={income} onChange={setIncome} suffix="萬" step={0.5} />
+              <NumInput value={income} onChange={setIncome} suffix="萬" step={0.5} invalid={!!v.incomeError} />
             </Field>
+            {v.incomeError && (
+              <p role="alert" className="-mt-3 text-[13px] leading-[1.8] text-fail">{v.incomeError}</p>
+            )}
           </div>
 
           {/* 結果 */}

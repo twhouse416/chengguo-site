@@ -7,6 +7,8 @@ const BRAND = {
   phoneHref: "tel:079766977",
 };
 
+/* @pure-begin ─────────────────────────────────────────────
+   這一段只有純計算，沒有 React。scripts/test-calculators.mjs 會把它取出來直接跑固定案例。 */
 /* 房屋總價上限（萬元），依購屋所在縣市三級制 */
 const PRICE_CAPS = [
   { name: "臺北市", cap: 3500 },
@@ -19,13 +21,14 @@ const PRICE_CAPS = [
 
 /* 家庭狀況對應的貸款額度上限（萬元） */
 const QUOTAS = [
-  { key: "single", label: "一般首購", quota: 1000, note: "未符合下列婚育條件" },
-  { key: "newly",  label: "新婚 2 年內", quota: 1200, note: "申請日前 2 年內結婚" },
-  { key: "child",  label: "育有未成年子女", quota: 1500, note: "子女未滿 18 歲" },
+  { key: "single", label: "一般家庭", quota: 1000, note: "未符合下列婚育條件" },
+  { key: "newly",  label: "申請日前2年內完成結婚登記", quota: 1200, note: "申請日前 2 年內完成結婚登記" },
+  { key: "child",  label: "育有未成年子女或符合孕有胎兒資格", quota: 1500, note: "育有未成年子女，含本人或配偶孕有胎兒" },
 ];
 
 const fmt = n => Math.round(n).toLocaleString("zh-TW");
-const fmtW = n => (Math.round(n * 10) / 10).toLocaleString("zh-TW");
+/* 萬元顯示：最多 4 位小數（＝精確到元），避免 720.8 被進位成 721、或小額被顯示成 0 */
+const fmtW = n => (Math.round(n * 10000) / 10000).toLocaleString("zh-TW", { maximumFractionDigits: 4 });
 
 /* 3+3 利息補貼退場：前3年補貼2碼，滿3年後每年減半碼，第7年起回復原利率 */
 function rateForYear(year, baseRate) {
@@ -78,6 +81,107 @@ function simulate({ loanWan, years, graceYears, baseRate }) {
   return { P, totalInterest, totalPaid: P + totalInterest, phases: merged, n };
 }
 
+/* ──────────────────────────────────────────────────────────────
+   2026/12/18 依財政部國庫署「青安3.0問答集」（https://www.nta.gov.tw/singlehtml/109）重寫資格與額度判斷。
+   修正前的問題：
+     ・貸款金額只取「希望貸款、家庭額度、房屋總價」的最小值，沒有 8 成上限 → 900 萬的房子可以貸 900 萬、自備 0 元
+     ・寬限期、年限、總價沒有驗證 → 寬限期 6 年、總價 0 元都顯示「初步符合資格」
+     ・「無自有住宅」「未曾申請過青安」預設打勾 → 沒回答也被當成符合；而且規定看的是「核貸」不是「申請」
+     ・總價門檻只看成交價 → 問答第 10 題是「鑑價或買賣總價，二者取孰高」
+   兩個用途不同的金額，刻意分開算：
+     ・資格門檻（第 10 題）：成交價與鑑價取「較高者」
+     ・可貸金額的保守估算：成交價與鑑價取「較低者」× 8 成。問答第 11 題只說實際成數視擔保品與房屋狀況而定，
+       沒有規定 8 成的計算基礎，所以這裡明講是「工具的保守試算假設」，不是法定公式。
+   ────────────────────────────────────────────────────────────── */
+const MAX_LTV = 0.8;          // 問答第 14 題：本項貸款最高成數 8 成
+const MAX_YEARS = 40;         // 問答第 4 題：貸款年限最長 40 年，含寬限期
+const MAX_GRACE = 5;          // 問答第 4、15 題：寬限期最長 5 年
+const INCOME_CAP = 200;       // 問答第 9 題：本人年所得總額逾 200 萬元不得申辦（萬元）
+
+const provided = v => v !== null && v !== undefined && String(v).trim() !== "";
+const num = v => (provided(v) && Number.isFinite(Number(v)) ? Number(v) : null);
+
+
+/* 資格與可貸金額的判斷（2026/12/18 第二輪改為純函式，畫面與測試共用同一份）。
+   狀態五種，優先順序：invalid（輸入錯誤）→ fail（已知明確不符合）→ missing（資料未完成）→ pending（待銀行確認）→ pass。
+   「已知不符合」排在「未完成」之前：已經確定不符合的案件，不會因為別的欄位沒填而被說成「暫時符合」。
+   只有 pass 才算出個人化的可貸金額、自備款與月付；其他狀態一律回傳 null，畫面上也就沒有任何舊數字可以殘留。 */
+function evaluateQingan(inp) {
+  const { age, income, city, price, appraisal, family, noHouse, priorLoan, loan, years, graceYears, baseRate } = inp;
+  const cap = PRICE_CAPS.find(c => c.name === city)?.cap ?? 2000;
+  const quota = QUOTAS.find(q => q.key === family)?.quota ?? 1000;
+  const A = num(age), Y = num(years), G = num(graceYears), P = num(price), L = num(loan), R = num(baseRate);
+  const I = num(income), AP = num(appraisal);
+
+  /* 1. 輸入檢查 */
+  const errors = [];
+  if (A === null || A <= 0 || !Number.isInteger(A)) errors.push("請輸入有效的申貸年齡（整數歲）。");
+  if (P === null || P <= 0) errors.push("請輸入大於 0 的房屋總價。");
+  if (provided(appraisal) && (AP === null || AP <= 0)) errors.push("銀行鑑價為選填；有填的話請輸入大於 0 的金額。");
+  if (provided(income) && (I === null || I < 0)) errors.push("本人年所得不得為負數。");
+  if (L === null || L <= 0) errors.push("請輸入有效的貸款金額。");
+  if (Y === null || !Number.isInteger(Y) || Y <= 0 || Y > MAX_YEARS)
+    errors.push(`新青安貸款最長 ${MAX_YEARS} 年，且申貸年齡加貸款年限不得超過 80，請輸入 1 至 ${MAX_YEARS} 的整數年。`);
+  if (G === null || !Number.isInteger(G) || G < 0 || G > MAX_GRACE)
+    errors.push(`新青安貸款寬限期最長 ${MAX_GRACE} 年，請重新輸入（0 至 ${MAX_GRACE} 的整數年）。`);
+  else if (Y !== null && G >= Y) errors.push("寬限期必須短於貸款年限。");
+  if (R === null || R < 0.5 || R > 10) errors.push("補貼期滿後利率請輸入 0.5% 至 10% 之間（補貼 2 碼後利率不得為負）。");
+  const inputOk = errors.length === 0;
+
+  /* 2. 資格檢核 */
+  const hasAppraisal = AP !== null && AP > 0;
+  const eligibilityPrice = P === null ? null : (hasAppraisal ? Math.max(P, AP) : P);   // 第 10 題：取孰高
+  const items = [
+    { key: "age", status: A === null ? "missing" : (A >= 18 && A < 50 ? "pass" : "fail"),
+      label: `申貸年齡 ${A ?? "—"} 歲`, detail: "成年以上、申貸時未滿 50 歲（以申請日年齡為準）",
+      reason: A !== null && A >= 50 ? "申貸時年齡已達50歲。" : "申貸年齡未達成年。" },
+    { key: "ageTerm", status: A === null || Y === null ? "missing" : (A + Y <= 80 ? "pass" : "fail"),
+      label: "年齡加貸款年限", detail: A !== null && Y !== null ? `年齡 ${A} ＋ 年限 ${Y} ＝ ${A + Y}，不得超過 80` : "不得超過 80",
+      reason: "申貸年齡與貸款年限合計超過80年。" },
+    { key: "income", status: !provided(income) || I === null || I < 0 ? "missing" : (I <= INCOME_CAP ? "pass" : "fail"),
+      label: provided(income) ? `本人年所得 ${income} 萬` : "本人年所得（尚未填寫）",
+      detail: "看借款人本人的年所得總額，不是夫妻合計；逾 200 萬元不得申辦，由銀行查調國稅局所得資料認定",
+      reason: "本人年所得總額超過200萬元。" },
+    { key: "price", status: eligibilityPrice === null ? "missing" : (eligibilityPrice <= cap ? "pass" : "fail"),
+      label: hasAppraisal ? `買賣總價 ${P} 萬、鑑價 ${AP} 萬，取較高者 ${eligibilityPrice} 萬` : `房屋總價 ${P ?? "—"} 萬`,
+      detail: hasAppraisal
+        ? `${city}門檻 ${cap.toLocaleString()} 萬元，依規定以鑑價與買賣總價「較高者」判斷`
+        : `${city}門檻 ${cap.toLocaleString()} 萬元。目前僅依買賣總價初步判斷，銀行鑑價若高於門檻，仍可能不符合申貸資格`,
+      reason: `房屋買賣總價或銀行鑑價超過適用地區門檻（${city} ${cap.toLocaleString()} 萬元）。` },
+    { key: "noHouse", status: { yes: "pass", no: "fail", unsure: "pending", "": "missing" }[noHouse || ""],
+      label: "本人、配偶及未成年子女名下皆無自有住宅",
+      detail: "看的是申請時名下有沒有房，以前買過房、現在已經沒有的人仍有機會。離婚者依規定確認本人及戶籍內具有監護權的未成年子女",
+      reason: "依適用的住宅持有查核範圍，名下已有自有住宅。" },
+    { key: "priorLoan", status: { never: "pass", had: "fail", unsure: "pending", "": "missing" }[priorLoan || ""],
+      label: "未曾獲貸青安或農安貸款",
+      detail: "規定看的是「核貸」：2023/8/1 以後經銀行核貸青安貸款、或經農業金融機構核貸農安貸款者，不得再申辦。只申請過但沒有核貸的，不因此排除；撤案、核准未撥款等情形由承貸銀行認定",
+      reason: "自2023年8月1日起，曾經銀行核貸青安貸款或經農業金融機構核貸農安貸款。" },
+  ];
+  const has = s => items.some(x => x.status === s);
+  const overall = !inputOk ? "invalid" : has("fail") ? "fail" : has("missing") ? "missing" : has("pending") ? "pending" : "pass";
+  const reasons = overall === "fail" ? items.filter(x => x.status === "fail").map(x => x.reason) : [];
+
+  /* 3. 可貸金額：只有 pass 才算。家庭額度、8 成上限（保守以成交價與鑑價較低者估）、希望貸款金額取最小。
+     萬元計算到小數第 4 位（＝元），避免 901 × 0.8 這類浮點尾差。 */
+  const r4 = x => Math.round(x * 10000) / 10000;
+  let amounts = null;
+  if (overall === "pass") {
+    const estBase = hasAppraisal ? Math.min(P, AP) : P;
+    const maxByLtv = r4(estBase * MAX_LTV);
+    const schemeCap = Math.min(quota, maxByLtv);                 // 新青安試算可貸上限
+    const policyLoan = Math.min(L, schemeCap);                     // 新青安預估貸款金額
+    amounts = {
+      estBase, maxByLtv, schemeCap, policyLoan, requested: L,
+      ownFunds: r4(Math.max(0, P - policyLoan)),                   // 僅使用新青安時的預估購屋自備款
+      overBy: r4(Math.max(0, L - policyLoan)),                     // 超出方案額度
+      capReason: quota <= maxByLtv ? `家庭額度上限 ${quota.toLocaleString()} 萬` : `最高 8 成（${estBase.toLocaleString("zh-TW")} 萬 × 80%）`,
+    };
+  }
+  return { errors, inputOk, items, overall, reasons, amounts, cap, quota, hasAppraisal,
+           values: { A, Y, G, P, L, R, I, AP }, maxYearsByAge: A === null ? 0 : Math.max(0, Math.min(MAX_YEARS, 80 - A)) };
+}
+/* @pure-end ─────────────────────────────────────────────── */
+
 function Field({ label, hint, children }) {
   return (
     <label className="block">
@@ -100,26 +204,6 @@ function NumInput({ value, onChange, suffix, step = 1, min = 0 }) {
   );
 }
 
-/* ──────────────────────────────────────────────────────────────
-   2026/12/18 依財政部國庫署「青安3.0問答集」（https://www.nta.gov.tw/singlehtml/109）重寫資格與額度判斷。
-   修正前的問題：
-     ・貸款金額只取「希望貸款、家庭額度、房屋總價」的最小值，沒有 8 成上限 → 900 萬的房子可以貸 900 萬、自備 0 元
-     ・寬限期、年限、總價沒有驗證 → 寬限期 6 年、總價 0 元都顯示「初步符合資格」
-     ・「無自有住宅」「未曾申請過青安」預設打勾 → 沒回答也被當成符合；而且規定看的是「核貸」不是「申請」
-     ・總價門檻只看成交價 → 問答第 10 題是「鑑價或買賣總價，二者取孰高」
-   兩個用途不同的金額，刻意分開算：
-     ・資格門檻（第 10 題）：成交價與鑑價取「較高者」
-     ・可貸金額的保守估算：成交價與鑑價取「較低者」× 8 成。問答第 11 題只說實際成數視擔保品與房屋狀況而定，
-       沒有規定 8 成的計算基礎，所以這裡明講是「工具的保守試算假設」，不是法定公式。
-   ────────────────────────────────────────────────────────────── */
-const MAX_LTV = 0.8;          // 問答第 14 題：本項貸款最高成數 8 成
-const MAX_YEARS = 40;         // 問答第 4 題：貸款年限最長 40 年，含寬限期
-const MAX_GRACE = 5;          // 問答第 4、15 題：寬限期最長 5 年
-const INCOME_CAP = 200;       // 問答第 9 題：本人年所得總額逾 200 萬元不得申辦（萬元）
-
-const provided = v => v !== null && v !== undefined && String(v).trim() !== "";
-const num = v => (provided(v) && Number.isFinite(Number(v)) ? Number(v) : null);
-
 const STATUS = {
   pass:    { label: "通過", cls: "text-pass" },
   fail:    { label: "不符", cls: "text-fail" },
@@ -141,14 +225,14 @@ function Check({ status, children, detail }) {
 }
 
 /* 三選一：用按鈕而不是預設打勾的核取方塊，沒選就是「未回答」 */
-function Choice({ legend, value, onChange, options, hint }) {
+function Choice({ legend, value, onChange, options, hint, required = false }) {
   return (
     <fieldset>
       <legend className="block text-[15px] leading-snug mb-2">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map(([v, label]) => (
           <button key={v} type="button" aria-pressed={value === v}
-            onClick={() => onChange(value === v ? "" : v)}
+            onClick={() => onChange(value === v && !required ? "" : v)}
             className={`px-3.5 py-2 text-[14px] rounded-sm border transition ${value === v
               ? "border-orange bg-tint text-ink font-medium" : "border-line bg-surface text-inkSoft hover:border-orange"}`}>
             {label}
@@ -176,76 +260,22 @@ function Calculator() {
   const [graceYears, setGraceYears] = useState(0);
   const [baseRate, setBaseRate] = useState(2.275);
 
-  const cap = PRICE_CAPS.find(c => c.name === city)?.cap ?? 2000;
-  const quota = QUOTAS.find(q => q.key === family)?.quota ?? 1000;
-
-  /* ---------- 1. 輸入檢查：資料無效就不出結果（和「資格不符」分開） ---------- */
-  const A = num(age), Y = num(years), G = num(graceYears), P = num(price), L = num(loan), R = num(baseRate);
-  const I = num(income), AP = num(appraisal);
-  const errors = [];
-  if (A === null || A <= 0 || !Number.isInteger(A)) errors.push("請輸入有效的申貸年齡（整數歲）。");
-  if (P === null || P <= 0) errors.push("請輸入大於 0 的房屋總價。");
-  if (provided(appraisal) && (AP === null || AP <= 0)) errors.push("銀行鑑價為選填；有填的話請輸入大於 0 的金額。");
-  if (provided(income) && (I === null || I < 0)) errors.push("本人年所得不得為負數。");
-  if (L === null || L <= 0) errors.push("請輸入有效的貸款金額。");
-  if (Y === null || !Number.isInteger(Y) || Y <= 0 || Y > MAX_YEARS)
-    errors.push(`新青安貸款最長 ${MAX_YEARS} 年，且申貸年齡加貸款年限不得超過 80，請輸入 1 至 ${MAX_YEARS} 的整數年。`);
-  if (G === null || !Number.isInteger(G) || G < 0 || G > MAX_GRACE)
-    errors.push(`新青安貸款寬限期最長 ${MAX_GRACE} 年，請重新輸入（0 至 ${MAX_GRACE} 的整數年）。`);
-  else if (Y !== null && G >= Y) errors.push("寬限期必須短於貸款年限。");
-  if (R === null || R < 0.5 || R > 10) errors.push("補貼期滿後利率請輸入 0.5% 至 10% 之間（補貼 2 碼後利率不得為負）。");
-  const inputOk = errors.length === 0;
-
-  /* ---------- 2. 資格檢核：每一項 pass / fail / pending / missing ---------- */
-  const hasAppraisal = AP !== null && AP > 0;
-  const eligibilityPrice = P === null ? null : (hasAppraisal ? Math.max(P, AP) : P);   // 第 10 題：取孰高
-  const maxYearsByAge = A === null ? 0 : Math.max(0, Math.min(MAX_YEARS, 80 - A));
-  const items = [
-    { key: "age", status: A === null ? "missing" : (A >= 18 && A < 50 ? "pass" : "fail"),
-      label: `申貸年齡 ${A ?? "—"} 歲`, detail: "成年以上、申貸時未滿 50 歲（以申請日年齡為準）" },
-    { key: "ageTerm", status: A === null || Y === null ? "missing" : (A + Y <= 80 ? "pass" : "fail"),
-      label: "年齡加貸款年限", detail: A !== null && Y !== null ? `年齡 ${A} ＋ 年限 ${Y} ＝ ${A + Y}，不得超過 80` : "不得超過 80" },
-    { key: "income", status: !provided(income) ? "missing" : I === null || I < 0 ? "missing" : (I <= INCOME_CAP ? "pass" : "fail"),
-      label: provided(income) ? `本人年所得 ${income} 萬` : "本人年所得（尚未填寫）",
-      detail: "看借款人本人的年所得總額，不是夫妻合計；逾 200 萬元不得申辦，由銀行查調國稅局所得資料認定" },
-    { key: "price", status: eligibilityPrice === null ? "missing" : (eligibilityPrice <= cap ? "pass" : "fail"),
-      label: hasAppraisal ? `買賣總價 ${P} 萬、鑑價 ${AP} 萬，取較高者 ${eligibilityPrice} 萬` : `房屋總價 ${P ?? "—"} 萬`,
-      detail: hasAppraisal
-        ? `${city}門檻 ${cap.toLocaleString()} 萬元，依規定以鑑價與買賣總價「較高者」判斷`
-        : `${city}門檻 ${cap.toLocaleString()} 萬元。目前僅依買賣總價初步判斷，銀行鑑價若高於門檻，仍可能不符合申貸資格` },
-    { key: "noHouse", status: { yes: "pass", no: "fail", unsure: "pending", "": "missing" }[noHouse],
-      label: "本人、配偶及未成年子女名下皆無自有住宅", detail: "看的是現在名下有沒有房，以前買過房、現在已經沒有的人仍有機會" },
-    { key: "priorLoan", status: { never: "pass", had: "fail", unsure: "pending", "": "missing" }[priorLoan],
-      label: "未曾獲貸青安或農安貸款",
-      detail: "規定看的是「核貸」：2023/8/1 以後經銀行核貸青安貸款、或經農業金融機構核貸農安貸款者，不得再申辦。只申請過但沒有核貸的，不因此排除；撤案、核准未撥款等情形由承貸銀行認定" },
-  ];
-  const has = s => items.some(x => x.status === s);
-  const overall = !inputOk ? "invalid"
-    : has("fail") ? "fail"
-    : has("missing") ? "missing"
-    : has("pending") ? "pending"
-    : "pass";
+  /* 判斷全部在 evaluateQingan()（上方純計算區）；這裡只負責顯示 */
+  const ev = evaluateQingan({ age, income, city, price, appraisal, family, noHouse, priorLoan, loan, years, graceYears, baseRate });
+  const { errors, inputOk, items, overall, reasons, amounts, cap, quota, hasAppraisal, maxYearsByAge } = ev;
+  const { A, Y, G, P, L, R } = ev.values;
   const OVERALL = {
     invalid: { text: "輸入資料有誤", cls: "text-fail" },
-    fail:    { text: "有條件不符合", cls: "text-fail" },
-    missing: { text: "資料尚未完整", cls: "text-inkSoft" },
-    pending: { text: "尚待銀行確認", cls: "text-orangeDeep" },
+    fail:    { text: "未符合新青安申貸資格", cls: "text-fail" },
+    missing: { text: "尚有申貸資格資料未完成", cls: "text-inkSoft" },
+    pending: { text: "部分資格仍需向承貸銀行確認", cls: "text-orangeDeep" },
     pass:    { text: "依已填資料初步符合", cls: "text-pass" },
   }[overall];
 
-  /* ---------- 3. 可貸金額：家庭額度、8 成上限（保守以成交價與鑑價較低者估）、希望貸款金額取最小 ---------- */
-  const estBase = P === null ? 0 : (hasAppraisal ? Math.min(P, AP) : P);
-  const maxByLtv = estBase * MAX_LTV;
-  const schemeCap = Math.min(quota, maxByLtv);                    // 新青安試算可貸上限
-  const policyLoan = inputOk ? Math.min(L, schemeCap) : 0;          // 新青安預估貸款金額
-  const ownFunds = inputOk ? Math.max(0, P - policyLoan) : 0;       // 僅使用新青安時的預估購屋自備款
-  const overBy = inputOk ? Math.max(0, L - policyLoan) : 0;         // 超出方案額度的金額
-  const capReason = quota <= maxByLtv ? `家庭額度上限 ${quota.toLocaleString()} 萬` : `最高 8 成（${fmtW(estBase)} 萬 × 80%）`;
-
-  const canSimulate = inputOk && overall !== "fail" && policyLoan > 0;
+  /* 月付只在 pass 時算；其他狀態 sim 為 null，畫面上不會留下任何個人化數字 */
   const sim = useMemo(
-    () => (canSimulate ? simulate({ loanWan: policyLoan, years: Y, graceYears: G, baseRate: R }) : null),
-    [canSimulate, policyLoan, Y, G, R]
+    () => (amounts && amounts.policyLoan > 0 ? simulate({ loanWan: amounts.policyLoan, years: Y, graceYears: G, baseRate: R }) : null),
+    [amounts && amounts.policyLoan, Y, G, R]
   );
 
   return (
@@ -279,17 +309,15 @@ function Calculator() {
                 <NumInput value={appraisal} onChange={setAppraisal} suffix="萬" step={10} />
               </Field>
 
-              <Field label="家庭狀況" hint={`貸款額度上限 ${quota.toLocaleString()} 萬元`}>
-                <select className="w-full border border-line rounded-sm px-4 py-3 text-[17px] bg-surface"
-                  value={family} onChange={e => setFamily(e.target.value)}>
-                  {QUOTAS.map(q => <option key={q.key} value={q.key}>{q.label}（{q.quota} 萬）</option>)}
-                </select>
-              </Field>
+              {/* 家庭狀況的選項文字較長，下拉選單在手機與窄欄會被截斷，改成可換行的按鈕（必選一項、不能取消） */}
+              <Choice legend="家庭狀況" value={family} onChange={setFamily} required
+                options={QUOTAS.map(q => [q.key, `${q.label}（最高${q.quota.toLocaleString()}萬元）`])}
+                hint={`貸款額度上限 ${quota.toLocaleString()} 萬元`} />
               {family !== "single" && (
                 <p className="-mt-3 text-[13px] text-inkSoft leading-[1.8]">
                   {family === "newly"
-                    ? "新婚家庭：申請日前 2 年內完成結婚登記。"
-                    : "育兒家庭：育有未成年子女；本人或配偶孕有胎兒者也可依規定認定。離婚或單親者，子女須與借款人同戶籍且有監護權。"}
+                    ? "申請日前2年內完成結婚登記的家庭，可依規定申請最高1,200萬元的貸款額度，仍須符合最高8成貸款成數及其他申貸資格。"
+                    : "育有未成年子女的家庭，包含本人或配偶孕有胎兒者，可依規定申請最高1,500萬元的貸款額度。離婚或單親者，未成年子女須與借款人同戶籍，且借款人須具有監護權。實際婚育資格由承貸銀行審認。"}
                   撥貸前婚育狀況若有變動，請重新向承貸銀行確認額度。
                 </p>
               )}
@@ -297,7 +325,8 @@ function Calculator() {
               <div className="space-y-5 pt-2">
                 <Choice legend="本人、配偶及未成年子女，目前名下都沒有自有住宅嗎？"
                   value={noHouse} onChange={setNoHouse}
-                  options={[["yes", "都沒有"], ["no", "有人名下有"], ["unsure", "不確定"]]} />
+                  options={[["yes", "都沒有"], ["no", "有人名下有"], ["unsure", "不確定"]]}
+                  hint="一般申請人須確認本人、配偶及未成年子女的住宅持有情況。離婚者請依財政部規定確認本人及戶籍內具有監護權的未成年子女住宅持有情形。若有特殊情況或無法確認，請選擇「不確定」，並向承貸銀行查詢。" />
                 <Choice legend="自 2023 年 8 月 1 日起，你是否曾經銀行核貸青安貸款，或經農業金融機構核貸農安貸款？"
                   value={priorLoan} onChange={setPriorLoan}
                   options={[["never", "未曾獲貸"], ["had", "曾經獲貸"], ["unsure", "不確定，需向銀行確認"]]}
@@ -366,16 +395,44 @@ function Calculator() {
                 </div>
               )}
 
-              {inputOk && (
+              {inputOk && overall === "fail" && (
+                <div role="status" className="bg-surface border border-fail/40 rounded-sm p-7 text-[15px] text-inkSoft leading-[1.9]">
+                  <p className="display text-[19px] text-ink">目前填寫的條件未符合新青安申貸資格</p>
+                  <p className="mt-2">依照您目前填寫的資料，部分條件未符合新青安貸款規定，因此本工具暫不提供新青安可貸金額、自備款及優惠月付試算。</p>
+                  <p className="mt-3 font-bold text-ink">未符合的項目：</p>
+                  <ul className="mt-1 space-y-1">{reasons.map(x => <li key={x}>・ {x}</li>)}</ul>
+                  <p className="mt-3">您仍可透過一般房貸試算工具，評估不同貸款成數、貸款年限及利率下的購屋負擔。</p>
+                  <p className="mt-1">實際申貸資格及貸款條件，請以財政部最新規定及承貸銀行審核結果為準。</p>
+                  <a href="../mortgage/" className="inline-flex items-center mt-4 px-5 py-2.5 text-[15px] font-medium rounded-sm bg-orange text-white hover:bg-orangeDeep transition">改用一般房貸試算</a>
+                </div>
+              )}
+
+              {inputOk && overall === "missing" && (
+                <div role="status" className="bg-surface border border-line rounded-sm p-7 text-[15px] text-inkSoft leading-[1.9]">
+                  <p className="display text-[19px] text-ink">尚有申貸資格資料未完成</p>
+                  <p className="mt-2">請先完成必要的資格檢核，才能進一步評估新青安適用額度及購屋負擔。</p>
+                  <ul className="mt-2 space-y-1">{items.filter(x => x.status === "missing").map(x => <li key={x.key}>・ 尚未完成：{x.label.replace("（尚未填寫）", "")}</li>)}</ul>
+                </div>
+              )}
+
+              {inputOk && overall === "pending" && (
+                <div role="status" className="bg-surface border border-line rounded-sm p-7 text-[15px] text-inkSoft leading-[1.9]">
+                  <p className="display text-[19px] text-ink">部分資格仍需向承貸銀行確認</p>
+                  <p className="mt-2">目前尚無法確認您是否符合新青安申貸條件。請先向承貸銀行確認相關資格，再評估優惠貸款額度與購屋預算。</p>
+                  <ul className="mt-2 space-y-1">{items.filter(x => x.status === "pending").map(x => <li key={x.key}>・ 待確認：{x.label}</li>)}</ul>
+                </div>
+              )}
+
+              {amounts && (
                 <div className="bg-surface border border-line rounded-sm p-7">
                   <div className="font-mono text-[12px] tracking-[0.18em] text-orangeDeep uppercase mb-4">可貸金額估算</div>
                   <dl className="divide-y divide-line">
                     {[
-                      ["希望貸款金額", `${fmtW(L)} 萬元`],
-                      ["新青安試算可貸上限", `${fmtW(schemeCap)} 萬元`, capReason],
-                      ["新青安預估貸款金額", `${fmtW(policyLoan)} 萬元`],
-                      ...(overBy > 0 ? [["超出方案額度", `${fmtW(overBy)} 萬元`]] : []),
-                      ["僅使用新青安時的預估購屋自備款", `${fmtW(ownFunds)} 萬元`, "房屋總價 − 新青安預估貸款金額"],
+                      ["希望貸款金額", `${fmtW(amounts.requested)} 萬元`],
+                      ["新青安試算可貸上限", `${fmtW(amounts.schemeCap)} 萬元`, amounts.capReason],
+                      ["新青安預估貸款金額", `${fmtW(amounts.policyLoan)} 萬元`],
+                      ...(amounts.overBy > 0 ? [["超出方案額度", `${fmtW(amounts.overBy)} 萬元`]] : []),
+                      ["僅使用新青安時的預估購屋自備款", `${fmtW(amounts.ownFunds)} 萬元`, "房屋總價 − 新青安預估貸款金額"],
                     ].map(([k, v, note]) => (
                       <div key={k} className="flex items-baseline justify-between gap-4 py-3">
                         <dt className="text-[15px] text-inkSoft">{k}
@@ -385,7 +442,7 @@ function Calculator() {
                       </div>
                     ))}
                   </dl>
-                  {overBy > 0 && (
+                  {amounts.overBy > 0 && (
                     <p className="mt-4 bg-tint border-l-4 border-orange rounded-sm px-4 py-3 text-[14px] leading-[1.85] text-ink">
                       <strong className="font-bold text-orangeDeep">注意｜超額貸款提醒</strong><br />
                       您輸入的貸款金額已超過本工具依新青安方案條件估算的貸款上限。超出部分須另外準備資金，
@@ -402,20 +459,8 @@ function Calculator() {
                 </div>
               )}
 
-              {inputOk && overall === "fail" && (
-                <div className="bg-surface border border-line rounded-sm p-7 text-[15px] text-inkSoft leading-[1.9]">
-                  <p className="font-bold text-ink">目前資料有條件不符合新青安資格，不提供新青安月付試算。</p>
-                  <p className="mt-1">要算一般房貸的月付，請改用<a href="../mortgage/" className="text-orangeDeep underline underline-offset-2">房貸試算</a>。</p>
-                </div>
-              )}
-
               {sim && (
                 <>
-                  {overall !== "pass" && (
-                    <p className="text-[14px] text-inkSoft leading-[1.85] bg-tint px-4 py-3 rounded-sm">
-                      資格尚未完全確認，以下月付是<strong className="font-bold text-ink">假設你符合全部資格</strong>的試算。
-                    </p>
-                  )}
                   <div className="bg-surface border border-line rounded-sm p-7">
                     <div className="font-mono text-[12px] tracking-wider text-inkFaint mb-1">起始月付（前 3 年補貼後）</div>
                     <div className="font-mono text-[40px] font-semibold text-orangeDeep leading-none">
@@ -423,7 +468,7 @@ function Calculator() {
                       <span className="text-[15px] font-normal text-inkSoft ml-2">元 / 月</span>
                     </div>
                     <div className="font-mono text-[13px] text-inkSoft mt-2">
-                      以新青安預估貸款 {fmtW(policyLoan)} 萬元計算・年利率 {rateForYear(1, R).toFixed(3)}%
+                      以新青安預估貸款 {fmtW(amounts.policyLoan)} 萬元計算・年利率 {rateForYear(1, R).toFixed(3)}%
                       {sim.phases[0].grace && "・寬限期內只繳息"}
                     </div>
                   </div>

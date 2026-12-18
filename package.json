@@ -6,7 +6,13 @@
   "scripts": {
     "build": "node scripts/build-site.js && npm run css",
     "css": "tailwindcss -i src/tailwind.css -o assets/tailwind.css --minify",
-    "images": "node scripts/optimize-images.js --write"
+    "images": "node scripts/optimize-images.js --write",
+    "test:calc": "node scripts/test-calculators.mjs",
+    "test:site": "node scripts/test-site.mjs",
+    "test:browser": "node scripts/test-browser.mjs",
+    "test:audit": "node scripts/audit-content.mjs . --built --strict",
+    "acceptance": "node scripts/run-acceptance.mjs",
+    "gate": "node scripts/ci-gate.mjs pre && npm run build && node scripts/ci-gate.mjs post"
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",

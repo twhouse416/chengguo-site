@@ -7,6 +7,9 @@ const BRAND = {
   phoneHref: "tel:079766977",
 };
 
+/* @pure-begin ─────────────────────────────────────────────
+   這一段只有純計算，沒有 React。scripts/test-calculators.mjs 會把它取出來直接跑固定案例。 */
+
 /* 房地合一稅 2.0 稅率級距（境內居住者個人）
    upTo 是該級距的持有年數上限；超過上限就落到下一級。
    資料來源：財政部南區國稅局「輕鬆看懂房地合一稅 2.0」。 */
@@ -22,14 +25,67 @@ function bracketOf(years) {
   return BRACKETS.find(b => years <= b.upTo) || BRACKETS[BRACKETS.length - 1];
 }
 
-const SELF_USE_EXEMPT = 400; // 自住免稅額（萬元）
-const SELF_USE_RATE = 10;    // 自住超額部分稅率
+const SELF_USE_EXEMPT_YUAN = 4000000; // 自住免稅額 400 萬元（以元計）
+const SELF_USE_RATE = 10;             // 自住超額部分稅率
 
-const fmtW = n => {
-  const v = Math.round(n * 100) / 100;
-  /* 站內其他地方的負數都用全形減號，這裡統一 */
-  return v < 0 ? "−" + Math.abs(v).toLocaleString("zh-TW") : v.toLocaleString("zh-TW");
-};
+/* 2026/12/18 第二輪：原本全程以「萬元」計算、顯示時只留兩位小數（＝百元），
+   課稅所得 400.01 萬時稅額是 0.001 萬（10 元），畫面卻顯示 0。
+   現在輸入的萬元先換成整數元，計算全程用元，只在最後顯示時才四捨五入到元。
+   輸入欄最多到 0.0001 萬（1 元），四捨五入換成整數元不會損失精度，也避開 0.1+0.2 這類浮點尾差。 */
+const toYuan = wan => Math.round(wan * 10000);
+
+/* 金額顯示：未滿 1 萬元顯示到「元」，1 萬元以上顯示萬元（最多 4 位小數，等於精確到元）。
+   任何大於 0 的金額都不會被顯示成 0。負數用全形減號；−0 一律顯示 0。 */
+function fmtMoneyParts(yuan) {
+  if (typeof yuan !== "number" || !Number.isFinite(yuan)) return ["—", ""];
+  let v = Math.round(yuan);
+  if (Object.is(v, -0)) v = 0;
+  const neg = v < 0, a = Math.abs(v);
+  const sign = neg ? "−" : "";
+  if (a < 10000) return [sign + a.toLocaleString("zh-TW"), "元"];
+  return [sign + (a / 10000).toLocaleString("zh-TW", { maximumFractionDigits: 4 }), "萬元"];
+}
+const fmtMoney = yuan => fmtMoneyParts(yuan).join(" ");
+
+/* 持有年數等非金額數字 */
+const fmtNum = n => (Math.round(n * 100) / 100).toLocaleString("zh-TW");
+
+/* 試算本體。輸入是萬元與年，回傳全部以元計（不取整）。
+   這裡不做輸入檢查（由 validateTax 負責），但數字不合理時回傳 null，避免呼叫端拿到矛盾結果。 */
+function computeTax({ sell, buy, fee, landGain, years, selfUse, repurchase, newPrice }) {
+  const ok = [sell, buy, fee, landGain, years].every(v => typeof v === "number" && Number.isFinite(v));
+  if (!ok || sell <= 0 || buy < 0 || fee < 0 || landGain < 0 || years < 0) return null;
+  const S = toYuan(sell), B = toYuan(buy), F = toYuan(fee), LG = toYuan(landGain);
+  const income = S - B - F - LG;                         // 課稅所得（元）
+  const selfUseOk = !!selfUse && years >= 6;
+  const bracket = bracketOf(years);
+  if (income <= 0) {
+    return { income, taxable: 0, rate: 0, tax: 0, refund: 0, ratio: 0, final: 0, loss: true, selfUseOk, bracket };
+  }
+  let taxable, rate;
+  if (selfUseOk) { taxable = Math.max(0, income - SELF_USE_EXEMPT_YUAN); rate = SELF_USE_RATE; }
+  else { taxable = income; rate = bracket.rate; }
+  const tax = taxable * rate / 100;
+  const NP = typeof newPrice === "number" && Number.isFinite(newPrice) && newPrice > 0 ? toYuan(newPrice) : null;
+  const ratio = repurchase && NP ? Math.min(1, NP / S) : 0;
+  const refund = tax * ratio;
+  return { income, taxable, rate, tax, refund, ratio, final: Math.max(0, tax - refund), loss: false, selfUseOk, bracket };
+}
+/* 輸入檢查：空白、負數、非數字一律擋下，並且分清楚「填 0」和「沒填」。
+   回傳的 yearsValid 讓畫面先確認持有年數有效，才去判斷「未滿 6 年」。 */
+const parseNum = v => (v === "" || v === null || v === undefined || !Number.isFinite(Number(v))) ? null : Number(v);
+function validateTax({ sell, buy, fee, landGain, years, repurchase, newPrice }) {
+  const S = parseNum(sell), B = parseNum(buy), F = parseNum(fee), LG = parseNum(landGain), YR = parseNum(years), NP = parseNum(newPrice);
+  const errors = [];
+  if (S === null || S <= 0) errors.push("賣出成交總價：請輸入大於 0 的金額。");
+  if (B === null || B < 0) errors.push("當初取得成本：必填，不得為負數。");
+  if (F === null || F < 0) errors.push("必要費用：不得為負數；確實沒有費用請填 0。");
+  if (LG === null || LG < 0) errors.push("土地漲價總數額：不得為負數；沒有可減除的金額請填 0。");
+  if (YR === null || YR < 0) errors.push("持有年數：請輸入 0 以上的數字（可填小數，例如 2.5 年）。");
+  return { errors, S, B, F, LG, YR, NP, yearsValid: YR !== null && YR >= 0,
+           repurchaseOk: !!repurchase && NP !== null && NP > 0 };
+}
+/* @pure-end ─────────────────────────────────────────────── */
 
 function Field({ label, hint, children }) {
   return (
@@ -77,46 +133,24 @@ function Calculator() {
   const [repurchase, setRepurchase] = useState(false);
   const [newPrice, setNewPrice] = useState(1200);
 
-  /* 輸入檢查（2026/12/18）：原本空白會被當成 0、負數照算——
-     必要費用填 −50 會把稅額算成 182 萬，持有年數清空會被當成 0 年算出 189 萬。
-     現在空白、負數、非數字一律擋下，並且分清楚「填 0」和「沒填」。 */
-  const pn = v => (v === "" || v === null || v === undefined || !Number.isFinite(Number(v))) ? null : Number(v);
-  const S = pn(sell), B = pn(buy), F = pn(fee), LG = pn(landGain), YR = pn(years), NP = pn(newPrice);
-  const errors = [];
-  if (S === null || S <= 0) errors.push("賣出成交總價：請輸入大於 0 的金額。");
-  if (B === null || B < 0) errors.push("當初取得成本：必填，不得為負數。");
-  if (F === null || F < 0) errors.push("必要費用：不得為負數；確實沒有費用請填 0。");
-  if (LG === null || LG < 0) errors.push("土地漲價總數額：不得為負數；沒有可減除的金額請填 0。");
-  if (YR === null || YR < 0) errors.push("持有年數：請輸入 0 以上的數字（可填小數，例如 2.5 年）。");
+  /* 輸入檢查在 validateTax()（上方純計算區）。原本空白會被當成 0、負數照算——
+     必要費用填 −50 會把稅額算成 182 萬，持有年數清空會被當成 0 年算出 189 萬。 */
+  const vt = validateTax({ sell, buy, fee, landGain, years, repurchase, newPrice });
+  const { errors, S, B, F, LG, YR, NP, repurchaseOk } = vt;
   const inputOk = errors.length === 0;
-  const repurchaseOk = repurchase && NP !== null && NP > 0;
   const yrs = YR ?? 0;
+  const yearsValid = vt.yearsValid;   // 先確認持有年數有效，才判斷自住年限
   /* 自住優惠必須持有並居住連續滿 6 年。勾了但年數未滿時，原本仍照 400 萬免稅計算，
      等於替使用者推定符合優惠；改成不套用、改用一般稅率，並在勾選處說明原因。 */
   const selfUseOk = selfUse && yrs >= 6;
   const bracket = bracketOf(yrs);
   const holding = bracket.key;
 
+  /* 計算集中在 computeTax()（上方純計算區），全部以元計 */
   const r = useMemo(() => {
     if (!inputOk) return { income: 0, taxable: 0, rate: 0, tax: 0, refund: 0, final: 0, loss: false, invalid: true };
-    const income = S - B - F - LG;   // 課稅所得（萬元）
-    if (income <= 0) {
-      return { income, taxable: 0, rate: 0, tax: 0, refund: 0, final: 0, loss: true };
-    }
-    let taxable, rate, tax;
-    if (selfUseOk) {
-      taxable = Math.max(0, income - SELF_USE_EXEMPT);
-      rate = SELF_USE_RATE;
-      tax = taxable * rate / 100;
-    } else {
-      taxable = income;
-      rate = bracket.rate;
-      tax = taxable * rate / 100;
-    }
-    const ratio = repurchaseOk ? Math.min(1, NP / S) : 0;
-    const refund = tax * ratio;
-    return { income, taxable, rate, tax, refund, ratio, final: tax - refund, loss: false };
-  }, [inputOk, S, B, F, LG, selfUseOk, repurchaseOk, NP, bracket]);
+    return computeTax({ sell: S, buy: B, fee: F, landGain: LG, years: YR, selfUse, repurchase: repurchaseOk, newPrice: NP });
+  }, [inputOk, S, B, F, LG, YR, selfUse, repurchaseOk, NP]);
   /* 下一個級距還差幾個月、少繳多少。用來提醒級距邊界。 */
   const next = useMemo(() => {
     if (!inputOk || selfUseOk || bracket.upTo === Infinity) return null;
@@ -160,16 +194,16 @@ function Calculator() {
               </Field>
 
               {YR !== null && YR >= 0 && <div className="bg-paper border border-line rounded-sm px-4 py-3">
-                <span className="font-mono text-[12px] text-inkFaint">持有 {fmtW(yrs)} 年　落在</span>
+                <span className="font-mono text-[12px] text-inkFaint">持有 {fmtNum(yrs)} 年　落在</span>
                 <span className="block text-[15px] mt-1">
                   {bracket.label}　<strong className="font-semibold text-orangeDeep">稅率 {bracket.rate}%</strong>
                 </span>
                 {next && (
                   <span className="block text-[13px] text-inkSoft mt-2 leading-relaxed">
                     {next.months === 0
-                      ? <>級距是「超過」才跨，<strong className="font-semibold text-ink">只要持有超過 {fmtW(next.at)} 年</strong>就降到 {next.rate}%</>
-                      : <>再持有 <strong className="font-semibold text-ink">{next.months} 個月</strong>（超過 {fmtW(next.at)} 年）就降到 {next.rate}%</>}
-                    {next.saving > 0 && <>，以目前的課稅所得估算，稅額少 <strong className="font-semibold text-orangeDeep">{fmtW(next.saving)} 萬</strong></>}。
+                      ? <>級距是「超過」才跨，<strong className="font-semibold text-ink">只要持有超過 {fmtNum(next.at)} 年</strong>就降到 {next.rate}%</>
+                      : <>再持有 <strong className="font-semibold text-ink">{next.months} 個月</strong>（超過 {fmtNum(next.at)} 年）就降到 {next.rate}%</>}
+                    {next.saving > 0 && <>，以目前的課稅所得估算，稅額少 <strong className="font-semibold text-orangeDeep">{fmtMoney(next.saving)}</strong></>}。
                   </span>
                 )}
               </div>}
@@ -182,7 +216,7 @@ function Calculator() {
                 <input type="checkbox" checked={selfUse} onChange={e => setSelfUse(e.target.checked)} className="mt-0.5" />
                 <span>
                   <span className="block text-[15px] leading-snug">符合自住房地優惠
-                    {selfUse && yrs < 6 &&
+                    {selfUse && yearsValid && yrs < 6 &&
                       <span className="block font-mono text-[12px] text-fail mt-1">持有年數未滿 6 年，不符合自住優惠，試算已改用一般稅率</span>}
                   </span>
                   <span className="block text-[13px] text-inkFaint mt-1 leading-relaxed">
@@ -223,7 +257,7 @@ function Calculator() {
                 <div className="display text-[22px] mb-3">本次交易無應納稅額</div>
                 <p className="text-[15px] text-inkSoft leading-[1.9]">
                   {r.income < 0
-                    ? `交易損失 ${fmtW(-r.income)} 萬元（課稅所得為負），不需繳納房地合一稅。`
+                    ? `交易損失 ${fmtMoney(-r.income)}（課稅所得為負），不需繳納房地合一稅。`
                     : "課稅所得為 0，未產生所得，因此不需繳納房地合一稅。"}
                 </p>
                 <p className="text-[15px] text-orangeDeep leading-[1.9] mt-4 pt-4 border-t border-line">
@@ -238,8 +272,8 @@ function Calculator() {
                     {r.refund > 0 ? "重購退稅後實際負擔" : "應納稅額"}
                   </div>
                   <div className="font-mono text-[40px] font-semibold text-orangeDeep leading-none">
-                    {fmtW(r.final)}
-                    <span className="text-[15px] font-normal text-inkSoft ml-2">萬元</span>
+                    {fmtMoneyParts(r.final)[0]}
+                    <span className="text-[15px] font-normal text-inkSoft ml-2">{fmtMoneyParts(r.final)[1]}</span>
                   </div>
                   <div className="font-mono text-[13px] text-inkSoft mt-2">
                     適用稅率 {r.rate}%
@@ -259,27 +293,27 @@ function Calculator() {
 
                 <div className="bg-surface border border-line rounded-sm p-7">
                   <div className="font-mono text-[12px] tracking-[0.18em] text-orangeDeep uppercase mb-4">計算過程</div>
-                  <Row label="賣出成交總價" value={`${fmtW(S)} 萬`} />
-                  <Row label="減：取得成本" value={`− ${fmtW(B)} 萬`} />
-                  <Row label="減：必要費用" value={`− ${fmtW(F)} 萬`} />
-                  <Row label="減：依法可減除的土地漲價總數額" value={`− ${fmtW(LG)} 萬`} />
-                  <Row label="課稅所得" value={`${fmtW(r.income)} 萬`} strong />
+                  <Row label="賣出成交總價" value={fmtMoney(toYuan(S))} />
+                  <Row label="減：取得成本" value={`− ${fmtMoney(toYuan(B))}`} />
+                  <Row label="減：必要費用" value={`− ${fmtMoney(toYuan(F))}`} />
+                  <Row label="減：依法可減除的土地漲價總數額" value={`− ${fmtMoney(toYuan(LG))}`} />
+                  <Row label="課稅所得" value={fmtMoney(r.income)} strong />
 
                   {selfUseOk && (
-                    <Row label="減：自住免稅額" value={`− ${fmtW(Math.min(r.income, SELF_USE_EXEMPT))} 萬`}
+                    <Row label="減：自住免稅額" value={`− ${fmtMoney(Math.min(r.income, SELF_USE_EXEMPT_YUAN))}`}
                       note="自住房地優惠，課稅所得 400 萬元以下免稅" />
                   )}
 
-                  <Row label="課稅基礎" value={`${fmtW(r.taxable)} 萬`} />
-                  <Row label={`乘：適用稅率 ${r.rate}%`} value={`${fmtW(r.tax)} 萬`} strong
+                  <Row label="課稅基礎" value={fmtMoney(r.taxable)} />
+                  <Row label={`乘：適用稅率 ${r.rate}%`} value={fmtMoney(r.tax)} strong
                     note={selfUseOk ? "超過免稅額部分適用 10% 優惠稅率" : `持有${bracket.label}`} />
 
                   {r.refund > 0 && (
                     <>
                       <Row label="減：重購退稅"
-                        value={`− ${fmtW(r.refund)} 萬`}
-                        note={`退還比例 ${(r.ratio * 100).toFixed(1)}%（重購 ${fmtW(NP)} 萬 ÷ 出售 ${fmtW(S)} 萬）`} />
-                      <Row label="實際負擔" value={`${fmtW(r.final)} 萬`} strong />
+                        value={`− ${fmtMoney(r.refund)}`}
+                        note={`退還比例 ${(r.ratio * 100).toFixed(1)}%（重購 ${fmtMoney(toYuan(NP))} ÷ 出售 ${fmtMoney(toYuan(S))}）`} />
+                      <Row label="實際負擔" value={fmtMoney(r.final)} strong />
                     </>
                   )}
                 </div>
@@ -291,7 +325,7 @@ function Calculator() {
                       不同持有期間比較
                     </div>
                     <p className="text-[14px] text-inkSoft leading-[1.8] mb-5">
-                      同樣的課稅所得 {fmtW(r.income)} 萬元，四個級距的稅額差距如下。
+                      同樣的課稅所得 {fmtMoney(r.income)}，四個級距的稅額差距如下。
                       目前的持有年數落在<strong className="font-medium text-ink">{bracket.label}</strong>。
                     </p>
                     <table className="w-full text-[15px]">
@@ -312,7 +346,7 @@ function Calculator() {
                                 <span className="font-mono text-[12px] text-orangeDeep ml-2">← 你的情況</span>}
                             </td>
                             <td className="py-3 text-right font-mono text-inkSoft">{b.rate}%</td>
-                            <td className="py-3 text-right font-mono">{fmtW(r.income * b.rate / 100)} 萬</td>
+                            <td className="py-3 text-right font-mono">{fmtMoney(r.income * b.rate / 100)}</td>
                           </tr>
                         ))}
                         <tr className={`border-t-2 border-ink ${selfUseOk ? "bg-tint" : ""}`}>
@@ -322,7 +356,7 @@ function Calculator() {
                           </td>
                           <td className="py-3 text-right font-mono text-inkSoft">10%</td>
                           <td className="py-3 text-right font-mono text-pass">
-                            {fmtW(Math.max(0, r.income - SELF_USE_EXEMPT) * SELF_USE_RATE / 100)} 萬
+                            {fmtMoney(Math.max(0, r.income - SELF_USE_EXEMPT_YUAN) * SELF_USE_RATE / 100)}
                           </td>
                         </tr>
                       </tbody>

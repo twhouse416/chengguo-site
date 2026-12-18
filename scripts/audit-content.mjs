@@ -1408,33 +1408,25 @@ console.log("\n【X】試算工具的防護與計算回歸測試");
     ["預設成數僅供試算，非保證核貸成數", "貸款成數欄位的假設提示"],
     ["換屋與第 2 戶貸款提醒", "試算結果旁的換屋提醒"],
     ["本工具不會自動認定你符合任何例外", "換屋例外不得自動認定"],
-    ["寬限期必須短於貸款年限", "寬限期 ≥ 年限的輸入檢查"],
+    ["必須短於貸款年限", "寬限期 ≥ 年限的輸入檢查"],
+    ["貸款年限請填寫大於0的整數年", "貸款年限必須是整數年（0.01 年曾算出單月比本息合計還高）"],
   ];
   const miss = must.filter(([t]) => !ms.includes(t));
   if (miss.length) miss.forEach(([t, why]) => fail(`scripts/tools/mortgage.calc.js（/tools/mortgage/）少了「${t}」：${why}`));
   else ok(`房貸試算的 ${must.length} 項提醒與輸入檢查都在`);
 
-  /* 從原始碼取出 calc() 直接跑固定案例。抓不到函式本身就算錯：代表結構被改了，回歸測試失效。 */
-  const m = ms.match(/function calc\(\{[\s\S]*?\n\}\n/);
-  if (!m) fail("scripts/tools/mortgage.calc.js：找不到 calc() 函式，房貸回歸測試無法執行");
-  else {
-    const calcFn = new Function(`${m[0]}; return calc;`)();
-    const cases = [
-      { name: "測試A 1,200 萬・8 成・30 年・2.3%・無寬限期", in: { price: 1200, ratio: 80, years: 30, rate: 2.3, graceYears: 0 },
-        expect: { downWan: 240, payment: 36941, totalInterest: 3698733, totalPaid: 13298733 } },
-      { name: "測試B 同上加 3 年寬限期", in: { price: 1200, ratio: 80, years: 30, rate: 2.3, graceYears: 3 },
-        expect: { gracePayment: 18400, payment: 39803, totalInterest: 3958655, totalPaid: 13558655 } },
-      { name: "利率 0%", in: { price: 1200, ratio: 80, years: 30, rate: 0, graceYears: 0 },
-        expect: { payment: 26667, totalInterest: 0 } },
-    ];
-    let bad = 0;
-    for (const c of cases) {
-      const r = calcFn(c.in);
-      for (const [k, v] of Object.entries(c.expect)) {
-        if (Math.abs(Math.round(r[k]) - v) > 1) { bad++; fail(`房貸試算回歸測試「${c.name}」：${k} 應約為 ${v.toLocaleString()}，實際 ${Math.round(r[k]).toLocaleString()}`); }
-      }
-    }
-    if (!bad) ok(`房貸試算 ${cases.length} 組固定案例的月付、利息、本息合計都正確`);
+  /* 三個試算工具與央行文章計算的單元測試（scripts/test-calculators.mjs）。
+     預期值寫死在測試檔裡，不用待測函式重算；任何一項失敗都記為錯誤。 */
+  try {
+    const { runCalculatorTests } = await import(new URL("./test-calculators.mjs", import.meta.url).href);
+    const res = await runCalculatorTests();
+    const bad = res.filter(r => r.status !== "PASS");
+    bad.forEach(r => fail(`計算單元測試 ${r.id}（${r.group}）${r.input}：預期 ${r.expected}，實際 ${r.actual}`));
+    if (!bad.length) ok(`計算單元測試 ${res.length} 項全部通過（新青安、房地合一稅、一般房貸、金額格式、央行文章多貸一成）`);
+    /* 單元測試會用固定的生活圈中位數（2026/12/18 版本）代入文章統計，跑完要換回真實資料，後面的檢查才正確 */
+    setArticleStats(STATS);
+  } catch (e) {
+    fail(`計算單元測試無法執行：${e.message}`);
   }
 
   const ps = fs.readFileSync(path.join(ROOT, "scripts/tools/property-tax.calc.js"), "utf-8");
