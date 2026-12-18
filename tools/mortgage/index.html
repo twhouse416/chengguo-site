@@ -351,6 +351,31 @@ const BRAND = {
 };
 const fmtWan = n => (Math.round(n * 10) / 10).toLocaleString("zh-TW");
 const fmtMoney = n => Math.round(n).toLocaleString("zh-TW");
+const isNum = v => typeof v === "number" && Number.isFinite(v);
+function validateMortgage({
+  price,
+  ratio,
+  years,
+  rate,
+  graceYears,
+  income
+}) {
+  const errors = [];
+  if (!isNum(price) || price <= 0) errors.push("房屋總價請填大於 0 的數字。");
+  if (!isNum(ratio) || ratio < 10 || ratio > 90) errors.push("貸款成數請在 10% 至 90% 之間。");
+  const yearsOk = isNum(years) && Number.isInteger(years) && years > 0;
+  if (!yearsOk) errors.push("貸款年限請填寫大於0的整數年，例如20年、30年或40年。");
+  const g = graceYears === "" ? 0 : graceYears;
+  if (!isNum(g) || !Number.isInteger(g) || g < 0 || yearsOk && g >= years) errors.push("寬限期請填寫0以上的整數年，且必須短於貸款年限，才能保留償還本金的期間。");
+  if (!isNum(rate)) errors.push("年利率請填寫數字（可以填 0）。");else if (rate < 0) errors.push("年利率不得為負數，請重新確認貸款利率。");
+  let incomeError = null;
+  if (income !== "" && income !== null && income !== undefined && (!isNum(income) || income <= 0)) incomeError = "家庭月收入請填寫大於0的金額，如不需要計算房貸負擔比，可將此欄留白。";
+  return {
+    errors,
+    incomeError,
+    graceYears: isNum(g) ? g : 0
+  };
+}
 function calc({
   price,
   ratio,
@@ -358,14 +383,18 @@ function calc({
   rate,
   graceYears
 }) {
+  if (!isNum(price) || price <= 0 || !isNum(ratio) || ratio <= 0) return null;
+  if (!isNum(years) || !Number.isInteger(years) || years <= 0) return null;
+  if (!isNum(graceYears) || !Number.isInteger(graceYears) || graceYears < 0 || graceYears >= years) return null;
+  if (!isNum(rate) || rate < 0) return null;
   const loanWan = price * (ratio / 100);
   const P = loanWan * 10000;
   const i = rate / 100 / 12;
   const n = years * 12;
-  const g = Math.min(graceYears * 12, n - 1);
-  const gracePayment = P * i;
+  const g = graceYears * 12;
   const m = n - g;
-  const payment = i === 0 ? P / m : P * i / (1 - Math.pow(1 + i, -m));
+  const gracePayment = P * i;
+  const payment = i === 0 ? P / m : P * i / -Math.expm1(-m * Math.log1p(i));
   const totalPaid = gracePayment * g + payment * m;
   const totalInterest = totalPaid - P;
   return {
@@ -375,6 +404,8 @@ function calc({
     gracePayment,
     payment,
     graceMonths: g,
+    amortMonths: m,
+    totalMonths: n,
     totalPaid,
     totalInterest
   };
@@ -424,15 +455,18 @@ function Calculator() {
   const [rate, setRate] = useState(2.3);
   const [graceYears, setGraceYears] = useState(0);
   const [income, setIncome] = useState("");
-  const num = v => typeof v === "number" && Number.isFinite(v);
-  const g0 = graceYears === "" ? 0 : graceYears;
-  const errors = [];
-  if (!num(price) || price <= 0) errors.push("房屋總價請填大於 0 的數字。");
-  if (!num(years) || years <= 0) errors.push("貸款年限請填大於 0 的數字。");
-  if (!num(rate) || rate < 0) errors.push("年利率請填 0 以上的數字。");
-  if (!num(g0) || g0 < 0 || !Number.isInteger(g0)) errors.push("寬限期請填 0 以上的整數年。");else if (num(years) && years > 0 && g0 >= years) errors.push("寬限期必須短於貸款年限，否則沒有攤還本金的期間。");
+  const v = validateMortgage({
+    price,
+    ratio,
+    years,
+    rate,
+    graceYears,
+    income
+  });
+  const errors = v.errors;
+  const g0 = v.graceYears;
   const ok = errors.length === 0;
-  const graceOn = num(g0) && g0 > 0;
+  const graceOn = isNum(g0) && g0 > 0;
   const r = useMemo(() => ok ? calc({
     price,
     ratio,
@@ -440,7 +474,7 @@ function Calculator() {
     rate,
     graceYears: g0
   }) : null, [price, ratio, years, rate, g0, ok]);
-  const burden = r && income > 0 ? r.payment / (income * 10000) * 100 : null;
+  const burden = r && !v.incomeError && isNum(income) && income > 0 ? r.payment / (income * 10000) * 100 : null;
   return React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mt-8 grid lg:grid-cols-5 gap-8"
   }, React.createElement("div", {
@@ -492,12 +526,14 @@ function Calculator() {
     id: "ratio-note",
     className: "-mt-3 text-[13px] leading-[1.8] text-inkSoft"
   }, "\u9810\u8A2D\u6210\u6578\u50C5\u4F9B\u8A66\u7B97\uFF0C\u975E\u4FDD\u8B49\u6838\u8CB8\u6210\u6578\u3002\u5BE6\u969B\u8CB8\u6B3E\u91D1\u984D\u4F9D\u9280\u884C\u9451\u50F9\u3001\u500B\u4EBA\u689D\u4EF6\u53CA\u76F8\u95DC\u898F\u5B9A\u6838\u5B9A\u3002"), React.createElement(Field, {
-    label: "\u8CB8\u6B3E\u5E74\u9650"
+    label: "\u8CB8\u6B3E\u5E74\u9650",
+    hint: "\u8ACB\u586B\u6574\u6578\u5E74"
   }, React.createElement(NumInput, {
     value: years,
     onChange: setYears,
     suffix: "\u5E74",
-    min: 1
+    min: 1,
+    invalid: !ok && errors.some(e => e.startsWith("貸款年限"))
   })), React.createElement(Field, {
     label: "\u5E74\u5229\u7387",
     hint: "\u9810\u8A2D 2.3% \u50C5\u4F9B\u8A66\u7B97\uFF0C\u5BE6\u969B\u4EE5\u9280\u884C\u6838\u8CB8\u70BA\u6E96"
@@ -538,8 +574,12 @@ function Calculator() {
     value: income,
     onChange: setIncome,
     suffix: "\u842C",
-    step: 0.5
-  }))), React.createElement("div", {
+    step: 0.5,
+    invalid: !!v.incomeError
+  })), v.incomeError && React.createElement("p", {
+    role: "alert",
+    className: "-mt-3 text-[13px] leading-[1.8] text-fail"
+  }, v.incomeError)), React.createElement("div", {
     className: "lg:col-span-3 space-y-6"
   }, !ok && React.createElement("div", {
     role: "alert",

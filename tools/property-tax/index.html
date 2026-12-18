@@ -108,6 +108,8 @@
       <li>・ 因調職、非自願離職等財政部公告的非自願性因素而在 5 年內交易者，可維持 20% 稅率，本工具未納入此情形。</li>
       <li>・ 繼承取得的房地，成本以房屋評定現值與土地公告現值認定，通常遠低於市價，帳面獲利會被放大，實際稅負可能遠高於預期。</li>
       <li>・ 無論賺賠，都須於所有權移轉登記日次日起 30 日內申報。預售屋則自簽約日次日起算。</li>
+      <li>・ 本工具以新臺幣元進行金額試算，部分結果以萬元顯示。為避免小額稅款因顯示位數而被忽略，未滿1萬元的試算稅額將以新臺幣元呈現。</li>
+      <li>・ 本試算結果僅供出售房屋前評估使用。實際取得成本、必要費用、土地漲價總數額、持有期間及租稅優惠資格，仍須依個案資料及國稅局核定結果確認。</li>
       <li>・ 適用範圍：本工具只計算境內居住者個人的房地合一稅 2.0。非居住者（持有 2 年以內 45%、超過 2 年 35%，沒有自住優惠）、營利事業，以及合建、都更、危老等特殊取得情形不適用本工具。</li>
       <li>・ 課稅所得不是售價：交易所得＝成交價 − 取得成本 − 必要費用，再減除土地漲價總數額才是課稅所得。勾選自住優惠但持有年數未滿 6 年時，試算會改用一般稅率。</li>
       <li>・ 持有年數以「2 年以內」含滿 2 年的方式判斷級距，超過才落到下一級；級距最終以實際取得及交易日期認定。</li>
@@ -316,12 +318,115 @@ const BRACKETS = [{
 function bracketOf(years) {
   return BRACKETS.find(b => years <= b.upTo) || BRACKETS[BRACKETS.length - 1];
 }
-const SELF_USE_EXEMPT = 400;
+const SELF_USE_EXEMPT_YUAN = 4000000;
 const SELF_USE_RATE = 10;
-const fmtW = n => {
-  const v = Math.round(n * 100) / 100;
-  return v < 0 ? "−" + Math.abs(v).toLocaleString("zh-TW") : v.toLocaleString("zh-TW");
-};
+const toYuan = wan => Math.round(wan * 10000);
+function fmtMoneyParts(yuan) {
+  if (typeof yuan !== "number" || !Number.isFinite(yuan)) return ["—", ""];
+  let v = Math.round(yuan);
+  if (Object.is(v, -0)) v = 0;
+  const neg = v < 0,
+    a = Math.abs(v);
+  const sign = neg ? "−" : "";
+  if (a < 10000) return [sign + a.toLocaleString("zh-TW"), "元"];
+  return [sign + (a / 10000).toLocaleString("zh-TW", {
+    maximumFractionDigits: 4
+  }), "萬元"];
+}
+const fmtMoney = yuan => fmtMoneyParts(yuan).join(" ");
+const fmtNum = n => (Math.round(n * 100) / 100).toLocaleString("zh-TW");
+function computeTax({
+  sell,
+  buy,
+  fee,
+  landGain,
+  years,
+  selfUse,
+  repurchase,
+  newPrice
+}) {
+  const ok = [sell, buy, fee, landGain, years].every(v => typeof v === "number" && Number.isFinite(v));
+  if (!ok || sell <= 0 || buy < 0 || fee < 0 || landGain < 0 || years < 0) return null;
+  const S = toYuan(sell),
+    B = toYuan(buy),
+    F = toYuan(fee),
+    LG = toYuan(landGain);
+  const income = S - B - F - LG;
+  const selfUseOk = !!selfUse && years >= 6;
+  const bracket = bracketOf(years);
+  if (income <= 0) {
+    return {
+      income,
+      taxable: 0,
+      rate: 0,
+      tax: 0,
+      refund: 0,
+      ratio: 0,
+      final: 0,
+      loss: true,
+      selfUseOk,
+      bracket
+    };
+  }
+  let taxable, rate;
+  if (selfUseOk) {
+    taxable = Math.max(0, income - SELF_USE_EXEMPT_YUAN);
+    rate = SELF_USE_RATE;
+  } else {
+    taxable = income;
+    rate = bracket.rate;
+  }
+  const tax = taxable * rate / 100;
+  const NP = typeof newPrice === "number" && Number.isFinite(newPrice) && newPrice > 0 ? toYuan(newPrice) : null;
+  const ratio = repurchase && NP ? Math.min(1, NP / S) : 0;
+  const refund = tax * ratio;
+  return {
+    income,
+    taxable,
+    rate,
+    tax,
+    refund,
+    ratio,
+    final: Math.max(0, tax - refund),
+    loss: false,
+    selfUseOk,
+    bracket
+  };
+}
+const parseNum = v => v === "" || v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v);
+function validateTax({
+  sell,
+  buy,
+  fee,
+  landGain,
+  years,
+  repurchase,
+  newPrice
+}) {
+  const S = parseNum(sell),
+    B = parseNum(buy),
+    F = parseNum(fee),
+    LG = parseNum(landGain),
+    YR = parseNum(years),
+    NP = parseNum(newPrice);
+  const errors = [];
+  if (S === null || S <= 0) errors.push("賣出成交總價：請輸入大於 0 的金額。");
+  if (B === null || B < 0) errors.push("當初取得成本：必填，不得為負數。");
+  if (F === null || F < 0) errors.push("必要費用：不得為負數；確實沒有費用請填 0。");
+  if (LG === null || LG < 0) errors.push("土地漲價總數額：不得為負數；沒有可減除的金額請填 0。");
+  if (YR === null || YR < 0) errors.push("持有年數：請輸入 0 以上的數字（可填小數，例如 2.5 年）。");
+  return {
+    errors,
+    S,
+    B,
+    F,
+    LG,
+    YR,
+    NP,
+    yearsValid: YR !== null && YR >= 0,
+    repurchaseOk: !!repurchase && NP !== null && NP > 0
+  };
+}
 function Field({
   label,
   hint,
@@ -381,22 +486,28 @@ function Calculator() {
   const [selfUse, setSelfUse] = useState(false);
   const [repurchase, setRepurchase] = useState(false);
   const [newPrice, setNewPrice] = useState(1200);
-  const pn = v => v === "" || v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v);
-  const S = pn(sell),
-    B = pn(buy),
-    F = pn(fee),
-    LG = pn(landGain),
-    YR = pn(years),
-    NP = pn(newPrice);
-  const errors = [];
-  if (S === null || S <= 0) errors.push("賣出成交總價：請輸入大於 0 的金額。");
-  if (B === null || B < 0) errors.push("當初取得成本：必填，不得為負數。");
-  if (F === null || F < 0) errors.push("必要費用：不得為負數；確實沒有費用請填 0。");
-  if (LG === null || LG < 0) errors.push("土地漲價總數額：不得為負數；沒有可減除的金額請填 0。");
-  if (YR === null || YR < 0) errors.push("持有年數：請輸入 0 以上的數字（可填小數，例如 2.5 年）。");
+  const vt = validateTax({
+    sell,
+    buy,
+    fee,
+    landGain,
+    years,
+    repurchase,
+    newPrice
+  });
+  const {
+    errors,
+    S,
+    B,
+    F,
+    LG,
+    YR,
+    NP,
+    repurchaseOk
+  } = vt;
   const inputOk = errors.length === 0;
-  const repurchaseOk = repurchase && NP !== null && NP > 0;
   const yrs = YR ?? 0;
+  const yearsValid = vt.yearsValid;
   const selfUseOk = selfUse && yrs >= 6;
   const bracket = bracketOf(yrs);
   const holding = bracket.key;
@@ -411,41 +522,17 @@ function Calculator() {
       loss: false,
       invalid: true
     };
-    const income = S - B - F - LG;
-    if (income <= 0) {
-      return {
-        income,
-        taxable: 0,
-        rate: 0,
-        tax: 0,
-        refund: 0,
-        final: 0,
-        loss: true
-      };
-    }
-    let taxable, rate, tax;
-    if (selfUseOk) {
-      taxable = Math.max(0, income - SELF_USE_EXEMPT);
-      rate = SELF_USE_RATE;
-      tax = taxable * rate / 100;
-    } else {
-      taxable = income;
-      rate = bracket.rate;
-      tax = taxable * rate / 100;
-    }
-    const ratio = repurchaseOk ? Math.min(1, NP / S) : 0;
-    const refund = tax * ratio;
-    return {
-      income,
-      taxable,
-      rate,
-      tax,
-      refund,
-      ratio,
-      final: tax - refund,
-      loss: false
-    };
-  }, [inputOk, S, B, F, LG, selfUseOk, repurchaseOk, NP, bracket]);
+    return computeTax({
+      sell: S,
+      buy: B,
+      fee: F,
+      landGain: LG,
+      years: YR,
+      selfUse,
+      repurchase: repurchaseOk,
+      newPrice: NP
+    });
+  }, [inputOk, S, B, F, LG, YR, selfUse, repurchaseOk, NP]);
   const next = useMemo(() => {
     if (!inputOk || selfUseOk || bracket.upTo === Infinity) return null;
     const i = BRACKETS.indexOf(bracket);
@@ -512,7 +599,7 @@ function Calculator() {
     className: "bg-paper border border-line rounded-sm px-4 py-3"
   }, React.createElement("span", {
     className: "font-mono text-[12px] text-inkFaint"
-  }, "\u6301\u6709 ", fmtW(yrs), " \u5E74\u3000\u843D\u5728"), React.createElement("span", {
+  }, "\u6301\u6709 ", fmtNum(yrs), " \u5E74\u3000\u843D\u5728"), React.createElement("span", {
     className: "block text-[15px] mt-1"
   }, bracket.label, "\u3000", React.createElement("strong", {
     className: "font-semibold text-orangeDeep"
@@ -520,11 +607,11 @@ function Calculator() {
     className: "block text-[13px] text-inkSoft mt-2 leading-relaxed"
   }, next.months === 0 ? React.createElement(React.Fragment, null, "\u7D1A\u8DDD\u662F\u300C\u8D85\u904E\u300D\u624D\u8DE8\uFF0C", React.createElement("strong", {
     className: "font-semibold text-ink"
-  }, "\u53EA\u8981\u6301\u6709\u8D85\u904E ", fmtW(next.at), " \u5E74"), "\u5C31\u964D\u5230 ", next.rate, "%") : React.createElement(React.Fragment, null, "\u518D\u6301\u6709 ", React.createElement("strong", {
+  }, "\u53EA\u8981\u6301\u6709\u8D85\u904E ", fmtNum(next.at), " \u5E74"), "\u5C31\u964D\u5230 ", next.rate, "%") : React.createElement(React.Fragment, null, "\u518D\u6301\u6709 ", React.createElement("strong", {
     className: "font-semibold text-ink"
-  }, next.months, " \u500B\u6708"), "\uFF08\u8D85\u904E ", fmtW(next.at), " \u5E74\uFF09\u5C31\u964D\u5230 ", next.rate, "%"), next.saving > 0 && React.createElement(React.Fragment, null, "\uFF0C\u4EE5\u76EE\u524D\u7684\u8AB2\u7A05\u6240\u5F97\u4F30\u7B97\uFF0C\u7A05\u984D\u5C11 ", React.createElement("strong", {
+  }, next.months, " \u500B\u6708"), "\uFF08\u8D85\u904E ", fmtNum(next.at), " \u5E74\uFF09\u5C31\u964D\u5230 ", next.rate, "%"), next.saving > 0 && React.createElement(React.Fragment, null, "\uFF0C\u4EE5\u76EE\u524D\u7684\u8AB2\u7A05\u6240\u5F97\u4F30\u7B97\uFF0C\u7A05\u984D\u5C11 ", React.createElement("strong", {
     className: "font-semibold text-orangeDeep"
-  }, fmtW(next.saving), " \u842C")), "\u3002"))), React.createElement("div", {
+  }, fmtMoney(next.saving))), "\u3002"))), React.createElement("div", {
     className: "bg-surface border border-line rounded-sm p-7 space-y-5"
   }, React.createElement("div", {
     className: "font-mono text-[12px] tracking-[0.18em] text-orangeDeep uppercase"
@@ -537,7 +624,7 @@ function Calculator() {
     className: "mt-0.5"
   }), React.createElement("span", null, React.createElement("span", {
     className: "block text-[15px] leading-snug"
-  }, "\u7B26\u5408\u81EA\u4F4F\u623F\u5730\u512A\u60E0", selfUse && yrs < 6 && React.createElement("span", {
+  }, "\u7B26\u5408\u81EA\u4F4F\u623F\u5730\u512A\u60E0", selfUse && yearsValid && yrs < 6 && React.createElement("span", {
     className: "block font-mono text-[12px] text-fail mt-1"
   }, "\u6301\u6709\u5E74\u6578\u672A\u6EFF 6 \u5E74\uFF0C\u4E0D\u7B26\u5408\u81EA\u4F4F\u512A\u60E0\uFF0C\u8A66\u7B97\u5DF2\u6539\u7528\u4E00\u822C\u7A05\u7387")), React.createElement("span", {
     className: "block text-[13px] text-inkFaint mt-1 leading-relaxed"
@@ -579,7 +666,7 @@ function Calculator() {
     className: "display text-[22px] mb-3"
   }, "\u672C\u6B21\u4EA4\u6613\u7121\u61C9\u7D0D\u7A05\u984D"), React.createElement("p", {
     className: "text-[15px] text-inkSoft leading-[1.9]"
-  }, r.income < 0 ? `交易損失 ${fmtW(-r.income)} 萬元（課稅所得為負），不需繳納房地合一稅。` : "課稅所得為 0，未產生所得，因此不需繳納房地合一稅。"), React.createElement("p", {
+  }, r.income < 0 ? `交易損失 ${fmtMoney(-r.income)}（課稅所得為負），不需繳納房地合一稅。` : "課稅所得為 0，未產生所得，因此不需繳納房地合一稅。"), React.createElement("p", {
     className: "text-[15px] text-orangeDeep leading-[1.9] mt-4 pt-4 border-t border-line"
   }, "\u5373\u4F7F\u8CE0\u9322\u8CE3\uFF0C\u4ECD\u9808\u5728\u6240\u6709\u6B0A\u79FB\u8F49\u767B\u8A18\u65E5\u6B21\u65E5\u8D77 30 \u65E5\u5167\u5B8C\u6210\u7533\u5831\u3002 \u672A\u7533\u5831\u6703\u88AB\u8655 3,000 \u5143\u81F3 3 \u842C\u5143\u7F70\u9370\u3002")) : React.createElement(React.Fragment, null, React.createElement("div", {
     className: "bg-surface border border-line rounded-sm p-7"
@@ -587,9 +674,9 @@ function Calculator() {
     className: "font-mono text-[12px] tracking-wider text-inkFaint mb-1"
   }, r.refund > 0 ? "重購退稅後實際負擔" : "應納稅額"), React.createElement("div", {
     className: "font-mono text-[40px] font-semibold text-orangeDeep leading-none"
-  }, fmtW(r.final), React.createElement("span", {
+  }, fmtMoneyParts(r.final)[0], React.createElement("span", {
     className: "text-[15px] font-normal text-inkSoft ml-2"
-  }, "\u842C\u5143")), React.createElement("div", {
+  }, fmtMoneyParts(r.final)[1])), React.createElement("div", {
     className: "font-mono text-[13px] text-inkSoft mt-2"
   }, "\u9069\u7528\u7A05\u7387 ", r.rate, "%", selfUseOk && "・自住優惠"), selfUseOk && r.tax === 0 && React.createElement("p", {
     className: "text-[14px] text-inkSoft leading-[1.85] mt-3"
@@ -601,39 +688,39 @@ function Calculator() {
     className: "font-mono text-[12px] tracking-[0.18em] text-orangeDeep uppercase mb-4"
   }, "\u8A08\u7B97\u904E\u7A0B"), React.createElement(Row, {
     label: "\u8CE3\u51FA\u6210\u4EA4\u7E3D\u50F9",
-    value: `${fmtW(S)} 萬`
+    value: fmtMoney(toYuan(S))
   }), React.createElement(Row, {
     label: "\u6E1B\uFF1A\u53D6\u5F97\u6210\u672C",
-    value: `− ${fmtW(B)} 萬`
+    value: `− ${fmtMoney(toYuan(B))}`
   }), React.createElement(Row, {
     label: "\u6E1B\uFF1A\u5FC5\u8981\u8CBB\u7528",
-    value: `− ${fmtW(F)} 萬`
+    value: `− ${fmtMoney(toYuan(F))}`
   }), React.createElement(Row, {
     label: "\u6E1B\uFF1A\u4F9D\u6CD5\u53EF\u6E1B\u9664\u7684\u571F\u5730\u6F32\u50F9\u7E3D\u6578\u984D",
-    value: `− ${fmtW(LG)} 萬`
+    value: `− ${fmtMoney(toYuan(LG))}`
   }), React.createElement(Row, {
     label: "\u8AB2\u7A05\u6240\u5F97",
-    value: `${fmtW(r.income)} 萬`,
+    value: fmtMoney(r.income),
     strong: true
   }), selfUseOk && React.createElement(Row, {
     label: "\u6E1B\uFF1A\u81EA\u4F4F\u514D\u7A05\u984D",
-    value: `− ${fmtW(Math.min(r.income, SELF_USE_EXEMPT))} 萬`,
+    value: `− ${fmtMoney(Math.min(r.income, SELF_USE_EXEMPT_YUAN))}`,
     note: "\u81EA\u4F4F\u623F\u5730\u512A\u60E0\uFF0C\u8AB2\u7A05\u6240\u5F97 400 \u842C\u5143\u4EE5\u4E0B\u514D\u7A05"
   }), React.createElement(Row, {
     label: "\u8AB2\u7A05\u57FA\u790E",
-    value: `${fmtW(r.taxable)} 萬`
+    value: fmtMoney(r.taxable)
   }), React.createElement(Row, {
     label: `乘：適用稅率 ${r.rate}%`,
-    value: `${fmtW(r.tax)} 萬`,
+    value: fmtMoney(r.tax),
     strong: true,
     note: selfUseOk ? "超過免稅額部分適用 10% 優惠稅率" : `持有${bracket.label}`
   }), r.refund > 0 && React.createElement(React.Fragment, null, React.createElement(Row, {
     label: "\u6E1B\uFF1A\u91CD\u8CFC\u9000\u7A05",
-    value: `− ${fmtW(r.refund)} 萬`,
-    note: `退還比例 ${(r.ratio * 100).toFixed(1)}%（重購 ${fmtW(NP)} 萬 ÷ 出售 ${fmtW(S)} 萬）`
+    value: `− ${fmtMoney(r.refund)}`,
+    note: `退還比例 ${(r.ratio * 100).toFixed(1)}%（重購 ${fmtMoney(toYuan(NP))} ÷ 出售 ${fmtMoney(toYuan(S))}）`
   }), React.createElement(Row, {
     label: "\u5BE6\u969B\u8CA0\u64D4",
-    value: `${fmtW(r.final)} 萬`,
+    value: fmtMoney(r.final),
     strong: true
   }))), React.createElement("div", {
     className: "bg-surface border border-line rounded-sm p-7"
@@ -641,7 +728,7 @@ function Calculator() {
     className: "font-mono text-[12px] tracking-[0.18em] text-orangeDeep uppercase mb-1"
   }, "\u4E0D\u540C\u6301\u6709\u671F\u9593\u6BD4\u8F03"), React.createElement("p", {
     className: "text-[14px] text-inkSoft leading-[1.8] mb-5"
-  }, "\u540C\u6A23\u7684\u8AB2\u7A05\u6240\u5F97 ", fmtW(r.income), " \u842C\u5143\uFF0C\u56DB\u500B\u7D1A\u8DDD\u7684\u7A05\u984D\u5DEE\u8DDD\u5982\u4E0B\u3002 \u76EE\u524D\u7684\u6301\u6709\u5E74\u6578\u843D\u5728", React.createElement("strong", {
+  }, "\u540C\u6A23\u7684\u8AB2\u7A05\u6240\u5F97 ", fmtMoney(r.income), "\uFF0C\u56DB\u500B\u7D1A\u8DDD\u7684\u7A05\u984D\u5DEE\u8DDD\u5982\u4E0B\u3002 \u76EE\u524D\u7684\u6301\u6709\u5E74\u6578\u843D\u5728", React.createElement("strong", {
     className: "font-medium text-ink"
   }, bracket.label), "\u3002"), React.createElement("table", {
     className: "w-full text-[15px]"
@@ -664,7 +751,7 @@ function Calculator() {
     className: "py-3 text-right font-mono text-inkSoft"
   }, b.rate, "%"), React.createElement("td", {
     className: "py-3 text-right font-mono"
-  }, fmtW(r.income * b.rate / 100), " \u842C"))), React.createElement("tr", {
+  }, fmtMoney(r.income * b.rate / 100)))), React.createElement("tr", {
     className: `border-t-2 border-ink ${selfUseOk ? "bg-tint" : ""}`
   }, React.createElement("td", {
     className: "py-3"
@@ -674,7 +761,7 @@ function Calculator() {
     className: "py-3 text-right font-mono text-inkSoft"
   }, "10%"), React.createElement("td", {
     className: "py-3 text-right font-mono text-pass"
-  }, fmtW(Math.max(0, r.income - SELF_USE_EXEMPT) * SELF_USE_RATE / 100), " \u842C"))))), React.createElement("div", {
+  }, fmtMoney(Math.max(0, r.income - SELF_USE_EXEMPT_YUAN) * SELF_USE_RATE / 100)))))), React.createElement("div", {
     className: "bg-paper border border-line rounded-sm p-7"
   }, React.createElement("div", {
     className: "display text-[19px] mb-2"
