@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T09:39:34.439Z",
+  "updatedAt": "2026-12-22T03:39:13.500Z",
   "deals": {
     "meishu-baitiane": [
       {
@@ -52,6 +52,42 @@
         "built": "2023-09-20",
         "use": "",
         "addr": "高雄市鼓山區美術東四路６９６號二十樓之６",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
+        "date": "2026-09-19",
+        "floor": "二十四層",
+        "totalFloor": "二十四層",
+        "ping": 38.28,
+        "unitPrice": 37.3,
+        "totalPrice": 1428,
+        "layout": "2房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2023-09-20",
+        "use": "",
+        "addr": "高雄市鼓山區美術東四路６９２號二十四樓之５",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
+        "date": "2026-09-11",
+        "floor": "十六層",
+        "totalFloor": "二十四層",
+        "ping": 52.71,
+        "unitPrice": 39,
+        "totalPrice": 2056,
+        "layout": "2房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2023-09-20",
+        "use": "",
+        "addr": "高雄市鼓山區美術東四路６９６號十六樓之９",
         "project": "",
         "unit": "",
         "note": ""
@@ -10353,40 +10389,6 @@
         "project": "美術白天鵝",
         "unit": "",
         "note": ""
-      },
-      {
-        "date": "2020-10-05",
-        "floor": "一層",
-        "totalFloor": "24",
-        "ping": 91.74,
-        "unitPrice": 67.9,
-        "totalPrice": 5950,
-        "layout": "0房0廳0衛",
-        "parking": "坡道平面",
-        "parkingPrice": 150,
-        "kind": "預售",
-        "use": "店面",
-        "addr": "高雄市鼓山區美術東四路700號旁S1-01F",
-        "project": "美術白天鵝",
-        "unit": "",
-        "note": ""
-      },
-      {
-        "date": "2020-10-04",
-        "floor": "十六層",
-        "totalFloor": "24",
-        "ping": 38.69,
-        "unitPrice": 28,
-        "totalPrice": 1102,
-        "layout": "0房0廳0衛",
-        "parking": "坡道平面",
-        "parkingPrice": 195,
-        "kind": "預售",
-        "use": "",
-        "addr": "高雄市鼓山區美術東四路700號旁E1-16F",
-        "project": "美術白天鵝",
-        "unit": "",
-        "note": ""
       }
     ],
     "meishu-1hao-yuan": [
@@ -10453,7 +10455,7 @@
         "parkingPrice": 390,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路及美術東二路交叉路口",
+        "addr": "高雄市鼓山區美術東二路３６２號二十九樓",
         "project": "美術1號院",
         "unit": "A棟5號",
         "note": ""
@@ -10555,7 +10557,7 @@
         "parkingPrice": 390,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路及美術東二路交叉路口",
+        "addr": "高雄市鼓山區美術東二路３６２號二十樓",
         "project": "美術1號院",
         "unit": "A棟5號",
         "note": ""
@@ -11041,6 +11043,25 @@
         "note": ""
       },
       {
+        "date": "2023-12-14",
+        "floor": "二十五層",
+        "totalFloor": "三十三層",
+        "ping": 96.91,
+        "unitPrice": 48.5,
+        "totalPrice": 4258,
+        "layout": "4房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": 370,
+        "kind": "預售",
+        "built": "2026-08-03",
+        "use": "",
+        "addr": "高雄市鼓山區美術東二路３６０號二十五樓",
+        "project": "",
+        "unit": "",
+        "note": "另加購車位預售屋、或土地及建物分件登記案件；",
+        "transfer": true
+      },
+      {
         "date": "2023-12-09",
         "floor": "二十五層",
         "totalFloor": "33",
@@ -11358,7 +11379,7 @@
         "parkingPrice": 195,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路A3棟9樓",
+        "addr": "高雄市鼓山區美術東二路３６０號九樓",
         "project": "美術1?院",
         "unit": "A棟3號",
         "note": ""
@@ -11426,7 +11447,7 @@
         "parkingPrice": 340,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路A7棟17樓",
+        "addr": "高雄市鼓山區美術東二路３６８號十七樓",
         "project": "美術1?院",
         "unit": "A棟7號",
         "note": ""
@@ -12038,7 +12059,7 @@
         "parkingPrice": 370,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路A7棟7樓",
+        "addr": "高雄市鼓山區美術東二路３６８號七樓",
         "project": "美術1?院",
         "unit": "A棟7號",
         "note": ""
@@ -12771,7 +12792,7 @@
         "parkingPrice": 90,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路C10棟10樓",
+        "addr": "高雄市鼓山區美術東二路３９０之２號十樓",
         "project": "美術1?院",
         "unit": "C棟10號",
         "note": ""
@@ -12924,7 +12945,7 @@
         "parkingPrice": 165,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路C8棟13樓",
+        "addr": "高雄市鼓山區美術東二路３９０號十三樓",
         "project": "美術1?院",
         "unit": "C棟8號",
         "note": ""
@@ -13434,7 +13455,7 @@
         "parkingPrice": 155,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路B10棟14樓",
+        "addr": "高雄市鼓山區美術東二路３８０號十四樓",
         "project": "美術1?院",
         "unit": "B棟10號",
         "note": ""
@@ -13723,7 +13744,7 @@
         "parkingPrice": 175,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路B8棟7樓",
+        "addr": "高雄市鼓山區美術東二路３７８號七樓",
         "project": "美術1?院",
         "unit": "B棟8號",
         "note": ""
@@ -13978,7 +13999,7 @@
         "parkingPrice": 175,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路C9棟30樓",
+        "addr": "高雄市鼓山區美術東二路３９０之１號三十樓",
         "project": "美術1?院",
         "unit": "C棟9號",
         "note": ""
@@ -14080,7 +14101,7 @@
         "parkingPrice": 175,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路B10棟30樓",
+        "addr": "高雄市鼓山區美術東二路３８０號三十樓",
         "project": "美術1?院",
         "unit": "B棟10號",
         "note": ""
@@ -14760,7 +14781,7 @@
         "parkingPrice": null,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路C11棟14樓",
+        "addr": "高雄市鼓山區美術東二路３９０之３號十四樓",
         "project": "美術1?院",
         "unit": "C棟11號",
         "note": ""
@@ -14998,7 +15019,7 @@
         "parkingPrice": 155,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路C9棟9樓",
+        "addr": "高雄市鼓山區美術東二路３９０之１號九樓",
         "project": "美術1?院",
         "unit": "C棟9號",
         "note": ""
@@ -15083,7 +15104,7 @@
         "parkingPrice": 165,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路C3棟18樓",
+        "addr": "高雄市鼓山區美術東二路３８６之２號十八樓",
         "project": "美術1?院",
         "unit": "C棟3號",
         "note": ""
@@ -15644,7 +15665,7 @@
         "parkingPrice": 165,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路B8棟5樓",
+        "addr": "高雄市鼓山區美術東二路３７８號五樓",
         "project": "美術1?院",
         "unit": "B棟8號",
         "note": ""
@@ -15780,7 +15801,7 @@
         "parkingPrice": 165,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路B1棟8樓",
+        "addr": "高雄市鼓山區美術東二路３７０號八樓",
         "project": "美術1?院",
         "unit": "B棟1號",
         "note": ""
@@ -15831,7 +15852,7 @@
         "parkingPrice": 155,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路B12棟29樓",
+        "addr": "高雄市鼓山區美術東二路３８２號二十九樓",
         "project": "美術1?院",
         "unit": "B棟12號",
         "note": ""
@@ -16426,7 +16447,7 @@
         "parkingPrice": null,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路C5棟9樓",
+        "addr": "高雄市鼓山區美術東二路３８８號九樓",
         "project": "美術1?院",
         "unit": "C棟5號",
         "note": ""
@@ -17174,7 +17195,7 @@
         "parkingPrice": 155,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路B10棟10樓",
+        "addr": "高雄市鼓山區美術東二路３８０號十樓",
         "project": "美術1?院",
         "unit": "B棟10號",
         "note": ""
@@ -17378,7 +17399,7 @@
         "parkingPrice": 165,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路B3棟27樓",
+        "addr": "高雄市鼓山區美術東二路３７２號二十七樓",
         "project": "美術1?院",
         "unit": "B棟3號",
         "note": ""
@@ -17956,7 +17977,7 @@
         "parkingPrice": 165,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路B10棟4樓",
+        "addr": "高雄市鼓山區美術東二路３８０號四樓",
         "project": "美術1?院",
         "unit": "B棟10號",
         "note": ""
@@ -18347,7 +18368,7 @@
         "parkingPrice": 175,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路B9棟18樓",
+        "addr": "高雄市鼓山區美術東二路３７８之１號十八樓",
         "project": "美術1?院",
         "unit": "B棟9號",
         "note": ""
@@ -18551,7 +18572,7 @@
         "parkingPrice": 90,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路B13棟14樓",
+        "addr": "高雄市鼓山區美術東二路３８２之１號十四樓",
         "project": "美術1?院",
         "unit": "B棟13號",
         "note": ""
@@ -19097,7 +19118,7 @@
         "parkingPrice": 165,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路B8棟19樓",
+        "addr": "高雄市鼓山區美術東二路３７８號十九樓",
         "project": "美術1?院",
         "unit": "B棟8號",
         "note": ""
@@ -19675,7 +19696,7 @@
         "parkingPrice": null,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路C6棟26樓",
+        "addr": "高雄市鼓山區美術東二路３８８之１號二十六樓",
         "project": "美術1?院",
         "unit": "C棟6號",
         "note": ""
@@ -19743,7 +19764,7 @@
         "parkingPrice": null,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路B5棟23樓",
+        "addr": "高雄市鼓山區美術東二路３７２之１號二十三樓",
         "project": "美術1?院",
         "unit": "B棟5號",
         "note": ""
@@ -20151,7 +20172,7 @@
         "parkingPrice": null,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路C5棟6樓",
+        "addr": "高雄市鼓山區美術東二路３８８號六樓",
         "project": "美術1?院",
         "unit": "C棟5號",
         "note": ""
@@ -20321,7 +20342,7 @@
         "parkingPrice": null,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區明誠四路C2棟12樓",
+        "addr": "高雄市鼓山區美術東二路３８６之１號十二樓",
         "project": "美術1?院",
         "unit": "C棟2號",
         "note": ""
@@ -20589,23 +20610,6 @@
         "kind": "預售",
         "use": "",
         "addr": "高雄市鼓山區美術東二路３８２號十一樓",
-        "project": "美術1?院",
-        "unit": "B棟12號",
-        "note": ""
-      },
-      {
-        "date": "2021-10-04",
-        "floor": "九層",
-        "totalFloor": "33",
-        "ping": 34.4,
-        "unitPrice": 37,
-        "totalPrice": 1165,
-        "layout": "2房2廳1衛",
-        "parking": "坡道平面",
-        "parkingPrice": 155,
-        "kind": "預售",
-        "use": "",
-        "addr": "高雄市鼓山區明誠四路B12棟9樓",
         "project": "美術1?院",
         "unit": "B棟12號",
         "note": ""
@@ -29585,6 +29589,24 @@
       }
     ],
     "meishu-dongshijie": [
+      {
+        "date": "2026-10-28",
+        "floor": "三層",
+        "totalFloor": "十五層",
+        "ping": 48.46,
+        "unitPrice": 22.8,
+        "totalPrice": 1105,
+        "layout": "4房2廳2衛",
+        "parking": "坡道機械",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2006-08-25",
+        "use": "",
+        "addr": "高雄市鼓山區美術東四路３０５號三樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2026-01-15",
         "floor": "十一層",
@@ -48301,7 +48323,7 @@
         "parkingPrice": 230,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術東四路４１號八樓之１",
+        "addr": "高雄市鼓山區美術東四路",
         "project": "惟美術",
         "unit": "B10棟0號",
         "note": ""
@@ -48335,7 +48357,7 @@
         "parkingPrice": 230,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術東四路３９號九樓之１",
+        "addr": "高雄市鼓山區美術東四路",
         "project": "惟美術",
         "unit": "B8棟0號",
         "note": ""
@@ -48352,7 +48374,7 @@
         "parkingPrice": 250,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術東四路４１號九樓",
+        "addr": "高雄市鼓山區美術東四路",
         "project": "惟美術",
         "unit": "B9棟0號",
         "note": ""
@@ -48369,7 +48391,7 @@
         "parkingPrice": 250,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術東四路４１號十樓",
+        "addr": "高雄市鼓山區美術東四路",
         "project": "惟美術",
         "unit": "B9棟0號",
         "note": ""
@@ -48386,7 +48408,7 @@
         "parkingPrice": 230,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術東四路４１號十五樓之２",
+        "addr": "高雄市鼓山區美術東四路",
         "project": "惟美術",
         "unit": "B11棟0號",
         "note": ""
@@ -48403,7 +48425,7 @@
         "parkingPrice": 220,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術東四路４１號十樓之１",
+        "addr": "高雄市鼓山區美術東四路",
         "project": "惟美術",
         "unit": "B10棟0號",
         "note": ""
@@ -48420,7 +48442,7 @@
         "parkingPrice": 220,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術東四路３１號十五樓之１",
+        "addr": "高雄市鼓山區美術東四路",
         "project": "惟美術",
         "unit": "A8棟0號",
         "note": ""
@@ -50236,7 +50258,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區馬卡道路７２號三樓",
+        "addr": "高雄市鼓山區馬卡道路",
         "project": "御之苑",
         "unit": "B3棟03號",
         "note": ""
@@ -52791,6 +52813,24 @@
       }
     ],
     "meiting-yuan": [
+      {
+        "date": "2026-11-10",
+        "floor": "二十五層",
+        "totalFloor": "二十九層",
+        "ping": 55.85,
+        "unitPrice": 50.4,
+        "totalPrice": 2496,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": 260,
+        "kind": "成屋",
+        "built": "2023-03-21",
+        "use": "",
+        "addr": "高雄市鼓山區美術東六街１６３號二十五樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2026-09-04",
         "floor": "十六層",
@@ -127374,7 +127414,7 @@
         "parkingPrice": 510,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７５號二十樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A5棟20號",
         "note": ""
@@ -127391,7 +127431,7 @@
         "parkingPrice": 510,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７５號二十二樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A5棟22號",
         "note": ""
@@ -127427,7 +127467,7 @@
         "parkingPrice": null,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２６９號二十五樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A1棟25號",
         "note": ""
@@ -127444,7 +127484,7 @@
         "parkingPrice": 170,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號二十三樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟23號",
         "note": ""
@@ -127531,7 +127571,7 @@
         "parkingPrice": null,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２６９號二十三樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A1棟23號",
         "note": ""
@@ -127618,7 +127658,7 @@
         "parkingPrice": 210,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２６９號七樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A1棟07號",
         "note": ""
@@ -127720,7 +127760,7 @@
         "parkingPrice": 210,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２６９號十一樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A1棟11號",
         "note": ""
@@ -127737,7 +127777,7 @@
         "parkingPrice": 260,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２６９號二十樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A1棟20號",
         "note": ""
@@ -127788,7 +127828,7 @@
         "parkingPrice": 210,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２６９號六樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A1棟06號",
         "note": ""
@@ -127822,7 +127862,7 @@
         "parkingPrice": 240,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２６９號九樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A1棟09號",
         "note": ""
@@ -127890,7 +127930,7 @@
         "parkingPrice": 260,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７１號十四樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A2棟14號",
         "note": ""
@@ -127907,7 +127947,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７５號三樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A5棟03號",
         "note": ""
@@ -127958,7 +127998,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號九樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟09號",
         "note": ""
@@ -127975,7 +128015,7 @@
         "parkingPrice": 240,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號二十二樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟22號",
         "note": ""
@@ -127992,7 +128032,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號五樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟05號",
         "note": ""
@@ -128098,7 +128138,7 @@
         "parkingPrice": 210,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號二十樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟20號",
         "note": ""
@@ -128132,7 +128172,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號十五樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟15號",
         "note": ""
@@ -128185,7 +128225,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號十六樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟16號",
         "note": ""
@@ -128253,7 +128293,7 @@
         "parkingPrice": 240,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號二十四樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟24號",
         "note": ""
@@ -128270,7 +128310,7 @@
         "parkingPrice": null,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２６９號二十四樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A1棟24號",
         "note": ""
@@ -128287,7 +128327,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號七樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟7號",
         "note": ""
@@ -128478,7 +128518,7 @@
         "parkingPrice": 240,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２６９號二十一樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A1棟21號",
         "note": ""
@@ -128514,7 +128554,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號十七樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟17號",
         "note": ""
@@ -128531,7 +128571,7 @@
         "parkingPrice": 210,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號二十一樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟21號",
         "note": ""
@@ -128565,7 +128605,7 @@
         "parkingPrice": 260,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２６９號十八樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A1棟18號",
         "note": ""
@@ -128582,7 +128622,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號四樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟04號",
         "note": ""
@@ -128599,7 +128639,7 @@
         "parkingPrice": 210,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號十八樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟18號",
         "note": ""
@@ -128616,7 +128656,7 @@
         "parkingPrice": 260,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２６９號十九樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A1棟19號",
         "note": ""
@@ -128701,7 +128741,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號八樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟08號",
         "note": ""
@@ -128735,7 +128775,7 @@
         "parkingPrice": 260,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２６９號十七樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A1棟17號",
         "note": ""
@@ -128752,7 +128792,7 @@
         "parkingPrice": 520,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７１號八樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A2棟08號",
         "note": ""
@@ -128820,7 +128860,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號十二樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟12號",
         "note": ""
@@ -128854,7 +128894,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號三樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟03號",
         "note": ""
@@ -128871,7 +128911,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號十九樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟19號",
         "note": ""
@@ -128888,7 +128928,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號十一樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟11號",
         "note": ""
@@ -128905,7 +128945,7 @@
         "parkingPrice": 190,
         "kind": "預售",
         "use": "",
-        "addr": "高雄市鼓山區美術南三路２７３號十樓",
+        "addr": "高雄市鼓山區美術南三路",
         "project": "仰德美術館",
         "unit": "A3棟10號",
         "note": ""
@@ -169110,6 +169150,24 @@
     ],
     "shang-meishu": [
       {
+        "date": "2026-10-17",
+        "floor": "二層",
+        "totalFloor": "十五層",
+        "ping": 44.01,
+        "unitPrice": 44.1,
+        "totalPrice": 1942,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2021-06-30",
+        "use": "",
+        "addr": "高雄市三民區德興街２５號二樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2026-06-28",
         "floor": "十三層",
         "totalFloor": "十五層",
@@ -184475,6 +184533,24 @@
     ],
     "heye-xue": [
       {
+        "date": "2026-11-01",
+        "floor": "八層",
+        "totalFloor": "十五層",
+        "ping": 32.03,
+        "unitPrice": 40.6,
+        "totalPrice": 1115,
+        "layout": "2房2廳1衛",
+        "parking": "坡道平面",
+        "parkingPrice": 220,
+        "kind": "成屋",
+        "built": "2025-10-14",
+        "use": "",
+        "addr": "高雄市三民區熱河三街４０之１號八樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2026-10-17",
         "floor": "六層",
         "totalFloor": "十五層",
@@ -191416,6 +191492,24 @@
       }
     ],
     "yongxin-qile": [
+      {
+        "date": "2026-10-23",
+        "floor": "四層",
+        "totalFloor": "二十二層",
+        "ping": 23.39,
+        "unitPrice": 42.2,
+        "totalPrice": 988,
+        "layout": "2房2廳1衛",
+        "parking": "",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2024-12-02",
+        "use": "",
+        "addr": "高雄市三民區德勝街１７號四樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2026-09-13",
         "floor": "十九層",
@@ -203927,6 +204021,24 @@
       }
     ],
     "jingyan": [
+      {
+        "date": "2026-10-09",
+        "floor": "十五層",
+        "totalFloor": "二十八層",
+        "ping": 96.1,
+        "unitPrice": 42.1,
+        "totalPrice": 4050,
+        "layout": "3房2廳3衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2014-07-04",
+        "use": "",
+        "addr": "高雄市左營區新榮街８３號十五樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2026-04-20",
         "floor": "四層",
@@ -234810,6 +234922,24 @@
       }
     ],
     "zuishangjing": [
+      {
+        "date": "2026-10-17",
+        "floor": "六層",
+        "totalFloor": "十四層",
+        "ping": 38.31,
+        "unitPrice": 40.7,
+        "totalPrice": 1560,
+        "layout": "3房1廳2衛",
+        "parking": "坡道機械",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2006-02-03",
+        "use": "",
+        "addr": "高雄市鼓山區龍德路３６１號六樓",
+        "project": "",
+        "unit": "",
+        "note": "陽臺外推；"
+      },
       {
         "date": "2026-07-20",
         "floor": "八層",
@@ -279323,6 +279453,24 @@
       }
     ],
     "bolanjia": [
+      {
+        "date": "2026-09-13",
+        "floor": "九層",
+        "totalFloor": "十三層",
+        "ping": 10.32,
+        "unitPrice": 30.5,
+        "totalPrice": 315,
+        "layout": "1房0廳1衛",
+        "parking": "",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "1994-09-15",
+        "use": "",
+        "addr": "高雄市鼓山區博愛二路３４３號九樓之１０",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2026-07-02",
         "floor": "十層",
@@ -339690,6 +339838,24 @@
     ],
     "xieyang-xinye": [
       {
+        "date": "2026-10-12",
+        "floor": "五層",
+        "totalFloor": "十五層",
+        "ping": 78.69,
+        "unitPrice": 43,
+        "totalPrice": 3123,
+        "layout": "4房2廳3衛",
+        "parking": "坡道平面",
+        "parkingPrice": 460,
+        "kind": "成屋",
+        "built": "2025-09-12",
+        "use": "",
+        "addr": "高雄市三民區德旺街２９０號五樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2026-09-12",
         "floor": "六層",
         "totalFloor": "十五層",
@@ -361063,6 +361229,24 @@
     ],
     "jingdian": [
       {
+        "date": "2026-10-12",
+        "floor": "二層",
+        "totalFloor": "十五層",
+        "ping": 22.77,
+        "unitPrice": 39.5,
+        "totalPrice": 900,
+        "layout": "2房1廳1衛",
+        "parking": "",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2006-08-23",
+        "use": "",
+        "addr": "高雄市鼓山區明誠三路４３９號二樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2025-12-17",
         "floor": "十四層",
         "totalFloor": "十五層",
@@ -370653,6 +370837,24 @@
     ],
     "yangsen": [
       {
+        "date": "2026-07-27",
+        "floor": "十二層",
+        "totalFloor": "二十八層",
+        "ping": 63.81,
+        "unitPrice": 40.9,
+        "totalPrice": 2608,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2012-04-11",
+        "use": "",
+        "addr": "高雄市鼓山區馬卡道路３９１號十二樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2025-09-08",
         "floor": "十三層",
         "totalFloor": "二十八層",
@@ -375246,6 +375448,24 @@
       }
     ],
     "yue-meishu": [
+      {
+        "date": "2026-08-22",
+        "floor": "四層",
+        "totalFloor": "十九層",
+        "ping": 43.24,
+        "unitPrice": 31.5,
+        "totalPrice": 1360,
+        "layout": "3房2廳2衛",
+        "parking": "",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2006-05-25",
+        "use": "",
+        "addr": "高雄市鼓山區美術北一街９號四樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2026-04-17",
         "floor": "十六層",
@@ -415639,6 +415859,24 @@
     ],
     "yipinyuan": [
       {
+        "date": "2026-08-12",
+        "floor": "四層",
+        "totalFloor": "二十八層",
+        "ping": 100.08,
+        "unitPrice": 36.5,
+        "totalPrice": 3650,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2012-04-19",
+        "use": "",
+        "addr": "高雄市鼓山區美術北三路９６號四樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2026-01-14",
         "floor": "二十五層",
         "totalFloor": "二十八層",
@@ -420090,6 +420328,24 @@
       }
     ],
     "meishu-gaofenghui": [
+      {
+        "date": "2026-09-28",
+        "floor": "十五層",
+        "totalFloor": "二十九層",
+        "ping": 114.7,
+        "unitPrice": 43.6,
+        "totalPrice": 5000,
+        "layout": "3房2廳2衛",
+        "parking": "坡道平面",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2014-12-12",
+        "use": "",
+        "addr": "高雄市鼓山區龍水二路３２號十五樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2026-05-23",
         "floor": "二十五層",
@@ -458092,6 +458348,24 @@
         "note": ""
       },
       {
+        "date": "2026-06-06",
+        "floor": "十四層",
+        "totalFloor": "十五層",
+        "ping": 30.68,
+        "unitPrice": 42,
+        "totalPrice": 1288,
+        "layout": "2房2廳1衛",
+        "parking": "坡道機械",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2016-08-26",
+        "use": "",
+        "addr": "高雄市左營區新莊一路１１號十四樓",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
+      {
         "date": "2026-05-08",
         "floor": "十三層",
         "totalFloor": "十五層",
@@ -461180,6 +461454,24 @@
       }
     ],
     "jingcheng-vpark": [
+      {
+        "date": "2026-10-17",
+        "floor": "二層",
+        "totalFloor": "十三層",
+        "ping": 21.36,
+        "unitPrice": 40.3,
+        "totalPrice": 860,
+        "layout": "2房1廳1衛",
+        "parking": "",
+        "parkingPrice": null,
+        "kind": "成屋",
+        "built": "2020-01-10",
+        "use": "",
+        "addr": "高雄市左營區文康路１６號二樓之３",
+        "project": "",
+        "unit": "",
+        "note": ""
+      },
       {
         "date": "2026-09-14",
         "floor": "三層",
