@@ -12,6 +12,8 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkPolicy, loadPolicy } from "./lib/policy-check.mjs";
+import { resolveHref, targetStatus, pageLinks, normalizeRequired } from "./lib/links.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://k7.com.tw/";
@@ -24,8 +26,10 @@ const SKIP_DIRS = /^(node_modules|\.git|\.github|admin|assets|data|scripts|confi
 /* 嚴重度（2026/12/18 建置防護）：
    critical ＝ 會讓使用者看到錯的政策或計算、或主要頁面消失 → 擋下部署
    warning  ＝ SEO 細節、格式、非必要項目 → 只記錄，不擋部署 */
-const CRITICAL = new Set(["SITE-ld", "SITE-faq", "SITE-assets", "SITE-keypages", "SITE-calcembed", "SITE-toolshub", "SITE-webapp",
+const CRITICAL_IDS = new Set(["SITE-ld", "SITE-faq", "SITE-assets", "SITE-keypages", "SITE-calcembed", "SITE-toolshub", "SITE-webapp",
   ...Array.from({ length: 17 }, (_, i) => `OLD${String(i + 1).padStart(2, "0")}`)]);
+/* 2026/12/22：新青安政策答案（CT14-xx）與核心入口必要連結（LINK-CORE-xx）一律是重大錯誤 */
+const CRITICAL = { has: id => CRITICAL_IDS.has(id) || /^CT14-\d+-(VIS|LD)$/.test(id) || /^LINK-CORE-/.test(id) };
 
 export async function runSiteChecksAsync() {
   const out = runSiteChecks();
@@ -45,7 +49,40 @@ export async function runSiteChecksAsync() {
     .map(([t, fn]) => [t, existsSync(path.join(ROOT, `tools/${t}/index.html`)) && readFileSync(path.join(ROOT, `tools/${t}/index.html`), "utf-8").includes(fn)]);
   out.results.push(mk("SITE-calcembed", "建置後健檢", "tools/*/", "三個試算工具頁都內嵌了最新的計算程式",
     emb.map(([t, ok]) => `${t}${ok ? "✓" : "✗"}`).join(" "), emb.every(([, ok]) => ok)));
+
+  /* CT14（2026/12/22）：依「網址＋題目」鎖定答案，畫面與 JSON-LD 分開用政策條件表核對 */
+  const pol = await checkPolicy(loadPolicy(ROOT), pg => existsSync(path.join(ROOT, pg)) ? readFileSync(path.join(ROOT, pg), "utf-8") : null);
+  for (const r of pol) out.results.push({ ...mk(r.id, "文章及FAQ", r.page, `「${r.question}」${r.kind}符合政策條件表`, r.detail, r.pass), input: `${r.page}｜${r.question}｜${r.kind}` });
+
+  out.results.push(...coreLinkChecks());
   return out;
+}
+
+/* 核心入口必要連結（2026/12/22）：tests/required-links.json 列出的連結必須存在、指向正確、目的檔與錨點存在 → 重大錯誤。
+   同一批核心頁面上的其他站內連結（含 https://k7.com.tw/ 開頭的絕對網址）失效 → 警告。 */
+export function coreLinkChecks(root = ROOT) {
+  const cfg = JSON.parse(readFileSync(path.join(root, "tests/required-links.json"), "utf-8"));
+  const res = [];
+  let n = 0;
+  for (const [page, reqs] of Object.entries(cfg.pages)) {
+    n++;
+    const id = `LINK-CORE-${String(n).padStart(2, "0")}`;
+    if (!existsSync(path.join(root, page))) { res.push(mk(id, "核心連結", page, `${page} 存在並含 ${reqs.length} 個必要連結`, "頁面不存在", false)); continue; }
+    const html = readFileSync(path.join(root, page), "utf-8");
+    const links = pageLinks(html).map(h => ({ h, t: resolveHref(page, h) })).filter(x => x.t);
+    const problems = [];
+    for (const r of reqs) {
+      const want = normalizeRequired(r);
+      const hit = links.filter(x => x.t.file === want.file && x.t.anchor === want.anchor);
+      if (!hit.length) { problems.push(`缺少連到 ${r} 的連結`); continue; }
+      const st = targetStatus(root, want);
+      if (st !== "ok") problems.push(`${r}：${st}`);
+    }
+    res.push({ ...mk(id, "核心連結", page, `必要連結 ${reqs.length} 個都存在、目的檔與錨點正確`, problems.length ? problems.join("；") : `${reqs.length} 個全部正確`, !problems.length), input: page });
+    const broken = [...new Set(links.filter(x => targetStatus(root, x.t) !== "ok").map(x => `${x.h}（${targetStatus(root, x.t)}）`))];
+    res.push(mk(`LINK-PAGE-${String(n).padStart(2, "0")}`, "核心連結", page, "核心頁面上其他站內連結有效（延伸閱讀，失效只記警告）", broken.length ? broken.slice(0, 5).join("；") : "0 項", !broken.length));
+  }
+  return res;
 }
 const mk = (id, group, page, expected, actual, pass) =>
   ({ id, group, page, expected, actual: String(actual), status: pass ? "PASS" : "FAIL", severity: CRITICAL.has(id) ? "critical" : "warning" });
@@ -123,8 +160,11 @@ export function runSiteChecks() {
     const dir = path.dirname(f);
     for (const m of h.matchAll(/<a\s[^>]*href="([^"]+)"/g)) {
       const href = m[1];
-      if (/^(https?:|mailto:|tel:|#|javascript:)/.test(href)) continue;
-      if (!localExists(path.join(dir, href))) issues.links.push(`${u}：站內連結失效 ${href}`);
+      /* 2026/12/22：同網域絕對網址（https://k7.com.tw/…）也要檢查，不再整批略過；錨點另外確認 */
+      const t = resolveHref(r, href);
+      if (!t) continue;
+      const st = targetStatus(ROOT, t);
+      if (st !== "ok") issues.links.push(`${u}：站內連結失效 ${href}（${st}）`);
     }
     for (const m of h.matchAll(/<img\s[^>]*src="([^"]+)"/g)) {
       const s = m[1]; if (/^(https?:|data:)/.test(s)) continue;

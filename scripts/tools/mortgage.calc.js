@@ -31,9 +31,12 @@ function validateMortgage({ price, ratio, years, rate, graceYears, income }) {
     errors.push("寬限期請填寫0以上的整數年，且必須短於貸款年限，才能保留償還本金的期間。");
   if (!isNum(rate)) errors.push("年利率請填寫數字（可以填 0）。");
   else if (rate < 0) errors.push("年利率不得為負數，請重新確認貸款利率。");
+  const tooPrecise = v => isNum(v) && Math.abs(v * 10000 - Math.round(v * 10000)) > 1e-6;
+  if (tooPrecise(price)) errors.push("房屋總價以萬元填寫，最多到小數第 4 位（即 1 元）。");
   let incomeError = null;
   if (income !== "" && income !== null && income !== undefined && (!isNum(income) || income <= 0))
     incomeError = "家庭月收入請填寫大於0的金額，如不需要計算房貸負擔比，可將此欄留白。";
+  else if (tooPrecise(income)) incomeError = "家庭月收入以萬元填寫，最多到小數第 4 位（即 1 元）。";
   return { errors, incomeError, graceYears: isNum(g) ? g : 0 };
 }
 
@@ -86,6 +89,8 @@ function Field({ label, hint, children }) {
   );
 }
 
+/* step：年限、寬限期維持 1（整數年，0.01、30.5、1.5 由原生與 validateMortgage 同時擋下）；
+   萬元金額 0.0001（＝1 元）；利率 any。 */
 function NumInput({ value, onChange, suffix, step = 1, min = 0, describedBy, invalid }) {
   return (
     <div className={`flex items-center border rounded-sm bg-surface focus-within:border-orange ${invalid ? "border-orangeDeep" : "border-line"}`}>
@@ -124,7 +129,7 @@ function Calculator() {
           {/* 輸入 */}
           <div className="lg:col-span-2 bg-surface border border-line rounded-sm p-7 space-y-6 h-fit">
             <Field label="房屋總價" hint="以萬元為單位">
-              <NumInput value={price} onChange={setPrice} suffix="萬" step={10} />
+              <NumInput value={price} onChange={setPrice} suffix="萬" step="0.0001" />
             </Field>
 
             {/* 高價住宅提醒。
@@ -175,7 +180,7 @@ function Calculator() {
             </Field>
 
             <Field label="年利率" hint="預設 2.3% 僅供試算，實際以銀行核貸為準">
-              <NumInput value={rate} onChange={setRate} suffix="%" step={0.01} />
+              <NumInput value={rate} onChange={setRate} suffix="%" step="any" />
             </Field>
 
             <Field label="寬限期" hint="寬限期內只繳利息，不還本金">
@@ -204,7 +209,7 @@ function Calculator() {
             </div>
 
             <Field label="家庭月收入（選填）" hint="填了才會顯示負擔比">
-              <NumInput value={income} onChange={setIncome} suffix="萬" step={0.5} invalid={!!v.incomeError} />
+              <NumInput value={income} onChange={setIncome} suffix="萬" step="0.0001" invalid={!!v.incomeError} />
             </Field>
             {v.incomeError && (
               <p role="alert" className="-mt-3 text-[13px] leading-[1.8] text-fail">{v.incomeError}</p>

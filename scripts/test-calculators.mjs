@@ -31,7 +31,7 @@ export async function runCalculatorTests() {
     results.push({ id, group, input, expected: String(expected), actual: String(actual), status: pass ? "PASS" : "FAIL", note });
 
   /* ═════════ 新青安 ═════════ */
-  const Q = loadPure("scripts/tools/qingan.calc.js", ["evaluateQingan", "simulate", "rateForYear"]);
+  const Q = loadPure("scripts/tools/qingan.calc.js", ["evaluateQingan", "simulate", "rateForYear", "describePeriods"]);
   const base = { age: 35, income: 90, city: "高雄市", price: 1200, appraisal: "", family: "single",
     noHouse: "yes", priorLoan: "never", loan: 900, years: 30, graceYears: 0, baseRate: 2.275 };
   const ev = over => Q.evaluateQingan({ ...base, ...over });
@@ -102,6 +102,69 @@ export async function runCalculatorTests() {
     const sim = Q.simulate({ loanWan: 900, years: 30, graceYears: 0, baseRate: 2.275 });
     const p = Math.round(sim.phases[0].payment);
     add("QA-SIM", "新青安", "貸 900 萬、30 年、基準 2.275%（前 3 年 1.775%）", "起始月付 32,262 元", `${p}`, p === 32262);
+  }
+
+  /* ═════════ 新青安月付期別（2026/12/22 新增，編號 QP） ═════════
+     固定測試參數（不是正式市場利率）：高雄、35 歲、所得 90 萬、無房、未曾獲貸、育兒、總價與鑑價 1,500 萬、希望貸 1,200 萬、
+     補貼後首段年利率 1.775%（＝補貼期滿利率 2.275% − 2 碼）。預期值由獨立的逐月模擬另行算出後寫死，不用待測函式反推。 */
+  {
+    const fx = { ...base, family: "child", price: 1500, appraisal: 1500, loan: 1200, baseRate: 2.275 };
+    const per = (years, graceYears) => {
+      const r = Q.evaluateQingan({ ...fx, years, graceYears });
+      if (r.overall !== "pass") return { r, d: null, s: `${r.overall}` };
+      const d = Q.describePeriods(Q.simulate({ loanWan: r.amounts.policyLoan, years, graceYears, baseRate: 2.275 }), years);
+      return { r, d, s: d.periods.map(x => `${x.label}:${x.typeLabel}:${x.rate.toFixed(3)}:${x.payment}`).join("｜") };
+    };
+    const QP = [
+      ["QP01", 30, 0, "第 1–3 年:本息攤還:1.775:43016｜第 4 年:本息攤還:1.900:43689｜第 5 年:本息攤還:2.025:44345｜第 6 年:本息攤還:2.150:44984｜第 7–30 年:本息攤還:2.275:45604"],
+      ["QP02", 30, 1, "第 1 年:寬限期只繳息:1.775:17750｜第 2–3 年:本息攤還:1.775:44141｜第 4 年:本息攤還:1.900:44831｜第 5 年:本息攤還:2.025:45504｜第 6 年:本息攤還:2.150:46159｜第 7–30 年:本息攤還:2.275:46797"],
+      ["QP03", 30, 2, "第 1–2 年:寬限期只繳息:1.775:17750｜第 3 年:本息攤還:1.775:45347｜第 4 年:本息攤還:1.900:46056｜第 5 年:本息攤還:2.025:46748｜第 6 年:本息攤還:2.150:47421｜第 7–30 年:本息攤還:2.275:48076"],
+      ["QP04", 30, 3, "第 1–3 年:寬限期只繳息:1.775:17750｜第 4 年:本息攤還:1.900:47374｜第 5 年:本息攤還:2.025:48086｜第 6 年:本息攤還:2.150:48778｜第 7–30 年:本息攤還:2.275:49452"],
+      ["QP05", 30, 5, "第 1–3 年:寬限期只繳息:1.775:17750｜第 4 年:寬限期只繳息:1.900:19000｜第 5 年:寬限期只繳息:2.025:20250｜第 6 年:本息攤還:2.150:51743｜第 7–30 年:本息攤還:2.275:52458"],
+      ["QP06", 2, 1, "第 1 年:寬限期只繳息:1.775:17750｜第 2 年:本息攤還:1.775:1009641"],
+    ];
+    for (const [id, y, g, exp] of QP) { const { s } = per(y, g); add(id, "新青安", `貸 1,200 萬、${y} 年、寬限 ${g} 年（固定測試參數）`, exp, s, s === exp); }
+    {
+      const { d } = per(30, 2);
+      const got = d ? `首期 ${d.first.label}・${d.first.typeLabel}・${d.first.payment}；開始還本金 ${d.firstAmort?.label}・${d.firstAmort?.payment}` : "無";
+      const exp = "首期 第 1–2 年・寬限期只繳息・17750；開始還本金 第 3 年・45347";
+      add("QP07", "新青安", "主卡：30 年寬限 2 年", exp, got, got === exp);
+    }
+    {
+      const { d } = per(30, 0);
+      const got = d ? `首期 ${d.first.label}・${d.first.typeLabel}；開始還本金 ${d.firstAmort === null ? "無" : "有"}` : "無";
+      add("QP08", "新青安", "主卡：30 年無寬限期", "首期 第 1–3 年・本息攤還；開始還本金 無", got, got === "首期 第 1–3 年・本息攤還；開始還本金 無");
+    }
+    {
+      const { d } = per(30, 5);
+      const got = d ? `首期 ${d.first.label}・${d.first.payment}；開始還本金 ${d.firstAmort.label}・${d.firstAmort.rate.toFixed(3)}%・${d.firstAmort.payment}` : "無";
+      const exp = "首期 第 1–3 年・17750；開始還本金 第 6 年・2.150%・51743";
+      add("QP09", "新青安", "主卡：30 年寬限 5 年（第 4、5 年補貼先變動，不可誤稱固定金額）", exp, got, got === exp);
+    }
+    {
+      const { d } = per(2, 1);
+      const maxYear = d ? Math.max(...d.periods.map(x => x.endYear)) : null;
+      add("QP10", "新青安", "2 年、寬限 1 年：不得出現第 3 年", "最後一期為第 2 年", `最後一期為第 ${maxYear} 年`, maxYear === 2);
+    }
+    {
+      const { s } = per(1, 0);
+      add("QP11", "新青安", "1 年、無寬限：單年標示", "第 1 年:本息攤還:1.775:1009641", s, s === "第 1 年:本息攤還:1.775:1009641");
+    }
+    {
+      const { r } = per(2, 2);
+      add("QP12", "新青安", "貸款年限 2 年＝寬限期 2 年", "invalid，不產生月付", `${r.overall}${r.amounts ? "，有金額" : ""}`, r.overall === "invalid" && r.amounts === null);
+    }
+    {
+      const seq = [["never", "yes"], ["had", "yes"], ["unsure", "yes"], ["never", "yes"]].map(([pl, nh]) => {
+        const r = Q.evaluateQingan({ ...fx, years: 30, graceYears: 2, priorLoan: pl, noHouse: nh });
+        return `${r.overall}:${r.amounts ? r.amounts.policyLoan : "無"}`;
+      });
+      add("QP13", "新青安", "符合 → 曾核貸 → 不確定 → 恢復", "pass:1200 → fail:無 → pending:無 → pass:1200", seq.join(" → "), seq.join(" → ") === "pass:1200 → fail:無 → pending:無 → pass:1200");
+    }
+    {
+      const r = ev({ price: 901.00001, loan: 900 });
+      add("QP14", "新青安", "金額超過 4 位小數（901.00001 萬）", "invalid（萬元最多到小數第 4 位）", r.overall, r.overall === "invalid");
+    }
   }
 
   /* ═════════ 房地合一稅（金額以元比較） ═════════ */
@@ -223,6 +286,20 @@ export async function runCalculatorTests() {
     if (!ok) inv++;
     add(`MATH-${y}y-${g}g-${rt}%`, "數學驗證", `年限 ${y}、寬限 ${g}、利率 ${rt}%`, "本息≥本金、利息≥0、本息＝本金＋利息、單期≤總額、期數一致、皆為有限數",
       r ? `月付 ${Math.round(r.payment)}、本息 ${Math.round(r.totalPaid)}、期數 ${r.graceMonths}+${r.amortMonths}=${r.totalMonths}` : "null", !!ok);
+  }
+
+  /* ═════════ 輸入精度（2026/12/22 新增，編號 PREC） ═════════ */
+  {
+    const v1 = T.validateTax({ sell: 1480.04, buy: 1000, fee: 50, landGain: 30, years: 6, repurchase: false, newPrice: "" });
+    add("PREC01", "房地合一稅", "售價 1,480.04 萬（4 位小數以內）", "無錯誤", v1.errors.join("／") || "無錯誤", v1.errors.length === 0);
+    const v2 = T.validateTax({ sell: 1480.00005, buy: 1000, fee: 50, landGain: 30, years: 6, repurchase: false, newPrice: "" });
+    add("PREC02", "房地合一稅", "售價 1,480.00005 萬（超過 4 位小數）", "停止試算", v2.errors.length ? "停止試算" : "未停止", v2.errors.length > 0);
+    const v3 = T.validateTax({ sell: 1500, buy: 1000, fee: 50, landGain: 30, years: 5.9, repurchase: false, newPrice: "" });
+    add("PREC03", "房地合一稅", "持有 5.9 年（任意小數）", "無錯誤", v3.errors.join("／") || "無錯誤", v3.errors.length === 0);
+    const m1 = M.validateMortgage({ ...mb, price: 1200.00001 });
+    add("PREC04", "一般房貸", "總價 1,200.00001 萬", "停止試算", m1.errors.length ? "停止試算" : "未停止", m1.errors.length > 0);
+    const m2 = M.validateMortgage({ ...mb, rate: 2.275 });
+    add("PREC05", "一般房貸", "利率 2.275%（不受步距限制）", "無錯誤", m2.errors.join("／") || "無錯誤", m2.errors.length === 0);
   }
 
   /* ═════════ 央行文章「多貸一成」與月付差額 ═════════ */

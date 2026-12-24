@@ -73,12 +73,36 @@ function simulate({ loanWan, years, graceYears, baseRate }) {
     if (!inGrace) balance -= payment - interest;
   }
 
-  /* 合併相鄰且月付相同的階段 */
+  /* 只合併「利率、繳款方式、月付」三者都相同的相鄰階段；利率不同就一定分開列，避免跨利率段誤稱固定金額 */
   const merged = phases.filter((p, idx) =>
-    idx === 0 || Math.round(p.payment) !== Math.round(phases[idx - 1].payment) || p.grace !== phases[idx - 1].grace
+    idx === 0 || p.rate !== phases[idx - 1].rate || p.grace !== phases[idx - 1].grace || Math.round(p.payment) !== Math.round(phases[idx - 1].payment)
   );
 
   return { P, totalInterest, totalPaid: P + totalInterest, phases: merged, n };
+}
+
+/* 2026/12/22：月付期別一律由 simulate() 的逐月明細產生（唯一數據來源），不再寫死「前 3 年」。
+   每一段標出實際起訖年、繳款方式（寬限期只繳息／本息攤還）、年利率與月付（四捨五入到元）。
+   summary.first      ＝ 第一段（主卡顯示）
+   summary.firstAmort ＝ 第一段是寬限期時，第一個開始償還本金的期間；沒有寬限期或沒有下一期就是 null */
+function describePeriods(sim, years) {
+  if (!sim || !sim.phases || !sim.phases.length) return null;
+  const periods = sim.phases.map((p, i) => {
+    const next = sim.phases[i + 1];
+    const startYear = p.startYear;
+    const endYear = next ? next.startYear - 1 : years;
+    return {
+      startYear, endYear,
+      label: endYear > startYear ? `第 ${startYear}–${endYear} 年` : `第 ${startYear} 年`,
+      type: p.grace ? "grace" : "amort",
+      typeLabel: p.grace ? "寬限期只繳息" : "本息攤還",
+      rate: Math.round(p.rate * 1000) / 1000,
+      payment: Math.round(p.payment),
+    };
+  });
+  const first = periods[0];
+  const firstAmort = first.type === "grace" ? (periods.find(x => x.type === "amort") || null) : null;
+  return { periods, first, firstAmort };
 }
 
 /* ──────────────────────────────────────────────────────────────
@@ -99,6 +123,9 @@ const MAX_GRACE = 5;          // 問答第 4、15 題：寬限期最長 5 年
 const INCOME_CAP = 200;       // 問答第 9 題：本人年所得總額逾 200 萬元不得申辦（萬元）
 
 const provided = v => v !== null && v !== undefined && String(v).trim() !== "";
+/* 萬元欄位最多到小數第 4 位（＝1 元）。畫面上的輸入框 step 也是 0.0001，兩邊規則一致。 */
+const tooPrecise = v => v !== null && Math.abs(v * 10000 - Math.round(v * 10000)) > 1e-6;
+const PRECISION_MSG = "金額以萬元填寫，最多到小數第 4 位（即 1 元）。";
 const num = v => (provided(v) && Number.isFinite(Number(v)) ? Number(v) : null);
 
 
@@ -126,6 +153,7 @@ function evaluateQingan(inp) {
     errors.push(`新青安貸款寬限期最長 ${MAX_GRACE} 年，請重新輸入（0 至 ${MAX_GRACE} 的整數年）。`);
   else if (Y !== null && G >= Y) errors.push("寬限期必須短於貸款年限。");
   if (R === null || R < 0.5 || R > 10) errors.push("補貼期滿後利率請輸入 0.5% 至 10% 之間（補貼 2 碼後利率不得為負）。");
+  if ([P, AP, L, I].some(tooPrecise)) errors.push(PRECISION_MSG);
   const inputOk = errors.length === 0;
 
   /* 2. 資格檢核 */
@@ -192,6 +220,8 @@ function Field({ label, hint, children }) {
   );
 }
 
+/* step：整數欄位（年齡、年限、寬限期）用 1；萬元金額用 0.0001（＝1 元）；利率用 any。
+   瀏覽器原生的 step 檢查與下方的明確驗證規則一致，不會出現「畫面能算、欄位卻標成無效」的情況。 */
 function NumInput({ value, onChange, suffix, step = 1, min = 0 }) {
   return (
     <div className="flex items-center border border-line rounded-sm bg-surface focus-within:border-orange">
@@ -277,6 +307,7 @@ function Calculator() {
     () => (amounts && amounts.policyLoan > 0 ? simulate({ loanWan: amounts.policyLoan, years: Y, graceYears: G, baseRate: R }) : null),
     [amounts && amounts.policyLoan, Y, G, R]
   );
+  const per = sim ? describePeriods(sim, Y) : null;
 
   return (
     <>
@@ -290,7 +321,7 @@ function Calculator() {
               </Field>
 
               <Field label="本人年所得總額" hint="以借款人本人計算，不是夫妻合計">
-                <NumInput value={income} onChange={setIncome} suffix="萬" step={5} />
+                <NumInput value={income} onChange={setIncome} suffix="萬" step="0.0001" />
               </Field>
 
               <Field label="購屋所在縣市" hint={`總價門檻 ${cap.toLocaleString()} 萬元`}>
@@ -301,12 +332,12 @@ function Calculator() {
               </Field>
 
               <Field label="房屋買賣總價">
-                <NumInput value={price} onChange={setPrice} suffix="萬" step={10} />
+                <NumInput value={price} onChange={setPrice} suffix="萬" step="0.0001" />
               </Field>
 
               <Field label="銀行鑑價金額（選填）"
                 hint="還沒鑑價可以留空。資格門檻看鑑價與買賣總價的較高者；可貸金額則以較低者保守估算">
-                <NumInput value={appraisal} onChange={setAppraisal} suffix="萬" step={10} />
+                <NumInput value={appraisal} onChange={setAppraisal} suffix="萬" step="0.0001" />
               </Field>
 
               {/* 家庭狀況的選項文字較長，下拉選單在手機與窄欄會被截斷，改成可換行的按鈕（必選一項、不能取消） */}
@@ -373,7 +404,7 @@ function Calculator() {
           <div className="grid lg:grid-cols-5 gap-8">
             <div className="lg:col-span-2 bg-surface border border-line rounded-sm p-7 space-y-6 h-fit">
               <Field label="希望貸款金額" hint={`新青安最高 8 成，家庭額度上限 ${quota.toLocaleString()} 萬`}>
-                <NumInput value={loan} onChange={setLoan} suffix="萬" step={10} />
+                <NumInput value={loan} onChange={setLoan} suffix="萬" step="0.0001" />
               </Field>
               <Field label="貸款年限" hint={`最長 ${MAX_YEARS} 年（含寬限期），且年齡加年限不得超過 80`}>
                 <NumInput value={years} onChange={setYears} suffix="年" min={1} />
@@ -383,7 +414,7 @@ function Calculator() {
               </Field>
               <Field label="補貼期滿後利率"
                 hint="一段式機動利率的原始水準。預設 2.275%＝中華郵政二年期定儲機動利率 1.72% ＋ 0.555%（2026/12/18 查核）。央行 12/18 升息半碼後，郵儲利率預期跟進調整，實際以中華郵政與承貸銀行公告為準，可自行改填">
-                <NumInput value={baseRate} onChange={setBaseRate} suffix="%" step={0.005} />
+                <NumInput value={baseRate} onChange={setBaseRate} suffix="%" step="any" />
               </Field>
             </div>
 
@@ -459,18 +490,36 @@ function Calculator() {
                 </div>
               )}
 
-              {sim && (
+              {sim && per && (
                 <>
-                  <div className="bg-surface border border-line rounded-sm p-7">
-                    <div className="font-mono text-[12px] tracking-wider text-inkFaint mb-1">起始月付（前 3 年補貼後）</div>
+                  <div className="bg-surface border border-line rounded-sm p-7" data-testid="qingan-first-payment">
+                    <div className="font-mono text-[12px] tracking-wider text-inkFaint mb-1">
+                      首期月付｜{per.first.label}・{per.first.typeLabel}
+                    </div>
                     <div className="font-mono text-[40px] font-semibold text-orangeDeep leading-none">
-                      {fmt(sim.phases[0].payment)}
+                      {fmt(per.first.payment)}
                       <span className="text-[15px] font-normal text-inkSoft ml-2">元 / 月</span>
                     </div>
                     <div className="font-mono text-[13px] text-inkSoft mt-2">
-                      以新青安預估貸款 {fmtW(amounts.policyLoan)} 萬元計算・年利率 {rateForYear(1, R).toFixed(3)}%
-                      {sim.phases[0].grace && "・寬限期內只繳息"}
+                      以新青安預估貸款 {fmtW(amounts.policyLoan)} 萬元計算・{per.first.label}年利率 {per.first.rate.toFixed(3)}%
                     </div>
+                    {per.firstAmort && (
+                      <div className="mt-5 pt-5 border-t border-line" data-testid="qingan-first-amort">
+                        <div className="font-mono text-[12px] tracking-wider text-inkFaint mb-1">
+                          開始還本金｜{per.firstAmort.label}・本息攤還
+                        </div>
+                        <div className="font-mono text-[28px] font-semibold text-ink leading-none">
+                          {fmt(per.firstAmort.payment)}
+                          <span className="text-[14px] font-normal text-inkSoft ml-2">元 / 月</span>
+                        </div>
+                        <div className="font-mono text-[13px] text-inkSoft mt-2">
+                          第 {per.firstAmort.startYear} 年開始還本金・年利率 {per.firstAmort.rate.toFixed(3)}%
+                        </div>
+                      </div>
+                    )}
+                    {per.periods.length > 1 && (
+                      <p className="text-[13px] text-inkFaint mt-4 leading-relaxed">利率或繳款方式改變時月付會跟著調整，各期金額見下方「月付變化」。</p>
+                    )}
                   </div>
 
                   <div className="bg-surface border border-line rounded-sm p-7">
@@ -478,9 +527,9 @@ function Calculator() {
                       月付變化
                     </div>
                     <p className="text-[14px] text-inkSoft leading-[1.8] mb-5">
-                      利息補貼採「3＋3」逐年退場，月付會分階段往上調。
+                      利息補貼採「3＋3」逐年退場，補貼減少或寬限期結束時，月付會跟著調整。以下依本次輸入的貸款年限與寬限期逐段列出。
                     </p>
-                    <table className="w-full text-[15px]">
+                    <table className="w-full text-[15px]" data-testid="qingan-periods">
                       <thead>
                         <tr className="font-mono text-[12px] tracking-wider text-inkFaint border-b border-line">
                           <th className="text-left pb-2 font-normal">期間</th>
@@ -489,20 +538,16 @@ function Calculator() {
                         </tr>
                       </thead>
                       <tbody>
-                        {sim.phases.map((p, i) => {
-                          const next = sim.phases[i + 1];
-                          const endYear = next ? next.startYear - 1 : Y;
-                          return (
-                            <tr key={i} className="border-b border-line last:border-0">
-                              <td className="py-3">
-                                第 {p.startYear}{endYear > p.startYear ? `–${endYear}` : ""} 年
-                                {p.grace && <span className="text-[13px] text-inkFaint ml-2">寬限期</span>}
-                              </td>
-                              <td className="py-3 text-right font-mono text-inkSoft">{p.rate.toFixed(3)}%</td>
-                              <td className="py-3 text-right font-mono">{fmt(p.payment)}</td>
-                            </tr>
-                          );
-                        })}
+                        {per.periods.map(p => (
+                          <tr key={p.startYear} className="border-b border-line last:border-0">
+                            <td className="py-3">
+                              {p.label}
+                              <span className="text-[13px] text-inkFaint ml-2">{p.type === "grace" ? "寬限期只繳息" : "本息攤還"}</span>
+                            </td>
+                            <td className="py-3 text-right font-mono text-inkSoft">{p.rate.toFixed(3)}%</td>
+                            <td className="py-3 text-right font-mono">{fmt(p.payment)}</td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>

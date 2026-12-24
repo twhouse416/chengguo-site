@@ -1,0 +1,70 @@
+/**
+ * 澄果團隊｜政策條件檢查（CT14：依「網址＋題目」鎖定答案，再用政策條件表核對）
+ * ------------------------------------------------
+ * 2026/12/22 新增。原本的 CT14 只確認三個新問題的「題名」在不在頁面上，答案改錯也不會發現。
+ * 現在每一題分開看兩個地方：
+ *   ・畫面上的答案：找到文字「完全等於題目」的 <h3>，取它後面第一個 <p> 的內容
+ *   ・結構化資料：FAQPage.mainEntity 裡 name 完全等於題目的那一題的 acceptedAnswer.text
+ * 兩邊各自都要包含條件表（tests/policy-conditions.json）要求的每一個條件，而且不能出現禁止寫法。
+ * 不搜尋整頁關鍵字：別的段落有寫，不能替這一題的答案過關。
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+const decode = s => s.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<")
+  .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/* 畫面答案：題目必須恰好出現在 1 個 <h3>，答案是之後第一個 <p> */
+export function visibleAnswer(html, question) {
+  const body = html.includes("</head>") ? html.slice(html.indexOf("</head>")) : html;
+  const re = new RegExp(`<h3[^>]*>\\s*${esc(question)}\\s*</h3>`, "g");
+  const hits = [...body.matchAll(re)];
+  if (hits.length !== 1) return { error: hits.length ? `畫面上同一題出現 ${hits.length} 次` : "畫面上找不到這一題" };
+  const rest = body.slice(hits[0].index + hits[0][0].length);
+  const m = rest.match(/<p[^>]*>([\s\S]*?)<\/p>/);
+  return m ? { text: decode(m[1]) } : { error: "題目後面找不到答案段落" };
+}
+
+/* 結構化資料答案：FAQPage 裡 name 完全等於題目的那一題 */
+export function ldAnswer(html, question) {
+  const found = [];
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    let j; try { j = JSON.parse(m[1]); } catch { continue; }
+    for (const n of (Array.isArray(j) ? j : j["@graph"] || [j])) {
+      if (![].concat(n["@type"]).includes("FAQPage")) continue;
+      for (const q of n.mainEntity || []) if (q.name === question) found.push(q.acceptedAnswer?.text || "");
+    }
+  }
+  if (found.length !== 1) return { error: found.length ? `結構化資料同一題出現 ${found.length} 次` : "結構化資料找不到這一題" };
+  return { text: found[0] };
+}
+
+export function loadPolicy(root) {
+  return JSON.parse(readFileSync(path.join(root, "tests/policy-conditions.json"), "utf-8"));
+}
+
+/* 回傳逐題逐來源的結果；getHtml(page) 讓靜態檢查（讀檔）與瀏覽器檢查（渲染後的 DOM）共用同一套規則 */
+export async function checkPolicy(policy, getHtml) {
+  const results = [];
+  const C = Object.fromEntries(Object.entries(policy.conditions).map(([k, v]) => [k, { ...v, re: new RegExp(v.pattern, "u") }]));
+  const F = policy.forbidden.map(f => ({ ...f, re: new RegExp(f.pattern, "u") }));
+  const cache = {};
+  for (const t of policy.targets) {
+    const html = cache[t.page] ??= await getHtml(t.page);
+    for (const [kind, label, fn] of [["VIS", "畫面答案", visibleAnswer], ["LD", "結構化資料答案", ldAnswer]]) {
+      const id = `CT14-${t.id}-${kind}`;
+      if (html == null) { results.push({ id, page: t.page, question: t.question, kind: label, pass: false, detail: "頁面不存在" }); continue; }
+      const a = fn(html, t.question);
+      if (a.error) { results.push({ id, page: t.page, question: t.question, kind: label, pass: false, detail: a.error }); continue; }
+      const missing = t.require.filter(k => !C[k]?.re.test(a.text));
+      const bad = F.filter(f => f.re.test(a.text)).map(f => f.desc);
+      results.push({ id, page: t.page, question: t.question, kind: label, pass: !missing.length && !bad.length,
+        detail: missing.length || bad.length
+          ? [missing.length ? `缺少條件：${missing.map(k => `${k}（${C[k]?.desc || "條件表沒有這個代號"}）`).join("、")}` : "", bad.length ? `出現禁止寫法：${bad.join("、")}` : ""].filter(Boolean).join("；")
+          : `符合 ${t.require.join("、")}`,
+        answer: a.text });
+    }
+  }
+  return results;
+}

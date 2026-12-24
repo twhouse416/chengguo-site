@@ -1,0 +1,55 @@
+{
+  "_說明": "核心入口與必要連結（2026/12/22 新增）。這些連結刪除、指錯或目的檔／錨點不存在，建置後檢查會判定重大錯誤、停止發布。一般延伸閱讀與外部機關連結不在這裡，失效只記警告。",
+  "version": "2026-12-22",
+  "pages": {
+    "index.html": [
+      "notes/",
+      "tools/qingan/",
+      "tools/mortgage/",
+      "tools/property-tax/",
+      "tools/school-zone/",
+      "index.html#tools",
+      "index.html#faq"
+    ],
+    "notes/index.html": [
+      "notes/qingan-3-0-thresholds.html",
+      "index.html"
+    ],
+    "faq/index.html": [
+      "notes/qingan-3-0-thresholds.html#faq-3",
+      "notes/",
+      "tools/"
+    ],
+    "tools/index.html": [
+      "tools/qingan/",
+      "tools/mortgage/",
+      "tools/property-tax/",
+      "tools/school-zone/"
+    ],
+    "tools/qingan/index.html": [
+      "tools/mortgage/",
+      "notes/qingan-3-0-thresholds.html",
+      "tools/"
+    ],
+    "tools/mortgage/index.html": [
+      "tools/qingan/",
+      "tools/property-tax/",
+      "tools/"
+    ],
+    "tools/property-tax/index.html": [
+      "tools/mortgage/",
+      "tools/qingan/",
+      "tools/"
+    ],
+    "tools/school-zone/index.html": [
+      "tools/qingan/",
+      "tools/mortgage/",
+      "tools/"
+    ],
+    "notes/qingan-3-0-thresholds.html": [
+      "tools/qingan/",
+      "tools/mortgage/",
+      "notes/"
+    ]
+  }
+}

@@ -604,7 +604,9 @@ console.log("\n【I】建置產出 vs workflow 提交清單");
   if (!fs.existsSync(wf)) warn("找不到 .github/workflows/build-site.yml，略過");
   else {
     const y = fs.readFileSync(wf, "utf-8");
-    const m = y.match(/git-push-retry\.sh[^\n]*\n([\s\S]*?)(?:\n\s*\n|$)/);
+    /* 2026/12/22 起提交清單寫在 job 的 env PUBLISH_PATHS（推送前核對與提交共用）；舊寫法（git-push-retry.sh 後面接路徑）也相容 */
+    const env = y.match(/PUBLISH_PATHS:\s*"([^"]+)"/);
+    const m = env ? [null, env[1]] : y.match(/git-push-retry\.sh[^\n]*\n([\s\S]*?)(?:\n\s*\n|$)/);
     const listed = new Set((m ? m[1] : "").split(/[\s\\]+/).filter(Boolean)
       .map(x => x.replace(/\/.*$/, "")));
     /* 建置會產生的頂層目錄：有 index.html 而且不是原始碼或資料夾 */

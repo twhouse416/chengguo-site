@@ -82,6 +82,9 @@ function validateTax({ sell, buy, fee, landGain, years, repurchase, newPrice }) 
   if (F === null || F < 0) errors.push("必要費用：不得為負數；確實沒有費用請填 0。");
   if (LG === null || LG < 0) errors.push("土地漲價總數額：不得為負數；沒有可減除的金額請填 0。");
   if (YR === null || YR < 0) errors.push("持有年數：請輸入 0 以上的數字（可填小數，例如 2.5 年）。");
+  /* 萬元欄位最多到小數第 4 位（＝1 元）；輸入框的 step 也是 0.0001，原生檢查與這裡一致 */
+  const tooPrecise = v => v !== null && Math.abs(v * 10000 - Math.round(v * 10000)) > 1e-6;
+  if ([S, B, F, LG].some(tooPrecise) || (repurchase && tooPrecise(NP))) errors.push("金額以萬元填寫，最多到小數第 4 位（即 1 元）。");
   return { errors, S, B, F, LG, YR, NP, yearsValid: YR !== null && YR >= 0,
            repurchaseOk: !!repurchase && NP !== null && NP > 0 };
 }
@@ -97,6 +100,7 @@ function Field({ label, hint, children }) {
   );
 }
 
+/* step：萬元金額 0.0001（＝1 元）、持有年數 any（可填任意小數）。與 validateTax 的明確驗證一致，不靠關閉原生驗證掩蓋錯誤。 */
 function NumInput({ value, onChange, suffix, step = 1, min = 0 }) {
   return (
     <div className="flex items-center border border-line rounded-sm bg-surface focus-within:border-orange">
@@ -174,23 +178,23 @@ function Calculator() {
               <div className="font-mono text-[12px] tracking-[0.18em] text-orangeDeep uppercase">基本資料</div>
 
               <Field label="賣出成交總價">
-                <NumInput value={sell} onChange={setSell} suffix="萬" step={10} />
+                <NumInput value={sell} onChange={setSell} suffix="萬" step="0.0001" />
               </Field>
 
               <Field label="當初取得成本" hint={B === 0 ? "你填了 0，請確認是否正確（繼承、受贈的取得成本另有認定方式）" : "買入總價，含契稅、代書費等取得時支出"}>
-                <NumInput value={buy} onChange={setBuy} suffix="萬" step={10} />
+                <NumInput value={buy} onChange={setBuy} suffix="萬" step="0.0001" />
               </Field>
 
               <Field label="必要費用" hint="仲介費、廣告費、清潔搬運費、印花稅、代書費、規費等，須有憑證；沒有請填 0">
-                <NumInput value={fee} onChange={setFee} suffix="萬" step={1} />
+                <NumInput value={fee} onChange={setFee} suffix="萬" step="0.0001" />
               </Field>
 
               <Field label="依法可減除的土地漲價總數額" hint="請填寫計算房地合一稅時依法可減除的土地漲價總數額。此金額與實際繳納的土地增值稅稅額不同，若申報土地移轉現值高於公告土地現值，應另行確認可減除上限。">
-                <NumInput value={landGain} onChange={setLandGain} suffix="萬" step={1} />
+                <NumInput value={landGain} onChange={setLandGain} suffix="萬" step="0.0001" />
               </Field>
 
               <Field label="持有年數" hint="從取得日至出售日計算，可輸入小數年進行概算；級距最終以實際取得及交易日期認定。一般受贈取得的房地，原則上自受贈移轉登記日起算。繼承或配偶贈與等特殊情況，請先確認依法適用的持有期間。">
-                <NumInput value={years} onChange={setYears} suffix="年" step={0.5} />
+                <NumInput value={years} onChange={setYears} suffix="年" step="any" />
               </Field>
 
               {YR !== null && YR >= 0 && <div className="bg-paper border border-line rounded-sm px-4 py-3">
@@ -238,7 +242,7 @@ function Calculator() {
 
               {repurchase && (
                 <Field label="重購房屋總價" hint={repurchaseOk ? "新屋價格大於等於舊屋售價可全額退稅，否則按比例退還" : "請填大於 0 的重購房屋總價；填好之前不計算退稅"}>
-                  <NumInput value={newPrice} onChange={setNewPrice} suffix="萬" step={10} />
+                  <NumInput value={newPrice} onChange={setNewPrice} suffix="萬" step="0.0001" />
                 </Field>
               )}
             </div>

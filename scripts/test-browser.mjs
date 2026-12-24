@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from "no
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
+import { checkPolicy, loadPolicy } from "./lib/policy-check.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
@@ -36,7 +37,8 @@ function serve() {
   });
 }
 
-export async function runBrowserTests({ shotsDir = null } = {}) {
+/* baseUrl：給正式站複驗用（例如 https://k7.com.tw/），不啟動本機伺服器、只讀不寫、不送出任何表單 */
+export async function runBrowserTests({ shotsDir = null, baseUrl = null } = {}) {
   let pw;
   try {
     const mod = process.env.PLAYWRIGHT_MODULE || "playwright";
@@ -45,9 +47,11 @@ export async function runBrowserTests({ shotsDir = null } = {}) {
     return { blocked: `找不到 Playwright（${e.message.split("\n")[0]}）。請先執行：npm i -D playwright && npx playwright install chromium`, results: [] };
   }
   const chromium = pw.chromium || pw.default?.chromium;
-  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
-  const srv = await serve();
-  const BASE = `http://127.0.0.1:${srv.address().port}/`;
+  let browser;
+  try { browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}); }
+  catch (e) { return { blocked: `瀏覽器無法啟動（${e.message.split("\n")[0]}）`, results: [] }; }
+  const srv = baseUrl ? null : await serve();
+  const BASE = baseUrl || `http://127.0.0.1:${srv.address().port}/`;
   const UMD = process.env.REACT_UMD_DIR;
   const results = [];
   const consoleErrors = [];
@@ -99,7 +103,7 @@ export async function runBrowserTests({ shotsDir = null } = {}) {
       for (const [k, v] of Object.entries({ age: 35, income: 90, price: 1200, appraisal: "", loan: 900, years: 30, grace: 0, rate: 2.275 })) await set(k, v);
       await choose("noHouse", "都沒有"); await choose("prior", "未曾獲貸");
     };
-    const amountsShown = t => /新青安預估貸款金額|新青安試算可貸上限|僅使用新青安時的預估購屋自備款|起始月付/.test(t);
+    const amountsShown = t => /新青安預估貸款金額|新青安試算可貸上限|僅使用新青安時的預估購屋自備款|首期月付|開始還本金|月付變化/.test(t);
     const head = t => (t.match(/(輸入資料有誤|未符合新青安申貸資格|尚有申貸資格資料未完成|部分資格仍需向承貸銀行確認|依已填資料初步符合)/) || [])[1] || "（無）";
     const expectState = async (id, desc, setup, expHead, expAmounts) => {
       await reset(); await setup(); const t = await T();
@@ -166,6 +170,62 @@ export async function runBrowserTests({ shotsDir = null } = {}) {
       add("QA-REPRO", "新青安", "/tools/qingan/", "正式站重現案例（新竹縣 1,500 萬、育兒、曾經獲貸、希望貸 1,000）", "不顯示 1,200／1,000／500 等任何個人化金額",
         amountsShown(t) ? "仍顯示金額" : "不顯示", !amountsShown(t) && !/1,200 萬元|500 萬元/.test(t.split("Step 2")[1] || ""));
       await shot(p, "QA-REPRO-ineligible.png"); }
+
+    /* ── 2026/12/22 新增：月付期別（QP-B）。固定測試參數：育兒、總價與鑑價 1,500 萬、希望貸 1,200 萬、補貼期滿利率 2.275% ── */
+    const fixture = async (years, grace) => {
+      await reset(); await sel(1, "child"); await set("price", 1500); await set("appraisal", 1500); await set("loan", 1200);
+      await set("years", years); await set("grace", grace);
+    };
+    const card = async () => {
+      const c = p.locator("[data-testid=qingan-first-payment]");
+      return (await c.count()) ? (await c.innerText()).replace(/\s+/g, " ").trim() : "";
+    };
+    const rows = async () => {
+      const r = p.locator("[data-testid=qingan-periods] tbody tr");
+      const out = []; for (let i = 0; i < await r.count(); i++) out.push((await r.nth(i).innerText()).replace(/\s+/g, " ").trim());
+      return out.join("｜");
+    };
+    const QPB = [
+      ["QP-B01", 30, 0, "首期月付｜第 1–3 年・本息攤還 43,016", null, "第 1–3 年 本息攤還 1.775% 43,016｜第 4 年 本息攤還 1.900% 43,689｜第 5 年 本息攤還 2.025% 44,345｜第 6 年 本息攤還 2.150% 44,984｜第 7–30 年 本息攤還 2.275% 45,604"],
+      ["QP-B02", 30, 1, "首期月付｜第 1 年・寬限期只繳息 17,750", "開始還本金｜第 2–3 年・本息攤還 44,141", "第 1 年 寬限期只繳息 1.775% 17,750｜第 2–3 年 本息攤還 1.775% 44,141｜第 4 年 本息攤還 1.900% 44,831｜第 5 年 本息攤還 2.025% 45,504｜第 6 年 本息攤還 2.150% 46,159｜第 7–30 年 本息攤還 2.275% 46,797"],
+      ["QP-B03", 30, 2, "首期月付｜第 1–2 年・寬限期只繳息 17,750", "開始還本金｜第 3 年・本息攤還 45,347", "第 1–2 年 寬限期只繳息 1.775% 17,750｜第 3 年 本息攤還 1.775% 45,347｜第 4 年 本息攤還 1.900% 46,056｜第 5 年 本息攤還 2.025% 46,748｜第 6 年 本息攤還 2.150% 47,421｜第 7–30 年 本息攤還 2.275% 48,076"],
+      ["QP-B04", 30, 3, "首期月付｜第 1–3 年・寬限期只繳息 17,750", "開始還本金｜第 4 年・本息攤還 47,374", "第 1–3 年 寬限期只繳息 1.775% 17,750｜第 4 年 本息攤還 1.900% 47,374｜第 5 年 本息攤還 2.025% 48,086｜第 6 年 本息攤還 2.150% 48,778｜第 7–30 年 本息攤還 2.275% 49,452"],
+      ["QP-B05", 30, 5, "首期月付｜第 1–3 年・寬限期只繳息 17,750", "開始還本金｜第 6 年・本息攤還 51,743", "第 1–3 年 寬限期只繳息 1.775% 17,750｜第 4 年 寬限期只繳息 1.900% 19,000｜第 5 年 寬限期只繳息 2.025% 20,250｜第 6 年 本息攤還 2.150% 51,743｜第 7–30 年 本息攤還 2.275% 52,458"],
+      ["QP-B06", 2, 1, "首期月付｜第 1 年・寬限期只繳息 17,750", "開始還本金｜第 2 年・本息攤還 1,009,641", "第 1 年 寬限期只繳息 1.775% 17,750｜第 2 年 本息攤還 1.775% 1,009,641"],
+    ];
+    for (const [id, y, g, expFirst, expAmort, expRows] of QPB) {
+      await fixture(y, g);
+      const c = await card(), r = await rows();
+      /* 「首期月付｜第 1–2 年・寬限期只繳息 17,750」→ 標題「首期月付｜第 1–2 年・寬限期只繳息」緊接金額「17,750元 / 月」 */
+      const has = e => { const k = e.lastIndexOf(" "); return c.includes(`${e.slice(0, k)} ${e.slice(k + 1)}元 / 月`); };
+      const firstOk = has(expFirst);
+      const amortOk = expAmort ? has(expAmort) : !c.includes("開始還本金");
+      const graceTextOk = g > 0 || !c.includes("寬限");
+      const noYear3 = y !== 2 || !/第 3 年/.test(c + r);
+      add(id, "新青安", "/tools/qingan/", `貸 1,200 萬、${y} 年、寬限 ${g} 年`, `主卡「${expFirst}」${expAmort ? `＋「${expAmort}」` : "、無開始還本金段"}；明細 ${expRows}`,
+        `主卡「${c}」；明細 ${r}`, firstOk && amortOk && graceTextOk && noYear3 && r.replace(/\s/g, "") === expRows.replace(/\s/g, "") && !c.includes("前 3 年"));
+      if (id === "QP-B03" || id === "QP-B05") await shot(p, `${id}-grace-${g}.png`);
+    }
+    { await fixture(2, 2); const t = await T(); const c = await card();
+      add("QP-B07", "新青安", "/tools/qingan/", "貸款年限 2 年＝寬限期 2 年", "輸入資料有誤；不顯示月付卡與明細", `${head(t)}；${c ? "仍有月付卡" : "無月付卡"}`, head(t) === "輸入資料有誤" && !c && !t.includes("月付變化")); }
+    { await fixture(30, 2); const seq = [];
+      for (const lbl of [null, "曾經獲貸", "不確定，需向銀行確認", "未曾獲貸"]) {
+        if (lbl) await choose("prior", lbl);
+        const t = await T(); const c = await card();
+        seq.push(`${head(t)}:${c ? (c.match(/寬限期只繳息 ([\d,]+)/) || [])[1] : "無卡"}:${t.includes("月付變化") ? "有明細" : "無明細"}`);
+      }
+      const exp = "依已填資料初步符合:17,750:有明細 → 未符合新青安申貸資格:無卡:無明細 → 部分資格仍需向承貸銀行確認:無卡:無明細 → 依已填資料初步符合:17,750:有明細";
+      add("QP-B08", "新青安", "/tools/qingan/", "符合 → 曾核貸 → 不確定 → 恢復", exp, seq.join(" → "), seq.join(" → ") === exp); }
+
+    /* ── 原生欄位有效性（NATIVE）：輸入值不被改寫、stepMismatch=false、checkValidity()=true，畫面與明細一致 ── */
+    const validity = async () => p.locator("#calc input[type=number]").evaluateAll(els => els.map(e => ({ v: e.value, sm: e.validity.stepMismatch, ok: e.checkValidity() })));
+    { await reset(); await set("price", 901); await set("loan", 900); const v = await validity(); const t = await T();
+      const vals = `${val(t, "新青安預估貸款金額")}/${val(t, "預估購屋自備款")}/${val(t, "超出方案額度")}`;
+      const allOk = v.every(x => !x.sm && x.ok) && v[IDX.price].v === "901" && v[IDX.loan].v === "900";
+      add("NATIVE-QA01", "原生欄位", "/tools/qingan/", "總價 901、未填鑑價、想貸 900", "720.8/180.2/179.2；所有欄位 stepMismatch=false、checkValidity()=true、值未改寫",
+        `${vals}；${v.map(x => `${x.v || "空"}:${x.sm ? "stepMismatch" : "ok"}:${x.ok}`).join(" ")}`, allOk && vals === "720.8/180.2/179.2"); }
+    { await reset(); await set("income", 93); await set("rate", 2.2751); const v = await validity();
+      add("NATIVE-QA02", "原生欄位", "/tools/qingan/", "所得 93 萬、利率 2.2751%（舊步距 5 萬／0.005% 會判無效）", "全部欄位有效", v.map(x => `${x.v}:${x.ok}`).join(" "), v.every(x => !x.sm && x.ok)); }
     await p.close();
   }
 
@@ -233,6 +293,22 @@ export async function runBrowserTests({ shotsDir = null } = {}) {
     await repCase("TAX33", "重購價 > 原售價", 2000, "0 元", t => /減：重購退稅[\s\S]*?7 萬元/.test(t) && !/減：重購退稅[\s\S]*?(9\.3|10) 萬元/.test(t));
     { await self(true); await setAll([1480.04, 1000, 50, 30, 6]); await rep(true); await p.locator("#calc input[type=number]").nth(5).fill("1480.04"); await p.waitForTimeout(60);
       const t = await T(); add("TAX34", "房地合一稅", "/tools/property-tax/", "原稅額 40 元、全額重購", "退稅 40 元、實際負擔 0 元", `${main(t)}；${/減：重購退稅[\s\S]*?40 元/.test(t) ? "退稅 40 元" : "退稅不符"}`, main(t) === "0 元" && /減：重購退稅[\s\S]*?40 元/.test(t)); }
+    /* ── 原生欄位有效性（2026/12/22） ── */
+    const validity = async () => p.locator("#calc input[type=number]").evaluateAll(els => els.filter(e => e.offsetParent !== null).map(e => ({ v: e.value, sm: e.validity.stepMismatch, ok: e.checkValidity() })));
+    for (const [id, vals, selfOn, exp, extra] of [
+      ["NATIVE-TAX01", [1480.04, 1000, 50, 30, 6], true, "40 元", null],
+      ["NATIVE-TAX02", [1480.01, 1000, 50, 30, 6], true, "10 元", null],
+      ["NATIVE-TAX03", [1500, 1000, 50, 30, 5.9], true, "84 萬元", t => t.includes("持有年數未滿 6 年")],
+    ]) {
+      await rep(false); await self(selfOn); await setAll(vals); const t = await T(); const v = await validity();
+      const m = main(t); const tr = row(t, "乘：適用稅率");
+      const pass = m === exp && tr === exp && v.every(x => !x.sm && x.ok) && v[0].v === String(vals[0]) && v[4].v === String(vals[4]) && (!extra || extra(t));
+      add(id, "原生欄位", "/tools/property-tax/", `售價 ${vals[0]}、成本 1,000、費用 50、土增 30、持有 ${vals[4]} 年、${selfOn ? "勾自住" : "未勾自住"}`,
+        `主要結果與明細皆為 ${exp}${extra ? "、提示未滿 6 年" : ""}；欄位全部有效、值未改寫`, `主要 ${m}；明細 ${tr ?? "—"}；${v.map(x => `${x.v}:${x.ok}`).join(" ")}`, pass);
+      if (id === "NATIVE-TAX01") await shot(p, "NATIVE-TAX01-40-yuan.png");
+    }
+    { await rep(false); await self(true); await setAll([1500, 1000, 50, 30, ""]); const t = await T();
+      add("NATIVE-TAX04", "原生欄位", "/tools/property-tax/", "清空持有年數（勾自住）", "停止試算、不誤判未滿 6 年", `${main(t)}；${t.includes("持有年數未滿 6 年") ? "誤判" : "未誤判"}`, main(t) === "停止試算" && !t.includes("持有年數未滿 6 年")); }
     await p.close();
   }
 
@@ -286,6 +362,15 @@ export async function runBrowserTests({ shotsDir = null } = {}) {
     { await reset(); await set(3, 3); const t = await T(); add("MT-POLICY", "一般房貸", "/tools/mortgage/", "既有政策提醒保留", "寬限期資格提醒、成數非保證、換屋與第2戶提醒都在",
         ["寬限期申貸資格提醒", "非保證核貸成數", "換屋與第 2 戶貸款提醒", "已簽署換屋切結書者"].map(k => t.includes(k) ? "✓" : "✗").join(""),
         ["寬限期申貸資格提醒", "非保證核貸成數", "換屋與第 2 戶貸款提醒", "已簽署換屋切結書者"].every(k => t.includes(k))); }
+    /* ── 原生欄位（2026/12/22）：年限、寬限期仍是整數；利率、金額不再被步距誤判 ── */
+    const validity = async () => p.locator("#calc input[type=number]").evaluateAll(els => els.map(e => ({ v: e.value, sm: e.validity.stepMismatch, ok: e.checkValidity() })));
+    for (const [id, i, v, desc] of [["NATIVE-MT01", 1, 0.01, "年限 0.01"], ["NATIVE-MT02", 1, 30.5, "年限 30.5"], ["NATIVE-MT03", 3, 1.5, "寬限 1.5"]]) {
+      await reset(); await set(i, v); const t = await T(); const va = await validity();
+      add(id, "原生欄位", "/tools/mortgage/", desc, "停止試算；該欄原生 stepMismatch=true（整數年）", `${stopped(t) ? "已停止" : "未停止"}；stepMismatch=${va[i].sm}`, stopped(t) && va[i].sm === true);
+    }
+    { await reset(); await set(2, 2.275); await set(0, 1234.5678); await set(4, 12.3456); const t = await T(); const va = await validity();
+      add("NATIVE-MT04", "原生欄位", "/tools/mortgage/", "利率 2.275%、總價 1,234.5678 萬、月收入 12.3456 萬", "照常試算；全部欄位有效、值未改寫",
+        `${stopped(t) ? "停止" : "照算"}；${va.map(x => `${x.v}:${x.ok}`).join(" ")}`, !stopped(t) && va.every(x => !x.sm && x.ok) && va[2].v === "2.275" && va[0].v === "1234.5678"); }
     await p.close();
   }
 
@@ -310,7 +395,12 @@ export async function runBrowserTests({ shotsDir = null } = {}) {
     ct("CT11", "只申請未核貸不直接排除", "文章＋FAQ 專區", /僅曾提出申請但未獲核貸者，不宜直接認定為不符合資格/.test(A + F), "不直接排除");
     ct("CT12", "正文既有 Q&A 已補", "文章", A.includes("包含本人或配偶孕有胎兒者") && A.includes("才能依規定適用育兒家庭加碼額度") && !A.includes("實際可貸金額以兩者較低者為限"), "已更新");
     ct("CT13", "文末 FAQ 與正文無矛盾", "文章", !/一般最高1,000萬元；新婚家庭最高1,200萬元；育有未成年子女家庭最高1,500萬元/.test(A) && A.includes("懷孕還沒生小孩"), "無矛盾");
-    ct("CT14", "FAQ 專區與文章、工具一致", "FAQ 專區", F.includes("懷孕還沒生小孩") && F.includes("單親或離婚家庭可以申請新青安1,500萬元額度嗎") && F.includes("新青安的新婚2年內如何計算"), "已同步");
+    /* CT14（2026/12/22 改）：不再只看題名。依「網址＋題目」鎖定渲染後頁面上的答案，畫面與 JSON-LD 分開用政策條件表核對 */
+    { const rendered = {};
+      for (const u of ["faq/index.html", "tools/qingan/index.html", "notes/qingan-3-0-thresholds.html"]) {
+        const pg = await open(u.replace(/index\.html$/, "")); rendered[u] = await pg.content(); await pg.close(); }
+      for (const r of await checkPolicy(loadPolicy(ROOT), pg => rendered[pg] ?? null))
+        add(r.id, "文章及FAQ", r.page, `${r.question}｜${r.kind}`, "符合政策條件表", r.detail, r.pass); }
     ct("CT15", "工具家庭狀況選項", "工具", Q.includes("一般家庭（最高1,000萬元）") && Q.includes("申請日前2年內完成結婚登記（最高1,200萬元）") && Q.includes("育有未成年子女或符合孕有胎兒資格（最高1,500萬元）"), "與規定一致");
     ct("CT16", "1,500 萬元住宅試算", "文章", /1,500萬元的住宅[^。]*1,200萬元[^。]*300萬元/.test(A), "8 成 1,200 萬、自備 300 萬");
     const html = pages["notes/qingan-3-0-thresholds.html#html"];
@@ -319,6 +409,52 @@ export async function runBrowserTests({ shotsDir = null } = {}) {
       const bad = [];
       for (const h of new Set(hrefs)) { let f = path.join(ROOT, "notes", h); if (f.endsWith("/")) f += "index.html"; if (!existsSync(f)) bad.push(h); }
       add("CT18", "文章及FAQ", "文章", "文章內部連結", "相對網址、全部存在", bad.length ? `失效：${bad.join("、")}` : `${new Set(hrefs).size} 個連結全部存在`, bad.length === 0); }
+  }
+
+  /* ═════════ FAQ 展開與核心導覽（2026/12/22 新增） ═════════ */
+  {
+    const p = await open("tools/qingan/");
+    const d = p.locator("details", { has: p.locator("h3", { hasText: "新青安 3.0 的申請資格有哪些？" }) });
+    let ok = false, txt = "";
+    if (await d.count() === 1) { await d.locator("summary").click(); txt = (await d.innerText()).replace(/\s+/g, " "); ok = await d.evaluate(e => e.open) && /同戶籍，且借款人須有監護權/.test(txt); }
+    add("FAQ-B01", "FAQ", "/tools/qingan/", "展開「新青安 3.0 的申請資格有哪些？」", "可展開、答案含育兒加碼同戶籍且監護權條件", ok ? "正確" : `異常：${txt.slice(0, 80)}`, ok);
+    await p.close();
+  }
+  {
+    const p = await open("faq/");
+    const h = p.locator("h3", { hasText: "以前買過房子，現在沒有房子，可以申請新青安嗎？" });
+    const n = await h.count(); const ans = n === 1 ? (await h.locator("xpath=following-sibling::p[1]").innerText()) : "";
+    add("FAQ-B02", "FAQ", "/faq/", "FAQ 專區「以前買過房子…」", "恰好 1 題、答案含離婚者查核範圍與育兒加碼條件", `${n} 題；${ans.slice(0, 60)}…`,
+      n === 1 && ans.includes("戶籍內具有監護權的未成年子女均無自有住宅") && ans.includes("且借款人須有監護權"));
+    await p.close();
+  }
+  {
+    /* 核心導覽：實際點擊，確認落在正確頁面且頁面正常載入（不送出任何表單） */
+    const nav = async (id, from, linkName, expectPath, ready) => {
+      const p = await open(from);
+      let got = "（找不到連結）", ok = false;
+      const lk = (linkName.startsWith("a[") ? p.locator(linkName) : p.getByRole("link", { name: linkName, exact: true })).first();
+      if (await lk.count()) {
+        await Promise.all([p.waitForLoadState("load"), lk.click()]);
+        await p.waitForTimeout(150);
+        got = new URL(p.url()).pathname;
+        ok = got.endsWith(expectPath) && (!ready || await p.locator(ready).count() > 0);
+      }
+      add(id, "核心連結", from, `點「${linkName}」`, `前往 ${expectPath} 並正常載入`, got, ok);
+      await p.close();
+    };
+    await nav("NAV-B01", "tools/", 'a[href="qingan/"]', "/tools/qingan/", "#calc input");
+    await nav("NAV-B02", "notes/qingan-3-0-thresholds.html", "新青安 3.0 試算工具", "/tools/qingan/", "#calc input");
+    {
+      const p = await open("tools/qingan/");
+      await p.getByRole("button", { name: "都沒有", exact: true }).click();
+      await p.getByRole("button", { name: "曾經獲貸", exact: true }).click();
+      const lk = p.getByRole("link", { name: "改用一般房貸試算", exact: true });
+      let got = "（找不到按鈕）", ok = false;
+      if (await lk.count()) { await Promise.all([p.waitForLoadState("load"), lk.click()]); await p.waitForSelector("#calc input", { timeout: 15000 }).catch(() => {}); got = new URL(p.url()).pathname; ok = got.endsWith("/tools/mortgage/") && await p.locator("#calc input").count() > 0; }
+      add("NAV-B03", "核心連結", "tools/qingan/", "資格不符時點「改用一般房貸試算」", "前往 /tools/mortgage/ 並載入試算", got, ok);
+      await p.close();
+    }
   }
 
   /* ═════════ 跨寬度（模擬視窗，不是實體裝置） ═════════ */
@@ -336,7 +472,7 @@ export async function runBrowserTests({ shotsDir = null } = {}) {
   }
   add("CONSOLE", "瀏覽器", "全部", "整個測試過程", "沒有 JavaScript 錯誤", consoleErrors.length ? consoleErrors.slice(0, 3).join("；") : "0 個", consoleErrors.length === 0);
 
-  await browser.close(); srv.close();
+  await browser.close(); if (srv) srv.close();
   return { results };
 }
 

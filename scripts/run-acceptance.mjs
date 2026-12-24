@@ -18,6 +18,7 @@ import { execSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadRequired, checkRequired } from "./lib/required-tests.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
@@ -49,12 +50,14 @@ const push = (source, list) => list.forEach(r => all.push({ ...r, source, dateti
 
 /* 1. 單元測試 */
 const { runCalculatorTests } = await import(new URL("./test-calculators.mjs", import.meta.url).href);
-push("單元測試（正式程式的純計算函式）", await runCalculatorTests());
+const unitResults = await runCalculatorTests();
+push("單元測試（正式程式的純計算函式）", unitResults);
 
 /* 2. 建置後健檢 */
 const { runSiteChecksAsync } = await import(new URL("./test-site.mjs", import.meta.url).href);
 const site = await runSiteChecksAsync();
 push("建置後健檢（靜態）", site.results);
+let browserResults = null;
 
 /* 3. 瀏覽器互動 */
 let browserBlocked = null;
@@ -63,7 +66,7 @@ else {
   const { runBrowserTests } = await import(new URL("./test-browser.mjs", import.meta.url).href);
   const shots = path.join(OUT, "screenshots"); mkdirSync(shots, { recursive: true });
   const b = await runBrowserTests({ shotsDir: shots });
-  if (b.blocked) browserBlocked = b.blocked; else push("瀏覽器互動（本機伺服器＋Chromium）", b.results);
+  if (b.blocked) browserBlocked = b.blocked; else { browserResults = b.results; push("瀏覽器互動（本機伺服器＋Chromium）", b.results); }
 }
 
 /* 4. 既有稽核 */
@@ -89,8 +92,16 @@ const summary = DESIGNATED.map(([name, pre, n]) => {
 const totals = summary.reduce((a, s) => ({ total: a.total + s.total, run: a.run + s.run, pass: a.pass + s.pass, fail: a.fail + s.fail, notRun: a.notRun + s.notRun }), { total: 0, run: 0, pass: 0, fail: 0, notRun: 0 });
 const allFail = all.filter(r => r.status === "FAIL");
 
+/* 必要測試清單核對（tests/required-tests.json，與建置防護同一套規則） */
+const REQ = loadRequired(ROOT);
+const reqCheck = {
+  unit: checkRequired(REQ.phases.unit, unitResults),
+  site: checkRequired(REQ.phases.site, site.results),
+  browser: browserResults ? checkRequired(REQ.phases.browser, browserResults) : { ok: false, required: REQ.phases.browser.length, missing: ["（瀏覽器測試未執行）"], duplicate: [], wrongGroup: [], notPass: [] },
+};
+
 /* 輸出 */
-writeFileSync(path.join(OUT, "acceptance.json"), JSON.stringify({ datetime: stamp, version: VERSION, env: ENV, browserBlocked, summary, totals,
+writeFileSync(path.join(OUT, "acceptance.json"), JSON.stringify({ datetime: stamp, version: VERSION, env: ENV, browserBlocked, summary, totals, requiredCheck: reqCheck,
   executed: all.length, failed: allFail.length, results: all }, null, 2));
 const csvEsc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
 const cols = ["id", "group", "source", "datetime", "version", "env", "page", "input", "expected", "actual", "status", "note"];
@@ -104,6 +115,8 @@ const md = [
   `## 指定驗收情境（108 項）`, ``, `| 類別 | 指定數 | 實際執行 | 通過 | 失敗 | 未執行 |`, `|---|---:|---:|---:|---:|---:|`,
   ...summary.map(s => `| ${s.name} | ${s.total} | ${s.run} | ${s.pass} | ${s.fail} | ${s.notRun} |`),
   `| 合計 | ${totals.total} | ${totals.run} | ${totals.pass} | ${totals.fail} | ${totals.notRun} |`, ``,
+  `## 必要測試清單核對（tests/required-tests.json）`, ``, `| 階段 | 必要項目 | 結果 | 缺少 | 重複 | 分類不符 | 未通過 |`, `|---|---:|---|---:|---:|---:|---:|`,
+  ...Object.entries(reqCheck).map(([k, c]) => `| ${k} | ${c.required} | ${c.ok ? "通過" : "未通過"} | ${c.missing.length} | ${c.duplicate.length} | ${c.wrongGroup.length} | ${c.notPass.length} |`), ``,
   `## 全部測試（含單元、健檢、跨裝置、回歸）`, ``, `實際執行 ${all.length} 項，通過 ${all.length - allFail.length}，失敗 ${allFail.length}。`, ``,
   ...(allFail.length ? ["### 失敗項目", "", ...allFail.map(r => `- ${r.id}（${r.source}）${r.input}：預期 ${r.expected}，實際 ${r.actual}`), ""] : []),
   `## 逐項結果`, ``, `| 編號 | 來源 | 輸入 | 預期 | 實際 | 狀態 |`, `|---|---|---|---|---|---|`,
@@ -113,4 +126,5 @@ writeFileSync(path.join(OUT, "acceptance.md"), md);
 console.log(`指定驗收 ${totals.total} 項：執行 ${totals.run}、通過 ${totals.pass}、失敗 ${totals.fail}、未執行 ${totals.notRun}`);
 console.log(`全部測試 ${all.length} 項：失敗 ${allFail.length}${browserBlocked ? `；瀏覽器測試 BLOCKED（${browserBlocked}）` : ""}`);
 console.log(`報告：${OUT}`);
-process.exit(allFail.length ? 1 : 0);
+console.log(`必要清單：${Object.entries(reqCheck).map(([k, c]) => `${k} ${c.ok ? "通過" : "未通過"}（${c.required} 項）`).join("、")}`);
+process.exit(allFail.length || Object.values(reqCheck).some(c => !c.ok) ? 1 : 0);
