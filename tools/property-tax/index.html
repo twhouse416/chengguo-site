@@ -415,6 +415,8 @@ function validateTax({
   if (F === null || F < 0) errors.push("必要費用：不得為負數；確實沒有費用請填 0。");
   if (LG === null || LG < 0) errors.push("土地漲價總數額：不得為負數；沒有可減除的金額請填 0。");
   if (YR === null || YR < 0) errors.push("持有年數：請輸入 0 以上的數字（可填小數，例如 2.5 年）。");
+  const tooPrecise = v => v !== null && Math.abs(v * 10000 - Math.round(v * 10000)) > 1e-6;
+  if ([S, B, F, LG].some(tooPrecise) || repurchase && tooPrecise(NP)) errors.push("金額以萬元填寫，最多到小數第 4 位（即 1 元）。");
   return {
     errors,
     S,
@@ -562,7 +564,7 @@ function Calculator() {
     value: sell,
     onChange: setSell,
     suffix: "\u842C",
-    step: 10
+    step: "0.0001"
   })), React.createElement(Field, {
     label: "\u7576\u521D\u53D6\u5F97\u6210\u672C",
     hint: B === 0 ? "你填了 0，請確認是否正確（繼承、受贈的取得成本另有認定方式）" : "買入總價，含契稅、代書費等取得時支出"
@@ -570,7 +572,7 @@ function Calculator() {
     value: buy,
     onChange: setBuy,
     suffix: "\u842C",
-    step: 10
+    step: "0.0001"
   })), React.createElement(Field, {
     label: "\u5FC5\u8981\u8CBB\u7528",
     hint: "\u4EF2\u4ECB\u8CBB\u3001\u5EE3\u544A\u8CBB\u3001\u6E05\u6F54\u642C\u904B\u8CBB\u3001\u5370\u82B1\u7A05\u3001\u4EE3\u66F8\u8CBB\u3001\u898F\u8CBB\u7B49\uFF0C\u9808\u6709\u6191\u8B49\uFF1B\u6C92\u6709\u8ACB\u586B 0"
@@ -578,7 +580,7 @@ function Calculator() {
     value: fee,
     onChange: setFee,
     suffix: "\u842C",
-    step: 1
+    step: "0.0001"
   })), React.createElement(Field, {
     label: "\u4F9D\u6CD5\u53EF\u6E1B\u9664\u7684\u571F\u5730\u6F32\u50F9\u7E3D\u6578\u984D",
     hint: "\u8ACB\u586B\u5BEB\u8A08\u7B97\u623F\u5730\u5408\u4E00\u7A05\u6642\u4F9D\u6CD5\u53EF\u6E1B\u9664\u7684\u571F\u5730\u6F32\u50F9\u7E3D\u6578\u984D\u3002\u6B64\u91D1\u984D\u8207\u5BE6\u969B\u7E73\u7D0D\u7684\u571F\u5730\u589E\u503C\u7A05\u7A05\u984D\u4E0D\u540C\uFF0C\u82E5\u7533\u5831\u571F\u5730\u79FB\u8F49\u73FE\u503C\u9AD8\u65BC\u516C\u544A\u571F\u5730\u73FE\u503C\uFF0C\u61C9\u53E6\u884C\u78BA\u8A8D\u53EF\u6E1B\u9664\u4E0A\u9650\u3002"
@@ -586,7 +588,7 @@ function Calculator() {
     value: landGain,
     onChange: setLandGain,
     suffix: "\u842C",
-    step: 1
+    step: "0.0001"
   })), React.createElement(Field, {
     label: "\u6301\u6709\u5E74\u6578",
     hint: "\u5F9E\u53D6\u5F97\u65E5\u81F3\u51FA\u552E\u65E5\u8A08\u7B97\uFF0C\u53EF\u8F38\u5165\u5C0F\u6578\u5E74\u9032\u884C\u6982\u7B97\uFF1B\u7D1A\u8DDD\u6700\u7D42\u4EE5\u5BE6\u969B\u53D6\u5F97\u53CA\u4EA4\u6613\u65E5\u671F\u8A8D\u5B9A\u3002\u4E00\u822C\u53D7\u8D08\u53D6\u5F97\u7684\u623F\u5730\uFF0C\u539F\u5247\u4E0A\u81EA\u53D7\u8D08\u79FB\u8F49\u767B\u8A18\u65E5\u8D77\u7B97\u3002\u7E7C\u627F\u6216\u914D\u5076\u8D08\u8207\u7B49\u7279\u6B8A\u60C5\u6CC1\uFF0C\u8ACB\u5148\u78BA\u8A8D\u4F9D\u6CD5\u9069\u7528\u7684\u6301\u6709\u671F\u9593\u3002"
@@ -594,7 +596,7 @@ function Calculator() {
     value: years,
     onChange: setYears,
     suffix: "\u5E74",
-    step: 0.5
+    step: "any"
   })), YR !== null && YR >= 0 && React.createElement("div", {
     className: "bg-paper border border-line rounded-sm px-4 py-3"
   }, React.createElement("span", {
@@ -646,7 +648,7 @@ function Calculator() {
     value: newPrice,
     onChange: setNewPrice,
     suffix: "\u842C",
-    step: 10
+    step: "0.0001"
   })))), React.createElement("div", {
     className: "lg:col-span-3 space-y-6"
   }, !inputOk ? React.createElement("div", {

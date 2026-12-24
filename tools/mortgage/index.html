@@ -368,8 +368,10 @@ function validateMortgage({
   const g = graceYears === "" ? 0 : graceYears;
   if (!isNum(g) || !Number.isInteger(g) || g < 0 || yearsOk && g >= years) errors.push("寬限期請填寫0以上的整數年，且必須短於貸款年限，才能保留償還本金的期間。");
   if (!isNum(rate)) errors.push("年利率請填寫數字（可以填 0）。");else if (rate < 0) errors.push("年利率不得為負數，請重新確認貸款利率。");
+  const tooPrecise = v => isNum(v) && Math.abs(v * 10000 - Math.round(v * 10000)) > 1e-6;
+  if (tooPrecise(price)) errors.push("房屋總價以萬元填寫，最多到小數第 4 位（即 1 元）。");
   let incomeError = null;
-  if (income !== "" && income !== null && income !== undefined && (!isNum(income) || income <= 0)) incomeError = "家庭月收入請填寫大於0的金額，如不需要計算房貸負擔比，可將此欄留白。";
+  if (income !== "" && income !== null && income !== undefined && (!isNum(income) || income <= 0)) incomeError = "家庭月收入請填寫大於0的金額，如不需要計算房貸負擔比，可將此欄留白。";else if (tooPrecise(income)) incomeError = "家庭月收入以萬元填寫，最多到小數第 4 位（即 1 元）。";
   return {
     errors,
     incomeError,
@@ -486,7 +488,7 @@ function Calculator() {
     value: price,
     onChange: setPrice,
     suffix: "\u842C",
-    step: 10
+    step: "0.0001"
   })), price >= 4500 && (() => {
     const t = price >= 8000 ? {
       head: "總價已達全臺各地的高價住宅金額門檻。",
@@ -541,7 +543,7 @@ function Calculator() {
     value: rate,
     onChange: setRate,
     suffix: "%",
-    step: 0.01
+    step: "any"
   })), React.createElement(Field, {
     label: "\u5BEC\u9650\u671F",
     hint: "\u5BEC\u9650\u671F\u5167\u53EA\u7E73\u5229\u606F\uFF0C\u4E0D\u9084\u672C\u91D1"
@@ -574,7 +576,7 @@ function Calculator() {
     value: income,
     onChange: setIncome,
     suffix: "\u842C",
-    step: 0.5,
+    step: "0.0001",
     invalid: !!v.incomeError
   })), v.incomeError && React.createElement("p", {
     role: "alert",
