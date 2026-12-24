@@ -144,7 +144,10 @@ if (status === "版本已確認") {
 
 const crit = results.filter(r => r.status !== "PASS" && r.severity === "critical");
 const ok = !crit.length && (status === "版本已確認" || status === "已被較新版本取代");
-report.status = ok ? (status === "已被較新版本取代" ? "通過（已被較新版本取代，由較新的發布另行複驗）" : "正式站複驗通過") : (crit.length ? `正式站複驗失敗：${status}` : status);
+/* 2026/12/24：版本對得上但內容檢查沒過時，標題直接寫出是哪幾項，不再只顯示「版本已確認」 */
+report.status = ok ? (status === "已被較新版本取代" ? "通過（已被較新版本取代，由較新的發布另行複驗）" : "正式站複驗通過")
+  : status === "版本已確認" ? `正式站複驗失敗：版本已確認，但內容檢查未通過（${crit.map(r => r.id).slice(0, 8).join("、")}${crit.length > 8 ? "…" : ""}）`
+  : `正式站複驗失敗：${status}`;
 report.results = results;
 const ROLLBACK = [
   "回復步驟（需要人工確認後執行，這支程式不會自動回滾）：",

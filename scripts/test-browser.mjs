@@ -436,7 +436,9 @@ export async function runBrowserTests({ shotsDir = null, baseUrl = null } = {}) 
       const lk = (linkName.startsWith("a[") ? p.locator(linkName) : p.getByRole("link", { name: linkName, exact: true })).first();
       if (await lk.count()) {
         await Promise.all([p.waitForLoadState("load"), lk.click()]);
-        await p.waitForTimeout(150);
+        /* 2026/12/24 修正：GitHub 上 React 從 unpkg 載入比本機慢，點完立刻數 #calc input 會是 0。
+           改成最多等 15 秒讓試算器出現（與其他工具頁測試相同），等不到才算失敗。 */
+        if (ready) await p.waitForSelector(ready, { timeout: 15000 }).catch(() => {});
         got = new URL(p.url()).pathname;
         ok = got.endsWith(expectPath) && (!ready || await p.locator(ready).count() > 0);
       }
