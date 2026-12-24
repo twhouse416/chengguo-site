@@ -27,11 +27,17 @@ permissions:
 jobs:
   backfill:
     runs-on: ubuntu-latest
+    outputs:
+      pushed: ${{ steps.push.outcome == 'success' }}
+      sha: ${{ steps.push.outputs.sha }}
+    env:
+      # 這個流程會提交、發布的全部路徑（推送前核對與提交共用同一份，避免兩邊不一致）
+      PUBLISH_PATHS: "data/community-deals.json index.html 404.html about notes videos tools communities areas developers schools deals sitemap.xml robots.txt llms.txt assets/tailwind.css config/deploy-history.jsonl"
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -41,7 +47,7 @@ jobs:
       # 回補要跑十幾分鐘，先把結果存成可下載的檔案，
       # 萬一後面推送失敗也不必整批重跑
       - name: 保存回補結果
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: community-deals
           path: data/community-deals.json
@@ -66,28 +72,100 @@ jobs:
         # 一定要在 build-site.js 之後跑，否則掃到的是上一版的 HTML。
         run: npm run css
 
+      - name: 建置防護（二之一）記下成品指紋
+        # 2026/12/22：核心頁面逐檔 SHA-256。後面每一關與「待推送」紀錄都要對得上這個指紋，確認推上去的就是檢查過的那一份。
+        run: node scripts/ci-gate.mjs build
+
       - name: 建置防護（二）檢查實際產出，有重大錯誤就停止
         # 主要頁面消失、JSON-LD 壞掉、FAQ 結構化資料與畫面不符、舊的錯誤政策文字重新出現、
-        # 工具頁沒有吃到最新的計算程式 → 失敗，不推送。SEO 細節與格式問題只記警告。
+        # 新青安 FAQ 答案缺少政策條件（CT14）、核心入口連結失效（LINK-CORE）、工具頁沒有吃到最新的計算程式 → 失敗，不推送。
+        # 必要項目逐一核對 tests/required-tests.json；SEO 細節與一般延伸閱讀連結只記警告。
         run: node scripts/ci-gate.mjs post
 
-      - name: 建置防護（三）寫入部署紀錄
-        # 兩關都通過才會走到這裡；紀錄跟著這次的建置一起推送（config/deploy-history.jsonl）。
-        run: node scripts/ci-gate.mjs record
-
-      - name: 提交結果
-        # 提交與推送統一交給 scripts/git-push-retry.sh：
-        # 兩個流程同時跑而被擋下來時，它會以遠端最新為底重做這一筆，
-        # 不做合併，所以不會像舊寫法那樣卡在未合併狀態一路失敗到底。
+      - name: 安裝瀏覽器驗收工具（Playwright 1.63.0＋Chromium）
+        # 2026/12/22 使用者指令第五項：瀏覽器驗收納入所有發布流程。版本固定，不改 package.json／package-lock.json。
+        # 安裝失敗 → 這一步失敗 → 不推送（不會把「沒跑瀏覽器」當成通過）。
         run: |
-          bash scripts/git-push-retry.sh "回補社區歷史成交 $(date +'%Y-%m-%d %H:%M')" \
-            data/community-deals.json index.html 404.html about notes videos tools communities areas developers schools deals sitemap.xml robots.txt llms.txt assets/tailwind.css config/deploy-history.jsonl
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
 
-      - name: 保存這次的檢查報告（成功或失敗都保存 90 天）
+      - name: 建置防護（四）瀏覽器必要互動驗收，不通過就停止
+        # 用這次建置出來的檔案在本機啟動靜態站，以 Chromium 實際操作：新青安資格切換與月付期別、
+        # 房地合一稅 40 元、一般房貸 0.01 年攔截、原生欄位有效性、FAQ 答案、核心連結。
+        # 瀏覽器起不來、測試中斷、必要案例缺少或未通過 → 失敗，不推送；失敗時報告與截圖仍會保存。
+        run: node scripts/ci-gate.mjs browser
+
+      - name: 建置防護（五）推送前核對，有內容變更才寫「待推送」紀錄
+        # 四關都必須是這一次執行、同一份原始碼與成品的通過報告。
+        # 建置結果與版本庫相同 → 記為「無內容變更」，不寫部署紀錄、不推送、不製造修訂日期。
+        id: record
+        run: node scripts/ci-gate.mjs record pending -- $PUBLISH_PATHS
+
+      - name: 有變動就提交
+        # ⚠️ PUBLISH_PATHS（本檔上方 env）就是會被提交的全部內容。
+        #    build-site.js 新增一個頂層目錄時，一定要同步加進去，否則頁面會產生但永遠不會上線（faq/ 就踩過一次）。
+        #    scripts/audit-content.mjs 的【I】會自動比對這份清單。
+        # 提交與推送統一交給 scripts/git-push-retry.sh：被擋下來時以遠端最新為底重做這一筆，不做合併。
+        id: push
+        if: steps.record.outputs.changed == 'true'
+        run: |
+          bash scripts/git-push-retry.sh "回補社區歷史成交 $(date +'%Y-%m-%d %H:%M')" $PUBLISH_PATHS
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: 記錄本次最終狀態（成功、失敗、取消、無變更都記）
+        # 只寫到執行摘要與附件，不寫進版本庫，不會為了寫狀態再推送一次。
         if: always()
-        uses: actions/upload-artifact@v4
+        env:
+          JOB_STATUS: ${{ job.status }}
+          PUSH_OUTCOME: ${{ steps.push.outcome }}
+        run: node scripts/ci-gate.mjs record final
+
+      - name: 保存這次的檢查報告與截圖（成功或失敗都保存 90 天）
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
-          name: ci-reports-${{ github.run_id }}
+          name: ci-reports-${{ github.run_id }}-${{ github.run_attempt }}
           path: reports/ci/
           retention-days: 90
-          if-no-files-found: ignore
+          if-no-files-found: warn
+
+  live-verify:
+    # 2026/12/22 新增：推送成功後到正式網域唯讀複驗（等 Pages 發布，逐檔比對版本，再檢查 HTTP、頁面特徵、FAQ、JSON-LD 與瀏覽器必要互動）。
+    # 這一步發生在發布之後，所以失敗只能告警、保存證據、開 issue 並附回復步驟，不會（也不能）擋下已經上線的版本，也不會自動回滾。
+    needs: backfill
+    if: needs.backfill.outputs.pushed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: 安裝相依套件與瀏覽器（Playwright 1.63.0）
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: 到正式網域複驗（有上限重試，避開 CDN 舊快取）
+        env:
+          DEPLOY_SHA: ${{ needs.backfill.outputs.sha }}
+          OPEN_ISSUE: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/verify-live.mjs --attempts 12 --wait 30
+
+      - name: 保存複驗證據（90 天）
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: live-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/live/
+          retention-days: 90
+          if-no-files-found: warn

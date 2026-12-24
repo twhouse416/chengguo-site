@@ -1,0 +1,68 @@
+name: 正式站上線後複驗
+
+# 2026/12/22 新增（使用者 12/22 指令第八項）。只讀不寫：不推送、不回滾、不改版本庫，所以不會觸發新的發布，也不會循環。
+# 發布方式：GitHub Pages 直接發布 main 分支（每次有人推送到 main，GitHub 會自動跑「pages build and deployment」）。
+# 這支流程補的是「其他發布來源」：直接在網頁上傳 HTML、只改 workflow、手動合併等沒有經過全站建置的推送。
+# 全站建置、行情、影片、社區回補四條流程自己在推送後也會跑同一支複驗（各檔的 live-verify 工作），不必等這裡。
+#
+# 觸發：
+#   1. Pages 發布完成（workflow_run：pages-build-deployment）——是否會觸發，需在正式環境觀察第一次發布確認（見交付說明「待確認」）
+#   2. 每天台灣時間 10:47 備援巡檢一次（避開整點與上午壅塞時段）
+#   3. 手動執行
+on:
+  workflow_run:
+    workflows: ["pages-build-deployment"]
+    types: [completed]
+  schedule:
+    - cron: "47 2 * * *"
+  workflow_dispatch: {}
+
+# 新的發布進來就取消還在等的舊複驗，只驗最新的
+concurrency:
+  group: verify-live
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: 安裝相依套件與瀏覽器（Playwright 1.63.0）
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Pages 發布失敗時告警
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
+        run: |
+          echo "::error::GitHub Pages 發布沒有成功（${{ github.event.workflow_run.conclusion }}），正式站可能仍是上一版。請到 Actions 查看 pages build and deployment 的紀錄。"
+          exit 1
+
+      - name: 到正式網域複驗（有上限重試，避開 CDN 舊快取）
+        env:
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          OPEN_ISSUE: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/verify-live.mjs --attempts 10 --wait 30
+
+      - name: 保存複驗證據（90 天）
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: live-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/live/
+          retention-days: 90
+          if-no-files-found: warn
