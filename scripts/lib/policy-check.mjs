@@ -47,7 +47,19 @@ export function loadPolicy(root) {
 /* 回傳逐題逐來源的結果；getHtml(page) 讓靜態檢查（讀檔）與瀏覽器檢查（渲染後的 DOM）共用同一套規則 */
 export async function checkPolicy(policy, getHtml) {
   const results = [];
-  const C = Object.fromEntries(Object.entries(policy.conditions).map(([k, v]) => [k, { ...v, re: new RegExp(v.pattern, "u") }]));
+  /* 條件兩種寫法：
+     pattern  ＝ 答案裡要出現的一段文字（正規表示式）
+     sentence ＝ 2026/12/25 起：答案裡至少要有「一句」同時符合全部 must、且不含任何 mustNot。
+                 用來檢查完整意思（例如「本人、配偶及未成年子女……均無自有住宅」必須在同一句，
+                 不能把「均有」當成「均無」，也不能拿離婚者那一句來替一般申請人過關）。 */
+  const sentencesOf = t => t.split(/(?<=[。；？！])/u).map(x => x.trim()).filter(Boolean);
+  const C = Object.fromEntries(Object.entries(policy.conditions).map(([k, v]) => {
+    if (v.sentence) {
+      const must = v.sentence.must.map(x => new RegExp(x, "u")), not = (v.sentence.mustNot || []).map(x => new RegExp(x, "u"));
+      return [k, { ...v, re: { test: t => sentencesOf(t).some(snt => must.every(r => r.test(snt)) && !not.some(r => r.test(snt))) } }];
+    }
+    return [k, { ...v, re: new RegExp(v.pattern, "u") }];
+  }));
   const F = policy.forbidden.map(f => ({ ...f, re: new RegExp(f.pattern, "u") }));
   const cache = {};
   for (const t of policy.targets) {
@@ -61,7 +73,8 @@ export async function checkPolicy(policy, getHtml) {
       const bad = F.filter(f => f.re.test(a.text)).map(f => f.desc);
       results.push({ id, page: t.page, question: t.question, kind: label, pass: !missing.length && !bad.length,
         detail: missing.length || bad.length
-          ? [missing.length ? `缺少條件：${missing.map(k => `${k}（${C[k]?.desc || "條件表沒有這個代號"}）`).join("、")}` : "", bad.length ? `出現禁止寫法：${bad.join("、")}` : ""].filter(Boolean).join("；")
+          ? [`錯誤來源：${label}`, missing.length ? `缺少條件：${missing.map(k => `${k}（${C[k]?.desc || "條件表沒有這個代號"}）`).join("、")}` : "", bad.length ? `出現禁止寫法：${bad.join("、")}` : "",
+             `答案開頭：「${a.text.slice(0, 60)}…」`].filter(Boolean).join("；")
           : `符合 ${t.require.join("、")}`,
         answer: a.text });
     }

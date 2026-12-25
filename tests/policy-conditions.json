@@ -1,39 +1,226 @@
 {
-  "_說明": "新青安政策條件表（CT14 必要檢查用）。每個條件用正規表示式描述「答案裡必須出現的完整意思」，不要求各頁逐字相同。修改這個檔案等於修改驗收標準，請在 PR 說明原因並附官方來源。",
-  "version": "2026-12-22",
+  "_說明": "新青安政策條件表（CT14 必要檢查用）。每個條件用正規表示式描述「答案裡必須出現的完整意思」，不要求各頁逐字相同。修改這個檔案等於修改驗收標準，請在 PR 說明原因並附官方來源。 2026-12-25 起：條件可用 sentence（同一句裡必須同時出現 must、不得出現 mustNot），用來檢查「完整意思」而不只是關鍵詞；一句＝以「。」「；」「？」「！」分隔。",
+  "version": "2026-12-25",
   "source": {
     "name": "財政部國庫署｜青安3.0問答集",
     "url": "https://www.nta.gov.tw/singlehtml/109",
-    "checked": "2026-12-22",
-    "pageDates": "問答發布 2026-07-28、更新 2026-07-29；頁尾更新日期 2026-12-21（2026-12-22 查核時內容與 12/18 查核一致）"
+    "checked": "2026-12-25",
+    "pageDates": "問答發布 2026-07-28；頁首更新日期 2026-12-23、頁尾 2026-12-24（2026-12-25 查核時第1、5、6、8、10、12、13題內容與 12/18、12/22 查核一致）"
   },
   "conditions": {
-    "NOHOUSE": { "desc": "一般申請人：本人、配偶及未成年子女均無自有住宅（問答第1、5題）", "pattern": "本人、配偶及未成年子女" },
-    "DIVORCE_SCOPE": { "desc": "離婚者：本人及戶籍內有監護權之未成年子女均查無自有住宅（問答第6題）", "pattern": "離婚者[^。]{0,12}本人及戶籍內(具有|有)監護權(的|之)未成年子女[^。]{0,4}(均|皆)(查)?無自有住宅" },
-    "SOLD_OK": { "desc": "以前有房但已出售或轉讓，仍可申辦（問答第8題）", "pattern": "已出售或(移轉|轉讓)" },
-    "APPROVED_EXCLUDED": { "desc": "2023/8/1（112/8/1）以後經核貸青安或農安者，不得再申辦（問答第1、32題）", "pattern": "2023\\s*年\\s*8\\s*月\\s*1\\s*日[^。]*?(核貸|已獲)青安[^。]*農安[^。]*不得(再次?)?申辦" },
-    "NOT_APPROVED_OK": { "desc": "只申請、未核貸者不因此排除（問答第1、32題只排除「經核貸／獲貸」者；國庫署未另外明文，屬依條文文義的說明）", "pattern": "(僅|只)(曾提出)?申請(過)?[^。]{0,4}(但)?(未獲?核貸|沒有核貸)(者|的)?[，,]?\\s*(不因此排除|不宜直接認定)" },
-    "CUSTODY": { "desc": "育兒加碼：離婚或單親者，未成年子女須與借款人同戶籍「且」有監護權（問答第12題）", "pattern": "子女須與借款人(設於)?同一?戶籍[，,]?\\s*且借款人(須)?(具)?有監護權" },
-    "PREGNANCY": { "desc": "育兒家庭含本人或配偶孕有胎兒（問答第12、13題）", "pattern": "本人或配偶孕有胎兒" },
-    "NEWLYWED_2Y": { "desc": "新婚：申請日前2年內完成結婚登記（問答第12題）", "pattern": "申請日前\\s*2\\s*年內完成結婚登記" },
-    "QUOTA_1500": { "desc": "育兒家庭最高1,500萬元（問答第12題）", "pattern": "1,500\\s*萬元" }
+    "NOHOUSE": {
+      "desc": "一般申請人：本人、配偶及未成年子女「均無」自有住宅（問答第1、5題）。必須在同一句、且不是離婚者那一句",
+      "sentence": {
+        "must": [
+          "本人、配偶及未成年子女[^。；]{0,12}(均|皆|都)(查)?無自有住宅"
+        ],
+        "mustNot": [
+          "離婚",
+          "(均|皆|都)有自有住宅",
+          "不(須|需|必)"
+        ]
+      }
+    },
+    "DIVORCE_SCOPE": {
+      "desc": "離婚者：本人及戶籍內有監護權之未成年子女均查無自有住宅（問答第6題）",
+      "pattern": "離婚者[^。]{0,12}本人及戶籍內(具有|有)監護權(的|之)未成年子女[^。]{0,4}(均|皆)(查)?無自有住宅"
+    },
+    "SOLD_OK": {
+      "desc": "以前有房但已出售或轉讓，仍可申辦（問答第8題）",
+      "sentence": {
+        "must": [
+          "已出售或(移轉|轉讓)",
+          "(仍|均|也)(可|可以|能)(依規定)?(申請|申辦)"
+        ],
+        "mustNot": [
+          "不(得|可|能)(再)?(申請|申辦)"
+        ]
+      }
+    },
+    "APPROVED_EXCLUDED": {
+      "desc": "2023/8/1（112/8/1）以後經核貸青安或農安者，不得再申辦（問答第1、32題）",
+      "pattern": "2023\\s*年\\s*8\\s*月\\s*1\\s*日[^。]*?(核貸|已獲)青安[^。]*農安[^。]*不得(再次?)?申辦"
+    },
+    "NOT_APPROVED_OK": {
+      "desc": "只申請、未核貸者不因此排除（問答第1、32題只排除「經核貸／獲貸」者；國庫署未另外明文，屬依條文文義的說明）",
+      "pattern": "(僅|只)(曾提出)?申請(過)?[^。]{0,4}(但)?(未獲?核貸|沒有核貸)(者|的)?[，,]?\\s*(不因此排除|不宜直接認定)"
+    },
+    "CUSTODY": {
+      "desc": "育兒加碼：離婚或單親者，未成年子女須與借款人同戶籍「且」有監護權（問答第12題）",
+      "pattern": "子女須與借款人(設於)?同一?戶籍[，,]?\\s*且借款人(須)?(具)?有監護權"
+    },
+    "PREGNANCY": {
+      "desc": "育兒家庭含本人或配偶孕有胎兒（問答第12、13題）",
+      "sentence": {
+        "must": [
+          "本人或配偶孕有胎兒"
+        ],
+        "mustNot": [
+          "不(包含|含|適用|可|能|得)",
+          "排除"
+        ]
+      }
+    },
+    "NEWLYWED_2Y": {
+      "desc": "新婚：申請日前2年內完成結婚登記（問答第12題）",
+      "sentence": {
+        "must": [
+          "申請日前\\s*2\\s*年內完成結婚登記"
+        ],
+        "mustNot": [
+          "不(得|適用|可|能)",
+          "排除"
+        ]
+      }
+    },
+    "QUOTA_1500": {
+      "desc": "育兒家庭最高1,500萬元（問答第12題），須與育兒或孕有胎兒在同一句",
+      "sentence": {
+        "must": [
+          "1,500\\s*萬元",
+          "(育兒|育有未成年子女|孕有胎兒)"
+        ],
+        "mustNot": []
+      }
+    },
+    "NOHOUSE_CHECK": {
+      "desc": "文章版較長答案：確認本人、配偶及未成年子女的住宅持有情況（不得寫成有房也可）",
+      "sentence": {
+        "must": [
+          "本人、配偶及未成年子女的?住宅持有(情況|情形)"
+        ],
+        "mustNot": [
+          "離婚",
+          "(均|皆|都)有自有住宅",
+          "有房(也|仍)可"
+        ]
+      }
+    }
   },
   "forbidden": [
-    { "desc": "同戶籍與監護權改成「或」", "pattern": "同一?戶籍[，,]?\\s*或[^。]{0,6}監護權" },
-    { "desc": "誤寫成「申請過就不能再申請」", "pattern": "未曾申請過青安|一生(僅能|只能)申請一次" }
+    {
+      "desc": "同戶籍與監護權改成「或」",
+      "pattern": "同一?戶籍[，,]?\\s*或[^。]{0,6}監護權"
+    },
+    {
+      "desc": "誤寫成「申請過就不能再申請」",
+      "pattern": "未曾申請過青安|一生(僅能|只能)申請一次"
+    }
   ],
   "targets": [
-    { "id": "01", "page": "faq/index.html", "question": "以前買過房子，現在沒有房子，可以申請新青安嗎？", "require": ["NOHOUSE", "DIVORCE_SCOPE", "SOLD_OK", "APPROVED_EXCLUDED", "CUSTODY"] },
-    { "id": "02", "page": "tools/qingan/index.html", "question": "新青安 3.0 的申請資格有哪些？", "require": ["NOHOUSE", "DIVORCE_SCOPE", "APPROVED_EXCLUDED", "NOT_APPROVED_OK", "CUSTODY"] },
-    { "id": "03", "page": "notes/qingan-3-0-thresholds.html", "question": "以前買過房子，現在沒有房子，可以申請新青安嗎？", "require": ["NOHOUSE", "DIVORCE_SCOPE", "SOLD_OK", "APPROVED_EXCLUDED"] },
-    { "id": "04", "page": "notes/qingan-3-0-thresholds.html", "question": "以前申請過青安但沒有核貸，還能再申請嗎？", "require": ["APPROVED_EXCLUDED", "NOT_APPROVED_OK"] },
-    { "id": "05", "page": "faq/index.html", "question": "以前申請過青安但沒有核貸，還能再申請嗎？", "require": ["APPROVED_EXCLUDED", "NOT_APPROVED_OK"] },
-    { "id": "06", "page": "notes/qingan-3-0-thresholds.html", "question": "懷孕還沒生小孩，可以申請新青安1,500萬元額度嗎？", "require": ["PREGNANCY", "QUOTA_1500"] },
-    { "id": "07", "page": "faq/index.html", "question": "懷孕還沒生小孩，可以申請新青安1,500萬元額度嗎？", "require": ["PREGNANCY", "QUOTA_1500"] },
-    { "id": "08", "page": "notes/qingan-3-0-thresholds.html", "question": "單親或離婚家庭可以申請新青安1,500萬元額度嗎？", "require": ["CUSTODY"] },
-    { "id": "09", "page": "faq/index.html", "question": "單親或離婚家庭可以申請新青安1,500萬元額度嗎？", "require": ["CUSTODY"] },
-    { "id": "10", "page": "notes/qingan-3-0-thresholds.html", "question": "新青安的新婚2年內如何計算？", "require": ["NEWLYWED_2Y"] },
-    { "id": "11", "page": "faq/index.html", "question": "新青安的新婚2年內如何計算？", "require": ["NEWLYWED_2Y"] },
-    { "id": "12", "page": "tools/qingan/index.html", "question": "新青安 3.0 最高可以貸多少？", "require": ["NEWLYWED_2Y", "PREGNANCY", "CUSTODY", "QUOTA_1500"] }
+    {
+      "id": "01",
+      "page": "faq/index.html",
+      "question": "以前買過房子，現在沒有房子，可以申請新青安嗎？",
+      "require": [
+        "NOHOUSE",
+        "DIVORCE_SCOPE",
+        "SOLD_OK",
+        "APPROVED_EXCLUDED",
+        "CUSTODY"
+      ]
+    },
+    {
+      "id": "02",
+      "page": "tools/qingan/index.html",
+      "question": "新青安 3.0 的申請資格有哪些？",
+      "require": [
+        "NOHOUSE",
+        "DIVORCE_SCOPE",
+        "APPROVED_EXCLUDED",
+        "NOT_APPROVED_OK",
+        "CUSTODY"
+      ]
+    },
+    {
+      "id": "03",
+      "page": "notes/qingan-3-0-thresholds.html",
+      "question": "以前買過房子，現在沒有房子，可以申請新青安嗎？",
+      "require": [
+        "NOHOUSE_CHECK",
+        "DIVORCE_SCOPE",
+        "SOLD_OK",
+        "APPROVED_EXCLUDED"
+      ]
+    },
+    {
+      "id": "04",
+      "page": "notes/qingan-3-0-thresholds.html",
+      "question": "以前申請過青安但沒有核貸，還能再申請嗎？",
+      "require": [
+        "APPROVED_EXCLUDED",
+        "NOT_APPROVED_OK"
+      ]
+    },
+    {
+      "id": "05",
+      "page": "faq/index.html",
+      "question": "以前申請過青安但沒有核貸，還能再申請嗎？",
+      "require": [
+        "APPROVED_EXCLUDED",
+        "NOT_APPROVED_OK"
+      ]
+    },
+    {
+      "id": "06",
+      "page": "notes/qingan-3-0-thresholds.html",
+      "question": "懷孕還沒生小孩，可以申請新青安1,500萬元額度嗎？",
+      "require": [
+        "PREGNANCY",
+        "QUOTA_1500"
+      ]
+    },
+    {
+      "id": "07",
+      "page": "faq/index.html",
+      "question": "懷孕還沒生小孩，可以申請新青安1,500萬元額度嗎？",
+      "require": [
+        "PREGNANCY",
+        "QUOTA_1500"
+      ]
+    },
+    {
+      "id": "08",
+      "page": "notes/qingan-3-0-thresholds.html",
+      "question": "單親或離婚家庭可以申請新青安1,500萬元額度嗎？",
+      "require": [
+        "CUSTODY"
+      ]
+    },
+    {
+      "id": "09",
+      "page": "faq/index.html",
+      "question": "單親或離婚家庭可以申請新青安1,500萬元額度嗎？",
+      "require": [
+        "CUSTODY"
+      ]
+    },
+    {
+      "id": "10",
+      "page": "notes/qingan-3-0-thresholds.html",
+      "question": "新青安的新婚2年內如何計算？",
+      "require": [
+        "NEWLYWED_2Y"
+      ]
+    },
+    {
+      "id": "11",
+      "page": "faq/index.html",
+      "question": "新青安的新婚2年內如何計算？",
+      "require": [
+        "NEWLYWED_2Y"
+      ]
+    },
+    {
+      "id": "12",
+      "page": "tools/qingan/index.html",
+      "question": "新青安 3.0 最高可以貸多少？",
+      "require": [
+        "NEWLYWED_2Y",
+        "PREGNANCY",
+        "CUSTODY",
+        "QUOTA_1500"
+      ]
+    }
   ]
 }

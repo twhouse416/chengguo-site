@@ -13,7 +13,8 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkPolicy, loadPolicy } from "./lib/policy-check.mjs";
-import { resolveHref, targetStatus, pageLinks, normalizeRequired } from "./lib/links.mjs";
+import { resolveHref, targetStatus, pageLinks, checkRequiredLinks } from "./lib/links.mjs";
+import { runCheckerMutations } from "./test-checker-mutations.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://k7.com.tw/";
@@ -29,7 +30,7 @@ const SKIP_DIRS = /^(node_modules|\.git|\.github|admin|assets|data|scripts|confi
 const CRITICAL_IDS = new Set(["SITE-ld", "SITE-faq", "SITE-assets", "SITE-keypages", "SITE-calcembed", "SITE-toolshub", "SITE-webapp",
   ...Array.from({ length: 17 }, (_, i) => `OLD${String(i + 1).padStart(2, "0")}`)]);
 /* 2026/12/22：新青安政策答案（CT14-xx）與核心入口必要連結（LINK-CORE-xx）一律是重大錯誤 */
-const CRITICAL = { has: id => CRITICAL_IDS.has(id) || /^CT14-\d+-(VIS|LD)$/.test(id) || /^LINK-CORE-/.test(id) };
+const CRITICAL = { has: id => CRITICAL_IDS.has(id) || /^CT14-\d+-(VIS|LD)$/.test(id) || /^LINK-(CORE|FAQ)-/.test(id) || /^(CT14|LINK)-MUT-/.test(id) };
 
 export async function runSiteChecksAsync() {
   const out = runSiteChecks();
@@ -55,6 +56,8 @@ export async function runSiteChecksAsync() {
   for (const r of pol) out.results.push({ ...mk(r.id, "文章及FAQ", r.page, `「${r.question}」${r.kind}符合政策條件表`, r.detail, r.pass), input: `${r.page}｜${r.question}｜${r.kind}` });
 
   out.results.push(...coreLinkChecks());
+  /* 檢查程式自我驗證（2026/12/25）：在記憶體裡把頁面改錯，確認上面兩種檢查真的會擋 */
+  out.results.push(...(await runCheckerMutations(ROOT)));
   return out;
 }
 
@@ -64,23 +67,26 @@ export function coreLinkChecks(root = ROOT) {
   const cfg = JSON.parse(readFileSync(path.join(root, "tests/required-links.json"), "utf-8"));
   const res = [];
   let n = 0;
-  for (const [page, reqs] of Object.entries(cfg.pages)) {
+  for (const page of Object.keys(cfg.pages)) {
     n++;
     const id = `LINK-CORE-${String(n).padStart(2, "0")}`;
-    if (!existsSync(path.join(root, page))) { res.push(mk(id, "核心連結", page, `${page} 存在並含 ${reqs.length} 個必要連結`, "頁面不存在", false)); continue; }
+    if (!existsSync(path.join(root, page))) { res.push(mk(id, "核心連結", page, `${page} 存在並含必要連結`, "頁面不存在", false)); continue; }
     const html = readFileSync(path.join(root, page), "utf-8");
+    const r = checkRequiredLinks(root, page, html).find(x => x.kind === "required");
+    res.push({ ...mk(id, "核心連結", page, `必要連結 ${r.count} 個都存在、目的檔與錨點正確`, r.problems.length ? r.problems.join("；") : `${r.count} 個全部正確`, !r.problems.length), input: page });
     const links = pageLinks(html).map(h => ({ h, t: resolveHref(page, h) })).filter(x => x.t);
-    const problems = [];
-    for (const r of reqs) {
-      const want = normalizeRequired(r);
-      const hit = links.filter(x => x.t.file === want.file && x.t.anchor === want.anchor);
-      if (!hit.length) { problems.push(`缺少連到 ${r} 的連結`); continue; }
-      const st = targetStatus(root, want);
-      if (st !== "ok") problems.push(`${r}：${st}`);
-    }
-    res.push({ ...mk(id, "核心連結", page, `必要連結 ${reqs.length} 個都存在、目的檔與錨點正確`, problems.length ? problems.join("；") : `${reqs.length} 個全部正確`, !problems.length), input: page });
     const broken = [...new Set(links.filter(x => targetStatus(root, x.t) !== "ok").map(x => `${x.h}（${targetStatus(root, x.t)}）`))];
     res.push(mk(`LINK-PAGE-${String(n).padStart(2, "0")}`, "核心連結", page, "核心頁面上其他站內連結有效（延伸閱讀，失效只記警告）", broken.length ? broken.slice(0, 5).join("；") : "0 項", !broken.length));
+  }
+  /* FAQ 專區入口（2026/12/25）：桌面導覽、行動選單分別檢查 */
+  let k = 0;
+  for (const [page, regions] of Object.entries(cfg.faqHub?.pages || {})) {
+    k++;
+    const id = `LINK-FAQ-${String(k).padStart(2, "0")}`;
+    const html = existsSync(path.join(root, page)) ? readFileSync(path.join(root, page), "utf-8") : null;
+    const r = html ? checkRequiredLinks(root, page, html).find(x => x.kind === "faqHub") : { problems: ["頁面不存在"] };
+    res.push({ ...mk(id, "核心連結", page, `FAQ 專區入口（${regions.map(x => cfg.faqHub.regions[x].label).join("、")}）都存在且指向 /faq/`,
+      r.problems.length ? r.problems.join("；") : "全部正確", !r.problems.length), input: page });
   }
   return res;
 }

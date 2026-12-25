@@ -1,0 +1,116 @@
+/**
+ * 澄果團隊｜檢查程式自我驗證（2026/12/25 新增）
+ * ------------------------------------------------
+ * 用「實際建置出來的頁面」在記憶體裡故意改錯，確認 CT14 政策檢查與核心連結檢查真的會抓到。
+ * 不寫任何檔案、不碰正式站。每一個案例都「預期失敗」：檢查程式放過錯誤，這一項就是 FAIL。
+ * 由 scripts/test-site.mjs 引用，結果編號 CT14-MUT-xx、LINK-MUT-xx，列在 tests/required-tests.json 的 site 必要清單。
+ */
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { checkPolicy, loadPolicy } from "./lib/policy-check.mjs";
+import { checkRequiredLinks } from "./lib/links.mjs";
+
+const replaceOnce = (s, a, b) => { const i = s.indexOf(a); if (i < 0) throw new Error(`找不到要替換的文字：${a.slice(0, 30)}`); return s.slice(0, i) + b + s.slice(i + a.length); };
+/* 只改畫面（</head> 之後、ld+json 以外）或只改 JSON-LD */
+function edit(html, a, b, where) {
+  const parts = html.split(/(<script type="application\/ld\+json">[\s\S]*?<\/script>)/);
+  let done = false;
+  const out = parts.map(p => {
+    const isLd = p.startsWith('<script type="application/ld+json">');
+    if (done || !p.includes(a)) return p;
+    if ((where === "vis" && !isLd && p.includes("<h3")) || (where === "ld" && isLd)) { done = true; return p.split(a).join(b); }
+    return p;
+  });
+  if (!done) throw new Error(`${where} 找不到要替換的文字：${a.slice(0, 30)}`);
+  return out.join("");
+}
+const both = (h, a, b) => edit(edit(h, a, b, "vis"), a, b, "ld");
+
+export async function runCheckerMutations(root) {
+  const results = [];
+  const add = (id, group, input, expected, actual, pass) => results.push({ id, group, input, expected, actual: String(actual), status: pass ? "PASS" : "FAIL", severity: "critical" });
+  const read = f => existsSync(path.join(root, f)) ? readFileSync(path.join(root, f), "utf-8") : null;
+  const policy = loadPolicy(root);
+
+  /* ── CT14：政策條件 ── */
+  const FAQ = read("faq/index.html"), TOOL = read("tools/qingan/index.html");
+  const Q1 = "以前買過房子，現在沒有房子，可以申請新青安嗎？";
+  const GEN = "一般申請人須確認本人、配偶及未成年子女目前均無自有住宅。";
+  const DIV = "離婚者須確認本人及戶籍內具有監護權的未成年子女均無自有住宅。";
+  const CUS = "與借款人同戶籍，且借款人須有監護權。實際資格由承貸銀行審認。";
+  const cases = [
+    ["CT14-MUT-01", "一般條件改成「均有自有住宅」（畫面＋JSON-LD）", "faq/index.html", h => both(h, GEN, GEN.replace("均無", "均有")), ["CT14-01-VIS", "CT14-01-LD"]],
+    ["CT14-MUT-02", "一般條件改成「均有」，只改畫面", "faq/index.html", h => edit(h, GEN, GEN.replace("均無", "均有"), "vis"), ["CT14-01-VIS"]],
+    ["CT14-MUT-03", "一般條件改成「均有」，只改 JSON-LD", "faq/index.html", h => edit(h, GEN, GEN.replace("均無", "均有"), "ld"), ["CT14-01-LD"]],
+    ["CT14-MUT-04", "刪掉一般申請人的無住宅句子（離婚者那句仍在，不得借用）", "faq/index.html", h => both(h, GEN, ""), ["CT14-01-VIS", "CT14-01-LD"]],
+    ["CT14-MUT-05", "只留下親屬名稱「一般申請人須確認本人、配偶及未成年子女。」", "faq/index.html", h => both(h, GEN, "一般申請人須確認本人、配偶及未成年子女。"), ["CT14-01-VIS", "CT14-01-LD"]],
+    ["CT14-MUT-06", "刪掉「監護權」條件（畫面＋JSON-LD）", "faq/index.html", h => both(h, CUS, "與借款人同戶籍。實際資格由承貸銀行審認。"), ["CT14-01-VIS", "CT14-01-LD"]],
+    ["CT14-MUT-07", "「且」改成「或」（畫面＋JSON-LD）", "faq/index.html", h => both(h, CUS, CUS.replace("，且", "，或")), ["CT14-01-VIS", "CT14-01-LD"]],
+    ["CT14-MUT-08", "只改 JSON-LD：刪掉監護權", "faq/index.html", h => edit(h, CUS, "與借款人同戶籍。實際資格由承貸銀行審認。", "ld"), ["CT14-01-LD"]],
+    ["CT14-MUT-09", "畫面與 JSON-LD 改成相同錯誤：離婚者查核範圍只剩本人", "faq/index.html", h => both(h, DIV, "離婚者須確認本人名下無自有住宅。"), ["CT14-01-VIS", "CT14-01-LD"]],
+    ["CT14-MUT-10", "已出售或移轉改成「不得申請」", "faq/index.html", h => both(h, "曾持有住宅但已出售或移轉，仍可依規定申請。", "曾持有住宅但已出售或移轉者，不得申請。"), ["CT14-01-VIS", "CT14-01-LD"]],
+    ["CT14-MUT-11", "工具 FAQ：一般條件改成「均有」", "tools/qingan/index.html", h => both(h, "一般申請人本人、配偶及未成年子女目前須均無自有住宅。", "一般申請人本人、配偶及未成年子女目前須均有自有住宅。"), ["CT14-02-VIS", "CT14-02-LD"]],
+    ["CT14-MUT-12", "FAQ 專區懷孕題改成「不包含孕有胎兒」", "faq/index.html", h => both(h, "本人或配偶孕有胎兒者，可提供", "不包含本人或配偶孕有胎兒者，可提供"), ["CT14-07-VIS", "CT14-07-LD"]],
+  ];
+  for (const [id, desc, page, mut, expectFail] of cases) {
+    let got;
+    try {
+      const mutated = mut(page === "faq/index.html" ? FAQ : TOOL);
+      const r = await checkPolicy(policy, pg => pg === page ? mutated : read(pg));
+      const failed = r.filter(x => !x.pass).map(x => x.id);
+      const ok = expectFail.every(x => failed.includes(x)) && failed.every(x => expectFail.includes(x));
+      got = { ok, text: failed.length ? `判定失敗：${failed.join("、")}（${r.find(x => !x.pass).detail.slice(0, 120)}…）` : "全部通過（檢查放過了錯誤）" };
+    } catch (e) { got = { ok: false, text: `案例無法建立：${e.message}` }; }
+    add(id, "檢查程式自我驗證", `${page}｜${desc}`, `只有 ${expectFail.join("、")} 判定失敗`, got.text, got.ok);
+  }
+  /* 正確內容必須通過（避免檢查太嚴、把對的也擋掉） */
+  { const r = await checkPolicy(policy, read); const bad = r.filter(x => !x.pass).map(x => x.id);
+    add("CT14-MUT-00", "檢查程式自我驗證", "現行正確答案", "24 項全部通過", bad.length ? `失敗：${bad.join("、")}` : `${r.length} 項全部通過`, !bad.length && r.length === 24); }
+
+  /* ── 核心連結：FAQ 專區入口 ── */
+  const NOTES = read("notes/index.html");
+  const linkCase = (id, desc, page, mut, expectText) => {
+    let actual, ok;
+    try {
+      const html = mut(read(page));
+      const res = checkRequiredLinks(root, page, html);
+      const probs = res.flatMap(r => r.problems);
+      ok = probs.length > 0 && (!expectText || probs.some(p => p.includes(expectText)));
+      actual = probs.length ? probs.join("；").slice(0, 300) : "沒有報錯（檢查放過了錯誤）";
+    } catch (e) { ok = false; actual = `案例無法建立：${e.message}`; }
+    add(id, "檢查程式自我驗證", `${page}｜${desc}`, `必要連結報錯${expectText ? `（含「${expectText}」）` : ""}`, actual, ok);
+  };
+  linkCase("LINK-MUT-01", "刪除桌面與行動導覽的 FAQ 專區入口", "notes/index.html", h => h.split('href="../faq/"').join('href="../videos/"'), "FAQ 專區入口");
+  linkCase("LINK-MUT-02", "只刪桌面導覽的 FAQ 專區入口", "notes/index.html", h => h.replace('<a href="../faq/" class="hover:text-ink transition">常見問題</a>', ""), "桌面導覽");
+  linkCase("LINK-MUT-03", "只刪行動選單的 FAQ 專區入口", "notes/index.html", h => h.replace('<a href="../faq/" class="menu-link', '<a href="../videos/" class="menu-link'), "行動選單");
+  linkCase("LINK-MUT-04", "FAQ 入口改指首頁 #faq", "notes/index.html", h => h.split('href="../faq/"').join('href="../#faq"'), "FAQ 專區入口");
+  linkCase("LINK-MUT-05", "FAQ 入口改指錯頁（/notes/）", "notes/index.html", h => h.split('href="../faq/"').join('href="../notes/"'), "FAQ 專區入口");
+  linkCase("LINK-MUT-06", "FAQ 專區指向新青安文章的錨點不存在", "faq/index.html", h => h.split('qingan-3-0-thresholds.html#faq-3').join('qingan-3-0-thresholds.html#faq-99'), "");
+  { /* 各種網址寫法都要能正確解析成 faq/index.html */
+    const forms = ["../faq/", "/faq/", "https://k7.com.tw/faq/", "//k7.com.tw/faq/", "../faq/index.html", "../faq/?utm=x", "https://k7.com.tw/faq/?a=1#top"];
+    const bad = forms.filter(f => {
+      const html = NOTES.split('href="../faq/"').join(`href="${f.replace("#top", "")}"`);
+      return checkRequiredLinks(root, "notes/index.html", html).some(r => r.problems.length);
+    });
+    add("LINK-MUT-07", "檢查程式自我驗證", "notes/index.html｜FAQ 入口用 7 種寫法（相對、根目錄、同網域絕對、// 開頭、index.html、查詢參數、查詢＋片段）",
+      "全部判定為正確入口", bad.length ? `誤判：${bad.join("、")}` : "7 種全部正確", !bad.length);
+  }
+  { /* 目的檔或錨點不存在：在暫存資料夾放最少的檔案（不動網站資料夾），檢查完就刪除 */
+    const tmp = mkdtempSync(path.join(os.tmpdir(), "linkmut-"));
+    try {
+      mkdirSync(path.join(tmp, "tests"), { recursive: true }); copyFileSync(path.join(root, "tests/required-links.json"), path.join(tmp, "tests/required-links.json"));
+      for (const f of ["notes/index.html", "notes/qingan-3-0-thresholds.html", "faq/index.html", "index.html"]) { mkdirSync(path.join(tmp, path.dirname(f)), { recursive: true }); copyFileSync(path.join(root, f), path.join(tmp, f)); }
+      rmSync(path.join(tmp, "faq/index.html"));
+      const p1 = checkRequiredLinks(tmp, "notes/index.html", NOTES).flatMap(r => r.problems);
+      add("LINK-MUT-08", "檢查程式自我驗證", "notes/index.html｜FAQ 專區目的檔不存在（暫存副本）", "報錯「目的檔不存在」", p1.join("；") || "沒有報錯", p1.some(x => x.includes("目的檔不存在")));
+      copyFileSync(path.join(root, "faq/index.html"), path.join(tmp, "faq/index.html"));
+      writeFileSync(path.join(tmp, "notes/qingan-3-0-thresholds.html"), read("notes/qingan-3-0-thresholds.html").replace('id="faq-3"', 'id="faq-x"'));
+      const p2 = checkRequiredLinks(tmp, "faq/index.html", FAQ).flatMap(r => r.problems);
+      add("LINK-MUT-09", "檢查程式自我驗證", "faq/index.html｜連到文章 #faq-3，但文章裡的錨點不存在（暫存副本）", "報錯「錨點 #faq-3 不存在」", p2.join("；") || "沒有報錯", p2.some(x => x.includes("錨點 #faq-3 不存在")));
+    } finally { rmSync(tmp, { recursive: true, force: true }); }
+  }
+  { const res = checkRequiredLinks(root, "notes/index.html", NOTES); const probs = res.flatMap(r => r.problems);
+    add("LINK-MUT-00", "檢查程式自我驗證", "notes/index.html 現行頁面", "必要連結（含 FAQ 專區入口）全部通過", probs.length ? probs.join("；") : "全部通過", !probs.length); }
+  return results;
+}

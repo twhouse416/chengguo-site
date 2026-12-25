@@ -163,6 +163,16 @@ if (PHASE === "browser") {
     buildFingerprint: fp.fingerprint, sourceFingerprint: sourceFingerprint(ROOT) });
 }
 
+/* ── 推送重試時的成品核對（2026/12/25）：git-push-retry.sh 以遠端為底重組後呼叫。
+   核心頁面的成品指紋必須等於「待推送」時驗收過的指紋，否則代表推上去的不是驗收過的那一份。 ── */
+if (PHASE === "verify-tree") {
+  const pending = readJson("pending.json");
+  const fp = await buildFingerprint(ROOT);
+  const ok = !!pending?.ok && pending.buildFingerprint === fp.fingerprint;
+  console.log(ok ? `成品指紋相符：${fp.fingerprint}` : `成品指紋不符：驗收時 ${pending?.buildFingerprint || "（沒有待推送紀錄）"}／現在 ${fp.fingerprint}`);
+  process.exit(ok ? 0 : 1);
+}
+
 /* ── 紀錄 ── */
 if (PHASE === "record") {
   const HISTORY = path.join(ROOT, "config", "deploy-history.jsonl");
@@ -221,19 +231,23 @@ if (PHASE === "record") {
     const job = E.JOB_STATUS || "";            // success / failure / cancelled
     const push = E.PUSH_OUTCOME || "";         // success / failure / cancelled / skipped / ""
     const pending = readJson("pending.json");
+    const pushRec = readJson("push.json");   // git-push-retry.sh 寫的推送結果（2026/12/25）
     let status, ok = true;
     const firstBad = gates.find(g => !reports[g] || !reports[g].ok);
     if (job === "cancelled" || push === "cancelled") { status = "取消"; ok = false; }
     else if (firstBad) { status = `失敗：${TITLE[firstBad]}${reports[firstBad] ? "未通過" : "沒有完成"}，未推送`; ok = false; }
     else if (!pending || !pending.ok) { status = "失敗：推送前核對未通過，未推送"; ok = false; }
     else if (pending.status === "無內容變更") status = "無內容變更（未推送）";
+    else if (pushRec?.result === "superseded") { status = `已被較新來源取代：未推送，舊產物與報告作廢，需以最新來源重跑（${pushRec.note}）`; ok = false; }
+    else if (pushRec?.result === "same-on-remote") status = "遠端已是相同內容（未推送、無空提交）";
+    else if (pushRec?.result === "exhausted") { status = "推送失敗：重試用完（正式網站維持上一版）"; ok = false; }
     else if (push === "success") status = "推送成功（等待 GitHub Pages 發布與正式站複驗）";
     else if (push === "failure") { status = "推送失敗（正式網站維持上一版）"; ok = false; }
     else { status = `未知（job=${job || "?"}、push=${push || "?"}）`; ok = false; }
     let pushedSha = "";
     if (push === "success") { try { pushedSha = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf-8" }).trim(); } catch { /* 取不到就留空 */ } }
     const failedIds = gates.flatMap(g => reports[g] ? [...(reports[g].failed || []), ...(reports[g].critical || [])] : []);
-    const line = { ...base(), status, jobStatus: job, pushOutcome: push, pushedSha, buildFingerprint: pending?.buildFingerprint || reports.post?.buildFingerprint || "", failedIds,
+    const line = { ...base(), status, jobStatus: job, pushOutcome: push, pushedSha, push: pushRec || null, buildFingerprint: pending?.buildFingerprint || reports.post?.buildFingerprint || "", failedIds,
       evidence: "本次執行的 ci-reports 附件（含 pre／build／post／browser 報告與截圖）" };
     appendFileSync(stagesFile, JSON.stringify(line) + "\n");
     finish("final", ok, [`最終狀態：${status}`, pushedSha ? `- 推送後 commit：${pushedSha}` : "", failedIds.length ? `- 失敗編號：${failedIds.slice(0, 40).join("、")}` : ""].filter(Boolean), line, { exit: false });
@@ -241,5 +255,5 @@ if (PHASE === "record") {
   }
 }
 
-console.error("用法：node scripts/ci-gate.mjs pre|build|post|browser|record pending -- 路徑...|record final");
+console.error("用法：node scripts/ci-gate.mjs pre|build|post|browser|verify-tree|record pending -- 路徑...|record final");
 process.exit(2);
