@@ -30,7 +30,7 @@ const SKIP_DIRS = /^(node_modules|\.git|\.github|admin|assets|data|scripts|confi
 const CRITICAL_IDS = new Set(["SITE-ld", "SITE-faq", "SITE-assets", "SITE-keypages", "SITE-calcembed", "SITE-toolshub", "SITE-webapp",
   ...Array.from({ length: 17 }, (_, i) => `OLD${String(i + 1).padStart(2, "0")}`)]);
 /* 2026/12/22：新青安政策答案（CT14-xx）與核心入口必要連結（LINK-CORE-xx）一律是重大錯誤 */
-const CRITICAL = { has: id => CRITICAL_IDS.has(id) || /^CT14-\d+-(VIS|LD)$/.test(id) || /^LINK-(CORE|FAQ)-/.test(id) || /^(CT14|LINK)-MUT-/.test(id) };
+const CRITICAL = { has: id => CRITICAL_IDS.has(id) || /^CT14-\d+-(VIS|LD)$/.test(id) || /^LINK-(CORE|FAQ)-/.test(id) || /^(CT14|LINK)-MUT-/.test(id) || /^CT14-NEG-/.test(id) };
 
 export async function runSiteChecksAsync() {
   const out = runSiteChecks();

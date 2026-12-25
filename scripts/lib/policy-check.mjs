@@ -65,12 +65,22 @@ export async function checkPolicy(policy, getHtml) {
                  用來檢查完整意思（例如「本人、配偶及未成年子女……均無自有住宅」必須在同一句，
                  不能把「均有」當成「均無」，也不能拿離婚者那一句來替一般申請人過關）。 */
   const sentencesOf = t => t.split(/(?<=[。；？！])/u).map(x => x.trim()).filter(Boolean);
+  /* 否定作用範圍（2026/12/25c）：「一般申請人無須確認……均無自有住宅」裡，必要條件前面的「無須確認」把整個條件否定了，
+     不能因為後面還看得到親屬名稱與「均無自有住宅」就放行。做法：找到條件在句子裡的位置，看同一句裡「從句首到條件結尾」
+     有沒有否定詞；有 → 這一次出現不算數。否定詞在條件之後（另外說明別的事不必確認）或在別句，都不影響。 */
+  const NEG = policy.negators?.pattern ? new RegExp(policy.negators.pattern, "u") : null;
+  const notNegated = (snt, re) => {
+    const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+    for (const m of snt.matchAll(g)) if (!NEG || !NEG.test(snt.slice(0, m.index + m[0].length))) return true;
+    return false;
+  };
   const C = Object.fromEntries(Object.entries(policy.conditions).map(([k, v]) => {
     if (v.sentence) {
       const must = v.sentence.must.map(x => new RegExp(x, "u")), not = (v.sentence.mustNot || []).map(x => new RegExp(x, "u"));
-      return [k, { ...v, re: { test: t => sentencesOf(t).some(snt => must.every(r => r.test(snt)) && !not.some(r => r.test(snt))) } }];
+      return [k, { ...v, re: { test: t => sentencesOf(t).some(snt => must.every(r => notNegated(snt, r)) && !not.some(r => r.test(snt))) } }];
     }
-    return [k, { ...v, re: new RegExp(v.pattern, "u") }];
+    const re = new RegExp(v.pattern, "u");
+    return [k, { ...v, re: { test: t => sentencesOf(t).some(snt => notNegated(snt, re)) } }];
   }));
   const F = policy.forbidden.map(f => ({ ...f, re: new RegExp(f.pattern, "u") }));
   const cache = {};

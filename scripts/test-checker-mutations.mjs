@@ -72,6 +72,40 @@ export async function runCheckerMutations(root) {
     ["CT14-MUT-22", "工具 FAQ：「僅申請但未核貸者，不因此排除」改成「也不得申辦」", "tools/qingan/index.html", h => both(h, "僅申請但未核貸者，不因此排除。", "僅申請但未核貸者，也不得申辦。"), ["CT14-02-VIS", "CT14-02-LD"]],
     ["CT14-MUT-23", "FAQ 專區：「不得再申辦」改成「仍可再申辦」", "faq/index.html", h => both(h, "農安貸款者，不得再申辦。", "農安貸款者，仍可再申辦。"), ["CT14-01-VIS", "CT14-01-LD"]],
   );
+  /* ── 2026/12/25c：否定作用範圍（CT14-NEG）。「須確認」被改成「無須確認」等否定寫法時，後面的親屬名稱與「均無自有住宅」不能讓它過關 ── */
+  const NEGV = ["無須確認", "無需確認", "毋須確認", "不用確認", "不必確認", "不需要確認"];
+  const negArt = w => AGEN.replace("須確認", w);
+  const ADIV = "離婚者須依規定確認本人及戶籍內具有監護權的未成年子女均查無自有住宅。";
+  const ART3 = ["CT14-03-VIS", "CT14-03-LD"];
+  cases.push(
+    ["CT14-NEG-01", "文章 FAQ：只把畫面改成「無須確認」", "notes/qingan-3-0-thresholds.html", h => edit(h, AGEN, negArt("無須確認"), "vis"), ["CT14-03-VIS"]],
+    ["CT14-NEG-02", "文章 FAQ：只把 JSON-LD 改成「無須確認」", "notes/qingan-3-0-thresholds.html", h => edit(h, AGEN, negArt("無須確認"), "ld"), ["CT14-03-LD"]],
+    ["CT14-NEG-03", "文章 FAQ：畫面與 JSON-LD 同步改成「無須確認」（離婚者那句仍正確，不得借用）", "notes/qingan-3-0-thresholds.html", h => both(h, AGEN, negArt("無須確認")), ART3],
+    ...NEGV.slice(1).map((w, i) => [`CT14-NEG-0${i + 4}`, `文章 FAQ：改成「${w}」（畫面＋JSON-LD）`, "notes/qingan-3-0-thresholds.html", h => both(h, AGEN, negArt(w)), ART3]),
+    ["CT14-NEG-09", "文章 FAQ：正確句保留，另加「實際上一般申請人無須確認本人、配偶及未成年子女是否有自有住宅」", "notes/qingan-3-0-thresholds.html",
+      h => both(h, AGEN, AGEN + "實際上一般申請人無須確認本人、配偶及未成年子女是否有自有住宅。"), ART3],
+    ["CT14-NEG-10", "文章 FAQ：離婚者條件改成「無須確認」（一般條件仍正確，不得借用）", "notes/qingan-3-0-thresholds.html", h => both(h, ADIV, ADIV.replace("須依規定確認", "無須依規定確認")), ART3],
+    ["CT14-NEG-11", "FAQ 專區：改成「無須確認」", "faq/index.html", h => both(h, GEN, GEN.replace("須確認", "無須確認")), ["CT14-01-VIS", "CT14-01-LD"]],
+    ["CT14-NEG-12", "工具 FAQ：改成「一般申請人無須確認本人、配偶及未成年子女目前均無自有住宅」", "tools/qingan/index.html",
+      h => both(h, "一般申請人本人、配偶及未成年子女目前須均無自有住宅。", "一般申請人無須確認本人、配偶及未成年子女目前均無自有住宅。"), ["CT14-02-VIS", "CT14-02-LD"]],
+    ["CT14-NEG-13", "文章正文段落：改成「無須確認」", "notes/qingan-3-0-thresholds.html", h => edit(h, ABODY, ABODY.replace("須確認", "無須確認"), "vis"), ["CT14-13-VIS"]],
+  );
+  /* 避免誤擋：正確答案裡另外有與本條件無關、合法的否定說明，必須仍然通過 */
+  const OKNEG = [
+    ["CT14-NEG-14", "文章 FAQ：另加與本條件無關的否定說明（無監護權子女免提供財產清單、未核貸不必擔心）",
+      h => both(h, AGEN, AGEN + "戶籍內有未成年子女但借款人沒有監護權者，免提供該未成年子女的財產清單；只申請過但未核貸的，不必擔心因此被排除。")],
+    ["CT14-NEG-15", "文章 FAQ：同一句條件之後的合法否定（不必另外確認已成年子女名下房產）",
+      h => both(h, AGEN, AGEN.replace("均無自有住宅；", "均無自有住宅，不必另外確認已成年子女名下房產；"))],
+  ];
+  for (const [id, desc, mut] of OKNEG) {
+    let actual, ok;
+    try {
+      const r = await checkPolicy(policy, pg => pg === "notes/qingan-3-0-thresholds.html" ? mut(ART) : read(pg));
+      const bad = r.filter(x => !x.pass).map(x => x.id);
+      ok = !bad.length; actual = ok ? `${r.length} 項全部通過（沒有誤擋）` : `誤擋：${bad.join("、")}（${r.find(x => !x.pass).detail.slice(0, 120)}）`;
+    } catch (e) { ok = false; actual = `案例無法建立：${e.message}`; }
+    add(id, "檢查程式自我驗證", `notes/qingan-3-0-thresholds.html｜${desc}`, "全部通過（不得誤擋）", actual, ok);
+  }
   const SRC = { "faq/index.html": FAQ, "tools/qingan/index.html": TOOL, "notes/qingan-3-0-thresholds.html": ART };
   for (const [id, desc, page, mut, expectFail] of cases) {
     let got;
