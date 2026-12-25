@@ -154,17 +154,25 @@ push("成交滿20筆社區", spread.length, 157);
 push("Q1–Q3 價差中位", med(spread.map(s=>s.gap)), 8.6);
 push("價差百分比中位", med(spread.map(s=>s.pct)), 31, 0.06);
 
-// 周轉率（滾動近三年）
-const TH = new Date(Date.now() - 1095*864e5).toISOString().slice(0,10);
-const turn = communities.map(c => {
-  const m = String(specOf(c, /總戶數/)).match(/(\d[\d,]*)\s*戶/); const u = m ? +m[1].replace(/,/g,"") : 0;
-  const y = yearOf(c);
-  if (!u || u < 30 || !y || y > 2020) return null;
-  const n = (dealsMap[c.slug]||[]).filter(d => d.kind === "成屋" && d.use !== "店面" && String(d.date||"") >= TH).length;
-  return n >= 3 ? n/u/3*100 : null;
-}).filter(v => v !== null);
-push("周轉率合格社區", turn.length, 199);
-push("周轉率中位 %", med(turn), 2.3);
+// 周轉率（2026/12/25b 改）：文章的 199 個社區、中位數 2.3% 是 2026-10-10 的歷史統計。
+//   歷史數字用版本庫當天資料做成的快照（tests/snapshots/community-turnover-2026-10-10.json）重算比對——同資料、同期間、同算法；
+//   今天的滾動統計另外算出來顯示，只當參考，不拿來判定歷史文章錯誤（期間與樣本都不同，不能直接比）。
+{
+  const snap = JSON.parse(fs.readFileSync(path.join(ROOT, "tests/snapshots/community-turnover-2026-10-10.json"), "utf-8"));
+  const rates = snap.rows.map(r => r.deals / r.units / 3 * 100);
+  const okRows = snap.rows.every(r => r.units >= 30 && r.completed <= 2020 && r.deals >= 3);
+  push(`周轉率合格社區（歷史快照 ${snap.asOf}）`, okRows ? rates.length : -1, 199, 0);
+  push(`周轉率中位 %（歷史快照 ${snap.asOf}）`, Math.round(med(rates) * 10) / 10, 2.3, 0);
+  const TH = new Date(Date.now() - 1095*864e5).toISOString().slice(0,10);
+  const live = communities.map(c => {
+    const m = String(specOf(c, /總戶數/)).match(/(\d[\d,]*)\s*戶/); const u = m ? +m[1].replace(/,/g,"") : 0;
+    const y = yearOf(c);
+    if (!u || u < 30 || !y || y > 2020) return null;
+    const n = (dealsMap[c.slug]||[]).filter(d => d.kind === "成屋" && d.use !== "店面" && String(d.date||"") >= TH).length;
+    return n >= 3 ? n/u/3*100 : null;
+  }).filter(v => v !== null);
+  console.log(`  ℹ 周轉率最新滾動統計（${TH} 起、今天的資料）：${live.length} 個社區、中位數 ${med(live).toFixed(2)}%——僅供參考，不作為歷史文章的判錯依據`);
+}
 
 // 預售 vs 成屋
 const pr = [];

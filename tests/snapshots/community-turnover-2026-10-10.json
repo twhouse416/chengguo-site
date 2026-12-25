@@ -1,0 +1,1442 @@
+{
+ "_說明": "周轉率歷史快照（2026/12/25b 建立）。文章 community-turnover-kaohsiung 的 199 個社區、中位數 2.3% 是 2026-10-10 的統計，必須用當天的資料檢查，不能拿今天的滾動資料比對。這份快照由版本庫 2026-10-10 的提交取出，稽核會用它重算並與文章比對；最新統計另外計算、只做參考。",
+ "article": "community-turnover-kaohsiung",
+ "asOf": "2026-10-10",
+ "window": {
+  "from": "2023-10-10",
+  "to": "2026-10-10",
+  "note": "滾動近三年（基準日往前 1095 天）"
+ },
+ "source": {
+  "commit": "524f704df9091152e291ae176277300514aae47c",
+  "committedAt": "2026-10-10T10:14:53+08:00",
+  "files": {
+   "data/communities.json": "0f8f4ad4f9d23a9f223ff3fc4914f40ef301e302a013a648cd0655159028a6e6",
+   "data/community-deals.json": "c58e22f0ff6035dc5011d96b2b6678bcb36490a888371fa7b0e408b707d826af"
+  }
+ },
+ "method": "年周轉率 = 期間內成屋成交筆數（不含店面）÷ 總戶數 ÷ 3 × 100；納入：非草稿、總戶數 ≥ 30、2020 年（含）以前完工、期間內成屋成交 ≥ 3 筆；中位數為偶數樣本取中間兩者平均",
+ "sample": 199,
+ "rows": [
+  {
+   "slug": "aimeiguan",
+   "units": 98,
+   "completed": 2012,
+   "deals": 12
+  },
+  {
+   "slug": "boti",
+   "units": 168,
+   "completed": 2007,
+   "deals": 22
+  },
+  {
+   "slug": "yangguang-yihuayuan",
+   "units": 256,
+   "completed": 2006,
+   "deals": 30
+  },
+  {
+   "slug": "meishu-dongshijie",
+   "units": 217,
+   "completed": 2006,
+   "deals": 19
+  },
+  {
+   "slug": "aman-huiguan",
+   "units": 160,
+   "completed": 2006,
+   "deals": 15
+  },
+  {
+   "slug": "milo",
+   "units": 123,
+   "completed": 2003,
+   "deals": 13
+  },
+  {
+   "slug": "yinxiang-bali",
+   "units": 504,
+   "completed": 2009,
+   "deals": 62
+  },
+  {
+   "slug": "huaren-hui",
+   "units": 252,
+   "completed": 2015,
+   "deals": 34
+  },
+  {
+   "slug": "meishu-huangju",
+   "units": 366,
+   "completed": 2019,
+   "deals": 83
+  },
+  {
+   "slug": "bingo-jiazhu",
+   "units": 424,
+   "completed": 2006,
+   "deals": 37
+  },
+  {
+   "slug": "yuelongwan",
+   "units": 216,
+   "completed": 2015,
+   "deals": 15
+  },
+  {
+   "slug": "kingwang2",
+   "units": 142,
+   "completed": 2015,
+   "deals": 19
+  },
+  {
+   "slug": "kingwang1",
+   "units": 118,
+   "completed": 2014,
+   "deals": 21
+  },
+  {
+   "slug": "yuguiyuanlin",
+   "units": 155,
+   "completed": 2014,
+   "deals": 8
+  },
+  {
+   "slug": "guojia-meishuguan",
+   "units": 267,
+   "completed": 2006,
+   "deals": 11
+  },
+  {
+   "slug": "meibeian",
+   "units": 185,
+   "completed": 2008,
+   "deals": 14
+  },
+  {
+   "slug": "taipu-meixue",
+   "units": 222,
+   "completed": 2007,
+   "deals": 8
+  },
+  {
+   "slug": "taipu-fengge",
+   "units": 220,
+   "completed": 2006,
+   "deals": 16
+  },
+  {
+   "slug": "qiandaiyan",
+   "units": 84,
+   "completed": 2014,
+   "deals": 7
+  },
+  {
+   "slug": "leinuowa",
+   "units": 144,
+   "completed": 2004,
+   "deals": 10
+  },
+  {
+   "slug": "bikasuo",
+   "units": 182,
+   "completed": 2003,
+   "deals": 10
+  },
+  {
+   "slug": "weiyena",
+   "units": 156,
+   "completed": 2005,
+   "deals": 15
+  },
+  {
+   "slug": "shanhaihui",
+   "units": 81,
+   "completed": 2016,
+   "deals": 5
+  },
+  {
+   "slug": "maerdaifu",
+   "units": 199,
+   "completed": 2006,
+   "deals": 16
+  },
+  {
+   "slug": "yihuating",
+   "units": 65,
+   "completed": 2003,
+   "deals": 10
+  },
+  {
+   "slug": "yujian",
+   "units": 52,
+   "completed": 2013,
+   "deals": 11
+  },
+  {
+   "slug": "meishu-zhixing",
+   "units": 185,
+   "completed": 2008,
+   "deals": 4
+  },
+  {
+   "slug": "meishu-yuandi-b",
+   "units": 138,
+   "completed": 2006,
+   "deals": 7
+  },
+  {
+   "slug": "meishu-yuandi-a",
+   "units": 137,
+   "completed": 2005,
+   "deals": 4
+  },
+  {
+   "slug": "yuanjian-yishu",
+   "units": 95,
+   "completed": 2006,
+   "deals": 4
+  },
+  {
+   "slug": "meishu-junlin",
+   "units": 192,
+   "completed": 2015,
+   "deals": 8
+  },
+  {
+   "slug": "longteng",
+   "units": 216,
+   "completed": 2018,
+   "deals": 30
+  },
+  {
+   "slug": "yuedu-lvsenhuo-2",
+   "units": 123,
+   "completed": 2020,
+   "deals": 14
+  },
+  {
+   "slug": "jingyan",
+   "units": 157,
+   "completed": 2014,
+   "deals": 10
+  },
+  {
+   "slug": "guanshan-guanhai",
+   "units": 403,
+   "completed": 1994,
+   "deals": 37
+  },
+  {
+   "slug": "shishang-jingcheng",
+   "units": 111,
+   "completed": 2018,
+   "deals": 12
+  },
+  {
+   "slug": "ihome5",
+   "units": 72,
+   "completed": 2018,
+   "deals": 12
+  },
+  {
+   "slug": "jingcheng-lvfeicui",
+   "units": 55,
+   "completed": 2018,
+   "deals": 15
+  },
+  {
+   "slug": "modeng-guocheng",
+   "units": 203,
+   "completed": 2006,
+   "deals": 28
+  },
+  {
+   "slug": "jingcheng-yalishanda",
+   "units": 322,
+   "completed": 2005,
+   "deals": 21
+  },
+  {
+   "slug": "lanyuan-huashiji",
+   "units": 696,
+   "completed": 1995,
+   "deals": 47
+  },
+  {
+   "slug": "jianshan-dashiji",
+   "units": 338,
+   "completed": 2006,
+   "deals": 18
+  },
+  {
+   "slug": "kangzhiting",
+   "units": 177,
+   "completed": 1996,
+   "deals": 18
+  },
+  {
+   "slug": "zuishangjing",
+   "units": 204,
+   "completed": 2006,
+   "deals": 19
+  },
+  {
+   "slug": "jingcheng-xinxueli",
+   "units": 157,
+   "completed": 2004,
+   "deals": 19
+  },
+  {
+   "slug": "jingcheng-baogeli",
+   "units": 281,
+   "completed": 2005,
+   "deals": 19
+  },
+  {
+   "slug": "xiandai-jingcheng",
+   "units": 225,
+   "completed": 2004,
+   "deals": 18
+  },
+  {
+   "slug": "shizheng-zongcai",
+   "units": 175,
+   "completed": 2008,
+   "deals": 17
+  },
+  {
+   "slug": "boai-jiaren",
+   "units": 136,
+   "completed": 2005,
+   "deals": 18
+  },
+  {
+   "slug": "aman16",
+   "units": 98,
+   "completed": 2011,
+   "deals": 18
+  },
+  {
+   "slug": "jingcheng-mozhate",
+   "units": 197,
+   "completed": 2005,
+   "deals": 14
+  },
+  {
+   "slug": "taizi-niuyue",
+   "units": 240,
+   "completed": 2004,
+   "deals": 9
+  },
+  {
+   "slug": "ihome3",
+   "units": 101,
+   "completed": 2015,
+   "deals": 12
+  },
+  {
+   "slug": "jingcheng-kangqiao",
+   "units": 243,
+   "completed": 2004,
+   "deals": 23
+  },
+  {
+   "slug": "jingcheng-judan",
+   "units": 156,
+   "completed": 2014,
+   "deals": 11
+  },
+  {
+   "slug": "dawailai",
+   "units": 108,
+   "completed": 2004,
+   "deals": 4
+  },
+  {
+   "slug": "xiandai-fenghua",
+   "units": 133,
+   "completed": 2006,
+   "deals": 4
+  },
+  {
+   "slug": "jingyue-hepan",
+   "units": 92,
+   "completed": 2003,
+   "deals": 24
+  },
+  {
+   "slug": "changgu-weinisi",
+   "units": 298,
+   "completed": 1994,
+   "deals": 11
+  },
+  {
+   "slug": "lianshang-meixueguan",
+   "units": 164,
+   "completed": 2008,
+   "deals": 22
+  },
+  {
+   "slug": "yuedu-xingguang",
+   "units": 146,
+   "completed": 2006,
+   "deals": 14
+  },
+  {
+   "slug": "gaoxiong-jiezuo",
+   "units": 216,
+   "completed": 1999,
+   "deals": 7
+  },
+  {
+   "slug": "shenghuo-dashi",
+   "units": 233,
+   "completed": 1999,
+   "deals": 8
+  },
+  {
+   "slug": "zhuyan",
+   "units": 72,
+   "completed": 2012,
+   "deals": 8
+  },
+  {
+   "slug": "dinghao-tianxia",
+   "units": 184,
+   "completed": 1994,
+   "deals": 9
+  },
+  {
+   "slug": "boai-tianxia",
+   "units": 114,
+   "completed": 1999,
+   "deals": 11
+  },
+  {
+   "slug": "bolanjia",
+   "units": 137,
+   "completed": 1994,
+   "deals": 13
+  },
+  {
+   "slug": "jingcheng-dibao",
+   "units": 126,
+   "completed": 2015,
+   "deals": 11
+  },
+  {
+   "slug": "jingcheng-xinduxin",
+   "units": 142,
+   "completed": 2005,
+   "deals": 12
+  },
+  {
+   "slug": "nanyang-zhixing",
+   "units": 192,
+   "completed": 2005,
+   "deals": 16
+  },
+  {
+   "slug": "jingcheng-niuyue",
+   "units": 185,
+   "completed": 2006,
+   "deals": 15
+  },
+  {
+   "slug": "guowang-yishu",
+   "units": 55,
+   "completed": 2013,
+   "deals": 13
+  },
+  {
+   "slug": "guowang-chengbao",
+   "units": 141,
+   "completed": 2013,
+   "deals": 9
+  },
+  {
+   "slug": "daqian-lizhi",
+   "units": 206,
+   "completed": 2008,
+   "deals": 10
+  },
+  {
+   "slug": "taiwan-nec",
+   "units": 106,
+   "completed": 1993,
+   "deals": 13
+  },
+  {
+   "slug": "feiyang",
+   "units": 98,
+   "completed": 2005,
+   "deals": 9
+  },
+  {
+   "slug": "dipinyuan",
+   "units": 181,
+   "completed": 2014,
+   "deals": 7
+  },
+  {
+   "slug": "qiqin-liuchongzou",
+   "units": 189,
+   "completed": 2006,
+   "deals": 12
+  },
+  {
+   "slug": "shuangchenghui",
+   "units": 175,
+   "completed": 2014,
+   "deals": 9
+  },
+  {
+   "slug": "huangyuan-shijiguan",
+   "units": 100,
+   "completed": 2015,
+   "deals": 19
+  },
+  {
+   "slug": "chengyang-senmeishu",
+   "units": 115,
+   "completed": 2012,
+   "deals": 9
+  },
+  {
+   "slug": "hegeshan",
+   "units": 189,
+   "completed": 2008,
+   "deals": 9
+  },
+  {
+   "slug": "yishu-dajie",
+   "units": 271,
+   "completed": 2004,
+   "deals": 20
+  },
+  {
+   "slug": "taipu-meishu-beiyijie",
+   "units": 189,
+   "completed": 2004,
+   "deals": 10
+  },
+  {
+   "slug": "yongle",
+   "units": 202,
+   "completed": 2013,
+   "deals": 13
+  },
+  {
+   "slug": "jingcheng-101",
+   "units": 174,
+   "completed": 2005,
+   "deals": 6
+  },
+  {
+   "slug": "qiqin-13chongzou",
+   "units": 51,
+   "completed": 2012,
+   "deals": 6
+  },
+  {
+   "slug": "hengshang-junyue",
+   "units": 143,
+   "completed": 2005,
+   "deals": 13
+  },
+  {
+   "slug": "fenghuanghui",
+   "units": 106,
+   "completed": 2013,
+   "deals": 11
+  },
+  {
+   "slug": "huangyuan-yubao",
+   "units": 218,
+   "completed": 2017,
+   "deals": 6
+  },
+  {
+   "slug": "changgu-2000",
+   "units": 175,
+   "completed": 2000,
+   "deals": 9
+  },
+  {
+   "slug": "yuanjian-zhenpin",
+   "units": 151,
+   "completed": 1999,
+   "deals": 8
+  },
+  {
+   "slug": "xiaoyuan-juyi",
+   "units": 197,
+   "completed": 1995,
+   "deals": 7
+  },
+  {
+   "slug": "longyangting",
+   "units": 199,
+   "completed": 1990,
+   "deals": 11
+  },
+  {
+   "slug": "qiqin-15chongzou",
+   "units": 56,
+   "completed": 2013,
+   "deals": 9
+  },
+  {
+   "slug": "lingshiguan",
+   "units": 105,
+   "completed": 2006,
+   "deals": 14
+  },
+  {
+   "slug": "nanping-wushuang",
+   "units": 46,
+   "completed": 2012,
+   "deals": 9
+  },
+  {
+   "slug": "hefeng",
+   "units": 145,
+   "completed": 2000,
+   "deals": 7
+  },
+  {
+   "slug": "shidai-fuhao",
+   "units": 355,
+   "completed": 1999,
+   "deals": 6
+  },
+  {
+   "slug": "shenghuo-huangjia",
+   "units": 251,
+   "completed": 1995,
+   "deals": 11
+  },
+  {
+   "slug": "xueyuan-tequ",
+   "units": 107,
+   "completed": 2004,
+   "deals": 4
+  },
+  {
+   "slug": "dushi-xiuxianjia",
+   "units": 252,
+   "completed": 1991,
+   "deals": 8
+  },
+  {
+   "slug": "wensabao",
+   "units": 194,
+   "completed": 2012,
+   "deals": 5
+  },
+  {
+   "slug": "chengshi-guangdian",
+   "units": 98,
+   "completed": 2006,
+   "deals": 12
+  },
+  {
+   "slug": "yuedu-gongfang",
+   "units": 144,
+   "completed": 2003,
+   "deals": 8
+  },
+  {
+   "slug": "jingdian",
+   "units": 178,
+   "completed": 2006,
+   "deals": 8
+  },
+  {
+   "slug": "jingcheng-bali",
+   "units": 159,
+   "completed": 2005,
+   "deals": 10
+  },
+  {
+   "slug": "keliweng",
+   "units": 78,
+   "completed": 2008,
+   "deals": 7
+  },
+  {
+   "slug": "baixing-lvdi",
+   "units": 104,
+   "completed": 1994,
+   "deals": 7
+  },
+  {
+   "slug": "xionggang-xinyi",
+   "units": 98,
+   "completed": 2018,
+   "deals": 3
+  },
+  {
+   "slug": "lizhi-siji",
+   "units": 114,
+   "completed": 2005,
+   "deals": 5
+  },
+  {
+   "slug": "manguang-mengsuo",
+   "units": 50,
+   "completed": 2016,
+   "deals": 4
+  },
+  {
+   "slug": "chengpin",
+   "units": 55,
+   "completed": 2013,
+   "deals": 4
+  },
+  {
+   "slug": "qiqin-wenmeiyuan",
+   "units": 57,
+   "completed": 2015,
+   "deals": 9
+  },
+  {
+   "slug": "yangsen",
+   "units": 103,
+   "completed": 2012,
+   "deals": 7
+  },
+  {
+   "slug": "fangu",
+   "units": 99,
+   "completed": 2003,
+   "deals": 11
+  },
+  {
+   "slug": "huoli-meishu",
+   "units": 114,
+   "completed": 2005,
+   "deals": 10
+  },
+  {
+   "slug": "yue-meishu",
+   "units": 86,
+   "completed": 2006,
+   "deals": 6
+  },
+  {
+   "slug": "jingcheng-kaisa",
+   "units": 148,
+   "completed": 2004,
+   "deals": 8
+  },
+  {
+   "slug": "meihefeng",
+   "units": 67,
+   "completed": 2012,
+   "deals": 6
+  },
+  {
+   "slug": "meishu-lvshu",
+   "units": 62,
+   "completed": 2007,
+   "deals": 6
+  },
+  {
+   "slug": "yunlv",
+   "units": 104,
+   "completed": 2018,
+   "deals": 6
+  },
+  {
+   "slug": "boai-dasha",
+   "units": 308,
+   "completed": 1998,
+   "deals": 14
+  },
+  {
+   "slug": "jingcheng-jingyue",
+   "units": 77,
+   "completed": 2011,
+   "deals": 8
+  },
+  {
+   "slug": "lifu",
+   "units": 78,
+   "completed": 2016,
+   "deals": 6
+  },
+  {
+   "slug": "yuanjian-lijing",
+   "units": 99,
+   "completed": 1997,
+   "deals": 4
+  },
+  {
+   "slug": "judan-gongyuan",
+   "units": 122,
+   "completed": 1996,
+   "deals": 7
+  },
+  {
+   "slug": "jingcheng-daguan",
+   "units": 137,
+   "completed": 2006,
+   "deals": 6
+  },
+  {
+   "slug": "lizhi-chuntian",
+   "units": 108,
+   "completed": 2005,
+   "deals": 5
+  },
+  {
+   "slug": "renwen-shoufu",
+   "units": 128,
+   "completed": 2008,
+   "deals": 8
+  },
+  {
+   "slug": "shengxie-jianzhen",
+   "units": 96,
+   "completed": 2013,
+   "deals": 6
+  },
+  {
+   "slug": "xinshijie",
+   "units": 79,
+   "completed": 2004,
+   "deals": 6
+  },
+  {
+   "slug": "senduo",
+   "units": 68,
+   "completed": 2013,
+   "deals": 6
+  },
+  {
+   "slug": "caiheitian",
+   "units": 150,
+   "completed": 2005,
+   "deals": 7
+  },
+  {
+   "slug": "jiliguo",
+   "units": 151,
+   "completed": 1997,
+   "deals": 3
+  },
+  {
+   "slug": "benran",
+   "units": 91,
+   "completed": 2013,
+   "deals": 6
+  },
+  {
+   "slug": "jingcheng-hafo",
+   "units": 87,
+   "completed": 2005,
+   "deals": 5
+  },
+  {
+   "slug": "xingyuancheng",
+   "units": 95,
+   "completed": 2003,
+   "deals": 3
+  },
+  {
+   "slug": "yuanjian-yuju",
+   "units": 66,
+   "completed": 2014,
+   "deals": 5
+  },
+  {
+   "slug": "dingyu-meishu-aihe",
+   "units": 72,
+   "completed": 2014,
+   "deals": 6
+  },
+  {
+   "slug": "dingyu-meishuguan",
+   "units": 156,
+   "completed": 2004,
+   "deals": 9
+  },
+  {
+   "slug": "renben-ziran",
+   "units": 116,
+   "completed": 2005,
+   "deals": 6
+  },
+  {
+   "slug": "muzhisen",
+   "units": 57,
+   "completed": 2016,
+   "deals": 7
+  },
+  {
+   "slug": "xionggang-huayuan",
+   "units": 41,
+   "completed": 2013,
+   "deals": 5
+  },
+  {
+   "slug": "jimei",
+   "units": 128,
+   "completed": 2006,
+   "deals": 6
+  },
+  {
+   "slug": "quancheng-zhimei",
+   "units": 139,
+   "completed": 2007,
+   "deals": 7
+  },
+  {
+   "slug": "huangyuan-guojiguan",
+   "units": 86,
+   "completed": 2009,
+   "deals": 10
+  },
+  {
+   "slug": "jingcheng-ailisi",
+   "units": 77,
+   "completed": 2002,
+   "deals": 9
+  },
+  {
+   "slug": "cangfengjing",
+   "units": 58,
+   "completed": 2011,
+   "deals": 6
+  },
+  {
+   "slug": "meishu-mingjia",
+   "units": 54,
+   "completed": 2006,
+   "deals": 5
+  },
+  {
+   "slug": "muqianhua",
+   "units": 57,
+   "completed": 2014,
+   "deals": 7
+  },
+  {
+   "slug": "yipinyuan",
+   "units": 154,
+   "completed": 2012,
+   "deals": 3
+  },
+  {
+   "slug": "beiduofen",
+   "units": 80,
+   "completed": 2003,
+   "deals": 4
+  },
+  {
+   "slug": "xinganxing",
+   "units": 99,
+   "completed": 2004,
+   "deals": 7
+  },
+  {
+   "slug": "meishu-gaofenghui",
+   "units": 108,
+   "completed": 2014,
+   "deals": 4
+  },
+  {
+   "slug": "jianshan-qianyang",
+   "units": 79,
+   "completed": 2017,
+   "deals": 5
+  },
+  {
+   "slug": "shangpin",
+   "units": 79,
+   "completed": 2005,
+   "deals": 4
+  },
+  {
+   "slug": "jingcheng-luofugong",
+   "units": 120,
+   "completed": 2002,
+   "deals": 15
+  },
+  {
+   "slug": "zuishang-shiyi",
+   "units": 81,
+   "completed": 2004,
+   "deals": 7
+  },
+  {
+   "slug": "jianshan-hanyang",
+   "units": 92,
+   "completed": 2013,
+   "deals": 6
+  },
+  {
+   "slug": "meishuguan-dc",
+   "units": 73,
+   "completed": 2005,
+   "deals": 4
+  },
+  {
+   "slug": "huangyi-meishuguanhui",
+   "units": 50,
+   "completed": 2006,
+   "deals": 5
+  },
+  {
+   "slug": "yuanjian-jipin",
+   "units": 106,
+   "completed": 2005,
+   "deals": 3
+  },
+  {
+   "slug": "jingcheng-mantuoluo",
+   "units": 76,
+   "completed": 2013,
+   "deals": 4
+  },
+  {
+   "slug": "quancheng-zhizhen",
+   "units": 86,
+   "completed": 2008,
+   "deals": 6
+  },
+  {
+   "slug": "jingcheng-dingji",
+   "units": 50,
+   "completed": 2002,
+   "deals": 4
+  },
+  {
+   "slug": "shizheng-qiye",
+   "units": 70,
+   "completed": 2006,
+   "deals": 6
+  },
+  {
+   "slug": "meishu-yazhu",
+   "units": 80,
+   "completed": 2006,
+   "deals": 3
+  },
+  {
+   "slug": "yinlun-jingcheng",
+   "units": 53,
+   "completed": 2003,
+   "deals": 4
+  },
+  {
+   "slug": "qianxiyuan",
+   "units": 57,
+   "completed": 2002,
+   "deals": 4
+  },
+  {
+   "slug": "gaoxiong-hh",
+   "units": 47,
+   "completed": 2016,
+   "deals": 4
+  },
+  {
+   "slug": "yuanjian-yipin",
+   "units": 81,
+   "completed": 2010,
+   "deals": 5
+  },
+  {
+   "slug": "weifeng",
+   "units": 73,
+   "completed": 2001,
+   "deals": 3
+  },
+  {
+   "slug": "dingyu-juyuan",
+   "units": 130,
+   "completed": 2003,
+   "deals": 6
+  },
+  {
+   "slug": "yujianzhu",
+   "units": 51,
+   "completed": 2012,
+   "deals": 5
+  },
+  {
+   "slug": "qiqin-10chongzou",
+   "units": 35,
+   "completed": 2010,
+   "deals": 3
+  },
+  {
+   "slug": "shuishanyan",
+   "units": 159,
+   "completed": 2011,
+   "deals": 3
+  },
+  {
+   "slug": "fanersai",
+   "units": 50,
+   "completed": 2003,
+   "deals": 3
+  },
+  {
+   "slug": "taizi-baozuo",
+   "units": 53,
+   "completed": 1990,
+   "deals": 5
+  },
+  {
+   "slug": "quancheng-yuanjian-meishuji",
+   "units": 92,
+   "completed": 2007,
+   "deals": 5
+  },
+  {
+   "slug": "aihe-shuiyue-abd",
+   "units": 37,
+   "completed": 2006,
+   "deals": 4
+  },
+  {
+   "slug": "lijing-zuishang-yishu",
+   "units": 84,
+   "completed": 2005,
+   "deals": 3
+  },
+  {
+   "slug": "huangyuan-renwen-guandi",
+   "units": 105,
+   "completed": 2006,
+   "deals": 3
+  },
+  {
+   "slug": "meishu-fenghuang",
+   "units": 48,
+   "completed": 2005,
+   "deals": 4
+  },
+  {
+   "slug": "yuanjian-meixian",
+   "units": 32,
+   "completed": 2013,
+   "deals": 3
+  },
+  {
+   "slug": "yucheng-fudu",
+   "units": 101,
+   "completed": 2004,
+   "deals": 5
+  },
+  {
+   "slug": "lizhi-xindu",
+   "units": 99,
+   "completed": 2004,
+   "deals": 5
+  },
+  {
+   "slug": "tianyi-shijia",
+   "units": 98,
+   "completed": 1999,
+   "deals": 4
+  },
+  {
+   "slug": "huangyuan-renwen-jingdian",
+   "units": 91,
+   "completed": 2005,
+   "deals": 4
+  },
+  {
+   "slug": "taizi-hafo",
+   "units": 195,
+   "completed": 1996,
+   "deals": 4
+  },
+  {
+   "slug": "fumao-yuanzhu",
+   "units": 125,
+   "completed": 2007,
+   "deals": 3
+  },
+  {
+   "slug": "zhenmei",
+   "units": 119,
+   "completed": 2005,
+   "deals": 4
+  },
+  {
+   "slug": "yuanjian-chengpin",
+   "units": 93,
+   "completed": 2004,
+   "deals": 3
+  },
+  {
+   "slug": "qiqin-wenlianyuan",
+   "units": 57,
+   "completed": 2016,
+   "deals": 5
+  },
+  {
+   "slug": "boyuan-xinjia",
+   "units": 46,
+   "completed": 1997,
+   "deals": 3
+  },
+  {
+   "slug": "judan-shouxi",
+   "units": 35,
+   "completed": 2005,
+   "deals": 5
+  },
+  {
+   "slug": "luofudi",
+   "units": 80,
+   "completed": 1994,
+   "deals": 4
+  },
+  {
+   "slug": "jingcheng-vpark",
+   "units": 61,
+   "completed": 2020,
+   "deals": 10
+  },
+  {
+   "slug": "jieyun-chengpin",
+   "units": 95,
+   "completed": 2004,
+   "deals": 6
+  }
+ ],
+ "excluded": [
+  {
+   "slug": "meishu-baitiane",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "meishu-1hao-yuan",
+   "reason": "總戶數未滿30"
+  },
+  {
+   "slug": "wei-meishu",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "huangyuan-yuzhiyuan",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "meiting-yuan",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "guangzhou-yuncui",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "meishu-xiangxie",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "meishu-senlin",
+   "reason": "無完工年"
+  },
+  {
+   "slug": "qinghai-line",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "qiancui",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "yangde-meishuguan",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "meishu-lvyuandao",
+   "reason": "無完工年"
+  },
+  {
+   "slug": "dingyu-meishuyuan",
+   "reason": "總戶數未滿30"
+  },
+  {
+   "slug": "renwen-shouxi",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "meishu-junyu",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "meishu-dayue",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "runlong-shuheyuan",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "shang-meishu",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "fumao-meisenyuan",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "jingcheng-fuzhisen",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "farglory-park16",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "heye-xue",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "yuanjian-yunfeng",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "senmeishu",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "yongxin-qile",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "senyue",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "boai-xiangxie",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "liyuan",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "shangming-shishang",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "yuedu-lvsenhuo",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "xieyang-xinye",
+   "reason": "2021年以後完工"
+  },
+  {
+   "slug": "chuanben-chuntian",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "guotai-r13",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "fenghuang-dasha",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "jiaan-pushi",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "chuanben-kongjian",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "puyu",
+   "reason": "總戶數未滿30"
+  },
+  {
+   "slug": "huangyuan-renwen-zhencang",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "gaoxiong-xinsha",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "quancheng-yuanjian-yuyuan",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "quancheng-yuanjian-fenghe",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "guan-meishu",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "meishu-zhendi",
+   "reason": "總戶數未滿30"
+  },
+  {
+   "slug": "yuanjian-zhenshanmei-zhishan",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "lijing-zuishang-meishu",
+   "reason": "總戶數未滿30"
+  },
+  {
+   "slug": "yajingyuan",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "jingcheng-luodan",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "kunzhiting",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "shiguanglang",
+   "reason": "總戶數未滿30"
+  },
+  {
+   "slug": "caishi",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "jingcai",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "jingcheng-cbd",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "baixing-houjue",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "zhonghua-yazhiyuan",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "boai-vip",
+   "reason": "近三年成屋成交未滿3筆"
+  },
+  {
+   "slug": "yishu-diantang",
+   "reason": "近三年成屋成交未滿3筆"
+  }
+ ]
+}

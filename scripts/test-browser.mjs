@@ -68,6 +68,8 @@ export async function runBrowserTests({ shotsDir = null, baseUrl = null } = {}) 
       await p.route(/unpkg\.com\/react-dom@/, r => r.fulfill({ body: readFileSync(path.join(UMD, "react-dom.production.min.js")), contentType: "application/javascript" }));
     }
     await p.route(/fonts\.googleapis|fonts\.gstatic|googletagmanager|google-analytics|accounts\.google/, r => r.abort());
+    /* 2026/12/25b：首頁有 YouTube 影片，測試用不到，一律擋掉，避免第三方播放器的訊息影響 Console 檢查 */
+    await p.route(/youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com/, r => r.abort());
     await p.goto(BASE + url);
     if (/tools\/(qingan|mortgage|property-tax)/.test(url)) await p.waitForSelector("#calc input", { timeout: 15000 });
     return p;
@@ -457,6 +459,37 @@ export async function runBrowserTests({ shotsDir = null, baseUrl = null } = {}) 
       add("NAV-B03", "核心連結", "tools/qingan/", "資格不符時點「改用一般房貸試算」", "前往 /tools/mortgage/ 並載入試算", got, ok);
       await p.close();
     }
+  }
+
+  /* ═════════ 首頁主導覽改連 FAQ 專區（2026/12/25b） ═════════ */
+  {
+    const p = await open("", 1440, 900);
+    const lk = p.locator("header nav a", { hasText: "常見問題" }).first();
+    let got = "（找不到連結）";
+    if (await lk.count()) { await Promise.all([p.waitForLoadState("load"), lk.click()]); got = new URL(p.url()).pathname; }
+    add("NAV-B04", "核心連結", "/", "桌面寬 1440：點主導覽「常見問題」", "前往 /faq/ 並看到 FAQ 專區標題", got, got.endsWith("/faq/") && await p.locator("h1").count() === 1);
+    await p.close();
+  }
+  {
+    const p = await open("", 390, 844);
+    let got = "（找不到選單）";
+    if (await p.locator("#menuBtn").count()) {
+      await p.locator("#menuBtn").click(); await p.waitForTimeout(150);
+      const lk = p.locator("#mobileMenu a", { hasText: "常見問題" }).first();
+      if (await lk.count() && await lk.isVisible()) { await Promise.all([p.waitForLoadState("load"), lk.click()]); got = new URL(p.url()).pathname; } else got = "（行動選單裡找不到或看不到「常見問題」）";
+    }
+    add("NAV-B05", "核心連結", "/", "手機寬 390：打開選單點「常見問題」", "前往 /faq/", got, got.endsWith("/faq/"));
+    await p.close();
+  }
+  {
+    const p = await open("", 1280, 900);
+    const sec = p.locator("#faq"); const has = await sec.count() === 1;
+    let toggled = false;
+    if (has) { const d = sec.locator("details").first(); if (await d.count()) { await d.locator("summary").click(); const o1 = await d.evaluate(e => e.open); await d.locator("summary").click(); const o2 = await d.evaluate(e => e.open); toggled = o1 && !o2; } }
+    const foot = p.locator('footer a[href="#faq"]'); let jumped = false;
+    if (await foot.count()) { await foot.first().click(); await p.waitForTimeout(300); jumped = new URL(p.url()).hash === "#faq" && await p.evaluate(() => { const r = document.getElementById("faq").getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0; }); }
+    add("FAQ-B03", "FAQ", "/", "首頁原 FAQ 區塊", "區塊存在、可展開收合、頁尾「常見問題」可跳到 #faq", `區塊${has ? "存在" : "不存在"}、展開收合${toggled ? "正常" : "異常"}、錨點跳轉${jumped ? "正常" : "異常"}`, has && toggled && jumped);
+    await p.close();
   }
 
   /* ═════════ 跨寬度（模擬視窗，不是實體裝置） ═════════ */

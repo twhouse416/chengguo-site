@@ -31,7 +31,7 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadRequired, checkRequired, describeRequired } from "./lib/required-tests.mjs";
-import { buildFingerprint, sourceFingerprint } from "./lib/fingerprint.mjs";
+import { buildFingerprint, sourceFingerprint, committedPublishFingerprint, inputFingerprint } from "./lib/fingerprint.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
@@ -115,8 +115,9 @@ if (PHASE === "pre") {
 if (PHASE === "build") {
   const fp = await buildFingerprint(ROOT);
   const missing = Object.entries(fp.files).filter(([, h]) => h === "MISSING").map(([f]) => f);
-  finish("build", !missing.length, missing.length ? [`- ❌ 建置後缺少核心檔案：${missing.join("、")}`] : [`核心檔案 ${Object.keys(fp.files).length} 個都已產生`],
-    { buildFingerprint: fp.fingerprint, files: fp.files, sourceFingerprint: sourceFingerprint(ROOT) });
+  const inp = inputFingerprint(ROOT);   // 2026/12/25b：建置輸入（含流程自動抓的資料）在建置當下的快照
+  finish("build", !missing.length, missing.length ? [`- ❌ 建置後缺少核心檔案：${missing.join("、")}`] : [`核心檔案 ${Object.keys(fp.files).length} 個都已產生`, `建置輸入快照：${inp.fingerprint}（${inp.count} 個檔案）`],
+    { buildFingerprint: fp.fingerprint, files: fp.files, sourceFingerprint: sourceFingerprint(ROOT), inputFingerprint: inp.fingerprint, inputCount: inp.count });
 }
 
 /* ── 建置後：靜態檢查 ── */
@@ -197,6 +198,10 @@ if (PHASE === "record") {
       if (r.sourceFingerprint !== src) problems.push(`「${TITLE[g]}」檢查的原始碼與現在不同（報告 ${r.sourceFingerprint}／現在 ${src}）`);
       if (g !== "pre" && r.buildFingerprint !== fp.fingerprint) problems.push(`「${TITLE[g]}」檢查的成品與現在不同（報告 ${r.buildFingerprint}／現在 ${fp.fingerprint}）`);
     }
+    const inp = inputFingerprint(ROOT);
+    if (reports.build && reports.build.inputFingerprint !== inp.fingerprint) problems.push(`建置之後建置輸入被改動過（建置時 ${reports.build.inputFingerprint}／現在 ${inp.fingerprint}），這份產物與報告不能代表現在的輸入`);
+    const sepAt = process.argv.indexOf("--");
+    const pub = committedPublishFingerprint(ROOT, sepAt > 0 ? process.argv.slice(sepAt + 1) : []);   // 推送後 main 上會有的全部發布檔案
     if (problems.length) finish("pending", false, problems.map(p => `- ❌ ${p}`), { ...base(), buildFingerprint: fp.fingerprint, status: "失敗：推送前核對未通過", problems });
 
     /* 2. 有沒有實際內容變更（部署紀錄檔本身不算）：沒有就記「無內容變更」，不寫部署紀錄、不推送、不製造修訂日期 */
@@ -210,13 +215,13 @@ if (PHASE === "record") {
     } catch (e) { finish("pending", false, [`- ❌ 無法比對內容變更：${e.message.split("\n")[0]}`], { ...base() }); }
     const setOut = (k, v) => { if (E.GITHUB_OUTPUT) appendFileSync(E.GITHUB_OUTPUT, `${k}=${v}\n`); };
     if (!changed.length) {
-      const line = { ...base(), buildFingerprint: fp.fingerprint, status: "無內容變更", changedFiles: 0 };
+      const line = { ...base(), buildFingerprint: fp.fingerprint, publishFingerprint: pub.fingerprint, publishCount: pub.count, inputFingerprint: inp.fingerprint, status: "無內容變更", changedFiles: 0 };
       appendFileSync(stagesFile, JSON.stringify(line) + "\n");
       setOut("changed", "false");
       finish("pending", true, ["四關都通過，但這次建置的結果與版本庫相同：記為「無內容變更」，不寫部署紀錄、不推送。"], line);
     }
     /* 3. 有變更：寫一筆「待推送」（跟著這次推送一起進版本庫）。推送是否成功、Pages、正式站複驗另外記在執行摘要與附件。 */
-    const line = { ...base(), buildFingerprint: fp.fingerprint, changedFiles: changed.length,
+    const line = { ...base(), buildFingerprint: fp.fingerprint, publishFingerprint: pub.fingerprint, publishCount: pub.count, inputFingerprint: inp.fingerprint, changedFiles: changed.length,
       status: "待推送（已通過建置前測試、建置、建置後檢查、瀏覽器驗收）",
       next: "推送結果見本次執行摘要與 ci-reports 附件；Pages 發布與正式站複驗見「正式站上線後複驗」流程" };
     const old = existsSync(HISTORY) ? readFileSync(HISTORY, "utf-8").split("\n").filter(Boolean) : [];

@@ -26,6 +26,18 @@ export function visibleAnswer(html, question) {
   return m ? { text: decode(m[1]) } : { error: "題目後面找不到答案段落" };
 }
 
+/* 正文段落（2026/12/25b）：標題完全等於 section 的 <h2> 恰好 1 個，取到下一個 <h2> 或 </article> 為止的全部文字 */
+export function visibleSection(html, heading) {
+  const body = html.includes("</head>") ? html.slice(html.indexOf("</head>")) : html;
+  const re = new RegExp(`<h2[^>]*>\\s*${esc(heading)}\\s*</h2>`, "g");
+  const hits = [...body.matchAll(re)];
+  if (hits.length !== 1) return { error: hits.length ? `正文同一個標題出現 ${hits.length} 次` : "正文找不到這個段落標題" };
+  const rest = body.slice(hits[0].index + hits[0][0].length);
+  const end = rest.search(/<h2[\s>]|<\/article>/);
+  const text = decode((end >= 0 ? rest.slice(0, end) : rest).replace(/<\/(p|li|div)>/g, "。"));
+  return text ? { text: text.replace(/。{2,}/g, "。") } : { error: "段落標題後面沒有內容" };
+}
+
 /* 結構化資料答案：FAQPage 裡 name 完全等於題目的那一題 */
 export function ldAnswer(html, question) {
   const found = [];
@@ -64,10 +76,14 @@ export async function checkPolicy(policy, getHtml) {
   const cache = {};
   for (const t of policy.targets) {
     const html = cache[t.page] ??= await getHtml(t.page);
-    for (const [kind, label, fn] of [["VIS", "畫面答案", visibleAnswer], ["LD", "結構化資料答案", ldAnswer]]) {
+    const kinds = t.section
+      ? [["VIS", "正文段落", h => visibleSection(h, t.section)]]
+      : [["VIS", "畫面答案", h => visibleAnswer(h, t.question)], ["LD", "結構化資料答案", h => ldAnswer(h, t.question)]];
+    for (const [kind, label, fn] of kinds) {
       const id = `CT14-${t.id}-${kind}`;
+      t.question ??= `（正文）${t.section}`;
       if (html == null) { results.push({ id, page: t.page, question: t.question, kind: label, pass: false, detail: "頁面不存在" }); continue; }
-      const a = fn(html, t.question);
+      const a = fn(html);
       if (a.error) { results.push({ id, page: t.page, question: t.question, kind: label, pass: false, detail: a.error }); continue; }
       const missing = t.require.filter(k => !C[k]?.re.test(a.text));
       const bad = F.filter(f => f.re.test(a.text)).map(f => f.desc);

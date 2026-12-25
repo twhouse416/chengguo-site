@@ -1,6 +1,6 @@
 {
   "_說明": "核心入口與必要連結（2026/12/22 新增）。這些連結刪除、指錯或目的檔／錨點不存在，建置後檢查會判定重大錯誤、停止發布。一般延伸閱讀與外部機關連結不在這裡，失效只記警告。",
-  "version": "2026-12-25",
+  "version": "2026-12-25b",
   "pages": {
     "index.html": [
       "notes/",
@@ -9,6 +9,7 @@
       "tools/property-tax/",
       "tools/school-zone/",
       "index.html#tools",
+      "faq/",
       "index.html#faq"
     ],
     "notes/index.html": [
@@ -66,6 +67,10 @@
       }
     },
     "pages": {
+      "index.html": [
+        "desktopNav",
+        "mobileNav"
+      ],
       "notes/index.html": [
         "desktopNav",
         "mobileNav"
@@ -80,12 +85,15 @@
       ]
     },
     "notRequired": {
-      "index.html": "首頁導覽的「常見問題」指向首頁 #faq 區塊（現行設計），沒有 FAQ 專區入口；檢查不把 #faq 當成 FAQ 專區入口。首頁是否加入 /faq/ 入口待使用者決定。",
       "tools/qingan/index.html": "工具頁使用精簡頁首，沒有導覽列與行動選單",
       "tools/mortgage/index.html": "同上",
       "tools/property-tax/index.html": "同上",
       "tools/school-zone/index.html": "同上",
       "notes/qingan-3-0-thresholds.html": "文章頁使用精簡頁首，沒有導覽列與行動選單"
     }
+  },
+  "homeFaqSection": {
+    "_說明": "首頁原 FAQ 區塊保留：頁尾「常見問題」連到 #faq，錨點必須存在（由 index.html 的必要連結 index.html#faq 檢查）",
+    "note": "主導覽不再指向 #faq"
   }
 }

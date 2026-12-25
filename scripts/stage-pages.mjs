@@ -10,39 +10,38 @@
  * 複製完會重算核心頁面的成品指紋，必須等於本次「待推送」核對過的指紋，不同就失敗、不發布。
  * 用法：node scripts/stage-pages.mjs [輸出資料夾，預設 _site]
  */
-import { readdirSync, statSync, mkdirSync, copyFileSync, rmSync, readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
+import { mkdirSync, rmSync, readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildFingerprint } from "./lib/fingerprint.mjs";
+import { buildFingerprint, publishFingerprint } from "./lib/fingerprint.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
 const OUTDIR = path.resolve(ROOT, process.argv[2] || "_site");
-const SKIP_TOP = new Set(["node_modules", "reports", path.basename(OUTDIR)]);
-const hidden = n => /^[._#]/.test(n) || n.endsWith("~");
-
+/* 2026/12/25b：發布成品一律取自版本庫目前提交的內容（git archive HEAD），不是工作目錄——
+   建置順手改到、但不在提交清單裡的檔案不會被發布，正式站與 main 一致。 */
 rmSync(OUTDIR, { recursive: true, force: true });
-let files = 0, bytes = 0;
-const walk = (rel = "") => {
-  for (const n of readdirSync(path.join(ROOT, rel))) {
-    if (hidden(n) || (!rel && SKIP_TOP.has(n))) continue;
-    const r = rel ? `${rel}/${n}` : n, src = path.join(ROOT, r), st = statSync(src);
-    if (st.isDirectory()) walk(r);
-    else { mkdirSync(path.dirname(path.join(OUTDIR, r)), { recursive: true }); copyFileSync(src, path.join(OUTDIR, r)); files++; bytes += st.size; }
-  }
-};
-walk();
+mkdirSync(OUTDIR, { recursive: true });
+execSync(`git archive HEAD | tar -x -C "${OUTDIR}"`, { cwd: ROOT, stdio: ["ignore", "ignore", "inherit"], shell: "/bin/bash" });
+/* 比照 Jekyll 不發布的檔案：名稱以 . _ # 開頭或 ~ 結尾者（含 .github） */
+execSync(`find "${OUTDIR}" -mindepth 1 \\( -name '.*' -o -name '_*' -o -name '#*' -o -name '*~' \\) -prune -exec rm -rf {} +`, { shell: "/bin/bash" });
+const files = Number(execSync(`find "${OUTDIR}" -type f | wc -l`, { shell: "/bin/bash" }).toString().trim());
+const bytes = Number(execSync(`du -sb "${OUTDIR}" | cut -f1`, { shell: "/bin/bash" }).toString().trim());
 
 /* 核對：發布成品的核心頁面指紋 ＝ 這次驗收過的指紋 */
 const pending = existsSync("reports/ci/pending.json") ? JSON.parse(readFileSync("reports/ci/pending.json", "utf-8")) : null;
+/* 2026/12/25b：除了核心頁面指紋，也核對「全部發布檔案」的指紋（publishFingerprint），兩者都要等於待推送時記下的值 */
 const staged = await buildFingerprint(OUTDIR);
-const ok = !!pending?.ok && pending.buildFingerprint === staged.fingerprint;
+const stagedAll = publishFingerprint(OUTDIR, new Set());   // _site 裡沒有 node_modules／reports，全部列入
+const ok = !!pending?.ok && pending.buildFingerprint === staged.fingerprint && pending.publishFingerprint === stagedAll.fingerprint && pending.publishCount === stagedAll.count;
 const rec = { time: new Date().toISOString(), outDir: path.relative(ROOT, OUTDIR), files, bytes, stagedFingerprint: staged.fingerprint,
-  verifiedFingerprint: pending?.buildFingerprint || null, ok };
+  verifiedFingerprint: pending?.buildFingerprint || null, stagedPublishFingerprint: stagedAll.fingerprint, stagedPublishCount: stagedAll.count,
+  verifiedPublishFingerprint: pending?.publishFingerprint || null, verifiedPublishCount: pending?.publishCount ?? null, ok };
 mkdirSync("reports/ci", { recursive: true });
 writeFileSync("reports/ci/stage-pages.json", JSON.stringify(rec, null, 2));
-const msg = ok ? `發布成品已準備：${files} 個檔案，核心頁面指紋 ${staged.fingerprint} 與驗收版本相同`
-  : `發布成品的核心頁面指紋 ${staged.fingerprint} 與驗收版本 ${pending?.buildFingerprint || "（沒有通過的待推送紀錄）"} 不同，停止發布`;
+const msg = ok ? `發布成品已準備：${files} 個檔案，核心頁面指紋 ${staged.fingerprint}、全部發布檔案指紋 ${stagedAll.fingerprint} 都與驗收版本相同`
+  : `發布成品與驗收版本不同（核心 ${staged.fingerprint}／${pending?.buildFingerprint || "無"}；全部 ${stagedAll.fingerprint}（${stagedAll.count} 檔）／${pending?.publishFingerprint || "無"}（${pending?.publishCount ?? "?"} 檔）），停止發布`;
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## 發布成品\n\n${ok ? "✅" : "❌"} ${msg}\n\n`);
 console.log(msg);
 if (!ok) { console.log(`::error title=發布成品::${msg}`); process.exit(1); }

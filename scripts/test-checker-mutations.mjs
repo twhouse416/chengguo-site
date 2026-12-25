@@ -53,10 +53,30 @@ export async function runCheckerMutations(root) {
     ["CT14-MUT-11", "工具 FAQ：一般條件改成「均有」", "tools/qingan/index.html", h => both(h, "一般申請人本人、配偶及未成年子女目前須均無自有住宅。", "一般申請人本人、配偶及未成年子女目前須均有自有住宅。"), ["CT14-02-VIS", "CT14-02-LD"]],
     ["CT14-MUT-12", "FAQ 專區懷孕題改成「不包含孕有胎兒」", "faq/index.html", h => both(h, "本人或配偶孕有胎兒者，可提供", "不包含本人或配偶孕有胎兒者，可提供"), ["CT14-07-VIS", "CT14-07-LD"]],
   ];
+  /* ── 2026/12/25b：文章版「以前買過房子…」與正文段落、核貸／未核貸 ── */
+  const ART = read("notes/qingan-3-0-thresholds.html");
+  const AGEN = "一般申請人須確認申請時本人、配偶及未成年子女均無自有住宅；";
+  const ABODY = "一般申請人須確認本人、配偶及未成年子女目前均無自有住宅。";
+  const CONTRA = "即使名下已有住宅，仍符合本項無房資格。";
+  cases.push(
+    ["CT14-MUT-13", "文章 FAQ：刪掉一般申請人無房句（離婚者那句仍在，不得借用）", "notes/qingan-3-0-thresholds.html", h => both(h, AGEN, ""), ["CT14-03-VIS", "CT14-03-LD"]],
+    ["CT14-MUT-14", "文章 FAQ：只寫「確認住宅持有情況」", "notes/qingan-3-0-thresholds.html", h => both(h, AGEN, "新青安須確認申請時本人、配偶及未成年子女的住宅持有情況；"), ["CT14-03-VIS", "CT14-03-LD"]],
+    ["CT14-MUT-15", "文章 FAQ：「均無」改成「均有」", "notes/qingan-3-0-thresholds.html", h => both(h, AGEN, AGEN.replace("均無", "均有")), ["CT14-03-VIS", "CT14-03-LD"]],
+    ["CT14-MUT-16", "文章 FAQ：正確句保留，另加相反敘述「即使名下已有住宅，仍符合本項無房資格」", "notes/qingan-3-0-thresholds.html", h => both(h, AGEN, AGEN + CONTRA), ["CT14-03-VIS", "CT14-03-LD"]],
+    ["CT14-MUT-17", "文章 FAQ：相反敘述只加在畫面", "notes/qingan-3-0-thresholds.html", h => edit(h, AGEN, AGEN + CONTRA, "vis"), ["CT14-03-VIS"]],
+    ["CT14-MUT-18", "文章 FAQ：相反敘述只加在 JSON-LD", "notes/qingan-3-0-thresholds.html", h => edit(h, AGEN, AGEN + CONTRA, "ld"), ["CT14-03-LD"]],
+    ["CT14-MUT-19", "文章 FAQ：畫面與 JSON-LD 改成相同錯誤（使用者 12/25 指定的改法）", "notes/qingan-3-0-thresholds.html",
+      h => both(h, AGEN, "新青安須確認申請時本人、配偶及未成年子女的住宅持有情況，即使名下已有住宅，仍符合本項無房資格；"), ["CT14-03-VIS", "CT14-03-LD"]],
+    ["CT14-MUT-20", "文章正文段落：只寫「確認住宅持有情況」", "notes/qingan-3-0-thresholds.html", h => edit(h, ABODY, "一般申請人須確認本人、配偶及未成年子女的住宅持有情況。", "vis"), ["CT14-13-VIS"]],
+    ["CT14-MUT-21", "FAQ 專區：正確句保留，另加相反敘述", "faq/index.html", h => both(h, GEN, GEN + CONTRA), ["CT14-01-VIS", "CT14-01-LD"]],
+    ["CT14-MUT-22", "工具 FAQ：「僅申請但未核貸者，不因此排除」改成「也不得申辦」", "tools/qingan/index.html", h => both(h, "僅申請但未核貸者，不因此排除。", "僅申請但未核貸者，也不得申辦。"), ["CT14-02-VIS", "CT14-02-LD"]],
+    ["CT14-MUT-23", "FAQ 專區：「不得再申辦」改成「仍可再申辦」", "faq/index.html", h => both(h, "農安貸款者，不得再申辦。", "農安貸款者，仍可再申辦。"), ["CT14-01-VIS", "CT14-01-LD"]],
+  );
+  const SRC = { "faq/index.html": FAQ, "tools/qingan/index.html": TOOL, "notes/qingan-3-0-thresholds.html": ART };
   for (const [id, desc, page, mut, expectFail] of cases) {
     let got;
     try {
-      const mutated = mut(page === "faq/index.html" ? FAQ : TOOL);
+      const mutated = mut(SRC[page]);
       const r = await checkPolicy(policy, pg => pg === page ? mutated : read(pg));
       const failed = r.filter(x => !x.pass).map(x => x.id);
       const ok = expectFail.every(x => failed.includes(x)) && failed.every(x => expectFail.includes(x));
@@ -66,7 +86,8 @@ export async function runCheckerMutations(root) {
   }
   /* 正確內容必須通過（避免檢查太嚴、把對的也擋掉） */
   { const r = await checkPolicy(policy, read); const bad = r.filter(x => !x.pass).map(x => x.id);
-    add("CT14-MUT-00", "檢查程式自我驗證", "現行正確答案", "24 項全部通過", bad.length ? `失敗：${bad.join("、")}` : `${r.length} 項全部通過`, !bad.length && r.length === 24); }
+    add("CT14-MUT-00", "檢查程式自我驗證", "現行正確答案", `${policy.targets.reduce((n, t) => n + (t.section ? 1 : 2), 0)} 項全部通過`, bad.length ? `失敗：${bad.join("、")}` : `${r.length} 項全部通過`,
+      !bad.length && r.length === policy.targets.reduce((n, t) => n + (t.section ? 1 : 2), 0)); }
 
   /* ── 核心連結：FAQ 專區入口 ── */
   const NOTES = read("notes/index.html");
@@ -87,6 +108,11 @@ export async function runCheckerMutations(root) {
   linkCase("LINK-MUT-04", "FAQ 入口改指首頁 #faq", "notes/index.html", h => h.split('href="../faq/"').join('href="../#faq"'), "FAQ 專區入口");
   linkCase("LINK-MUT-05", "FAQ 入口改指錯頁（/notes/）", "notes/index.html", h => h.split('href="../faq/"').join('href="../notes/"'), "FAQ 專區入口");
   linkCase("LINK-MUT-06", "FAQ 專區指向新青安文章的錨點不存在", "faq/index.html", h => h.split('qingan-3-0-thresholds.html#faq-3').join('qingan-3-0-thresholds.html#faq-99'), "");
+  /* 首頁主導覽（2026/12/25b 改連 /faq/） */
+  linkCase("LINK-MUT-10", "首頁：只刪桌面導覽的 FAQ 專區入口", "index.html", h => h.replace('<a href="faq/" class="hover:text-ink transition">常見問題</a>', ""), "桌面導覽");
+  linkCase("LINK-MUT-11", "首頁：只刪行動選單的 FAQ 專區入口", "index.html", h => h.replace('<a href="faq/" class="menu-link', '<a href="videos/" class="menu-link'), "行動選單");
+  linkCase("LINK-MUT-12", "首頁：主導覽改回首頁 #faq", "index.html", h => h.split('<a href="faq/" ').join('<a href="#faq" '), "FAQ 專區入口");
+  linkCase("LINK-MUT-13", "首頁：主導覽改指錯頁（notes/）", "index.html", h => h.split('<a href="faq/" ').join('<a href="notes/" '), "FAQ 專區入口");
   { /* 各種網址寫法都要能正確解析成 faq/index.html */
     const forms = ["../faq/", "/faq/", "https://k7.com.tw/faq/", "//k7.com.tw/faq/", "../faq/index.html", "../faq/?utm=x", "https://k7.com.tw/faq/?a=1#top"];
     const bad = forms.filter(f => {
@@ -107,6 +133,12 @@ export async function runCheckerMutations(root) {
       copyFileSync(path.join(root, "faq/index.html"), path.join(tmp, "faq/index.html"));
       writeFileSync(path.join(tmp, "notes/qingan-3-0-thresholds.html"), read("notes/qingan-3-0-thresholds.html").replace('id="faq-3"', 'id="faq-x"'));
       const p2 = checkRequiredLinks(tmp, "faq/index.html", FAQ).flatMap(r => r.problems);
+      /* 首頁原 FAQ 區塊錨點被刪掉（頁尾仍連 #faq）：錨點是從目的檔讀的，所以要寫進暫存副本 */
+      const homeMut = read("index.html").replace(/\sid="faq"/, "");
+      writeFileSync(path.join(tmp, "index.html"), homeMut);
+      for (const f of ["tools/index.html", "tools/qingan/index.html", "tools/mortgage/index.html", "tools/property-tax/index.html", "tools/school-zone/index.html"]) { mkdirSync(path.join(tmp, path.dirname(f)), { recursive: true }); copyFileSync(path.join(root, f), path.join(tmp, f)); }
+      const p3 = checkRequiredLinks(tmp, "index.html", homeMut).flatMap(r => r.problems);
+      add("LINK-MUT-14", "檢查程式自我驗證", "index.html｜首頁原 FAQ 區塊錨點 #faq 被刪除（暫存副本）", "報錯「錨點 #faq 不存在」", p3.join("；") || "沒有報錯", p3.some(x => x.includes("錨點 #faq 不存在")));
       add("LINK-MUT-09", "檢查程式自我驗證", "faq/index.html｜連到文章 #faq-3，但文章裡的錨點不存在（暫存副本）", "報錯「錨點 #faq-3 不存在」", p2.join("；") || "沒有報錯", p2.some(x => x.includes("錨點 #faq-3 不存在")));
     } finally { rmSync(tmp, { recursive: true, force: true }); }
   }
