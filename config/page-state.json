@@ -1,34 +1,34 @@
 {
  "_說明": "每一頁的內容指紋與真正的最後變動日，給 sitemap 的 lastmod 用。由 scripts/lib/page-dates.js 自動維護，不要手改。",
- "generated": "2026-12-24",
+ "generated": "2026-12-25",
  "pages": {
   "about/index.html": {
    "fingerprint": "ea39319e378f9c49",
    "lastmod": "2026-12-22"
   },
   "areas/art-museum/index.html": {
-   "fingerprint": "82b721fdc2aaf914",
-   "lastmod": "2026-12-24"
+   "fingerprint": "4398a645a0d8c76c",
+   "lastmod": "2026-12-25"
   },
   "areas/index.html": {
    "fingerprint": "6d2f838a35651177",
    "lastmod": "2026-12-22"
   },
   "areas/nong16/index.html": {
-   "fingerprint": "73f2bfcb3f74a115",
-   "lastmod": "2026-12-23"
+   "fingerprint": "35a9bfc85abb7565",
+   "lastmod": "2026-12-25"
   },
   "areas/ruifeng-arena/index.html": {
-   "fingerprint": "2bda62480c4b6ded",
-   "lastmod": "2026-12-22"
+   "fingerprint": "4c45b6e73144b514",
+   "lastmod": "2026-12-25"
   },
   "areas/trend/index.html": {
    "fingerprint": "6b30b676db760641",
    "lastmod": "2026-12-22"
   },
   "areas/zhongdu/index.html": {
-   "fingerprint": "c45fb85335616787",
-   "lastmod": "2026-12-24"
+   "fingerprint": "194ad0c5d378806c",
+   "lastmod": "2026-12-25"
   },
   "communities/aihe-shuiyue-abd.html": {
    "fingerprint": "37146460ec453eb0",
@@ -71,8 +71,8 @@
    "lastmod": "2026-12-20"
   },
   "communities/boai-dasha.html": {
-   "fingerprint": "7463ec082cbd7aa9",
-   "lastmod": "2026-12-17"
+   "fingerprint": "cefe377993c79e68",
+   "lastmod": "2026-12-25"
   },
   "communities/boai-jiaren.html": {
    "fingerprint": "3fd23422fb683c69",
@@ -215,8 +215,8 @@
    "lastmod": "2026-12-17"
   },
   "communities/gaoxiong-jiezuo.html": {
-   "fingerprint": "784c92e552ba146e",
-   "lastmod": "2026-12-17"
+   "fingerprint": "dfc2b52b3d104b66",
+   "lastmod": "2026-12-25"
   },
   "communities/gaoxiong-xinsha.html": {
    "fingerprint": "5ca1b99570f1931f",
@@ -315,8 +315,8 @@
    "lastmod": "2026-12-22"
   },
   "communities/index.html": {
-   "fingerprint": "fac9be8d13afea59",
-   "lastmod": "2026-12-24"
+   "fingerprint": "2ccc7d0c15b7bc00",
+   "lastmod": "2026-12-25"
   },
   "communities/jiaan-pushi.html": {
    "fingerprint": "eaee8987fb899569",
@@ -427,8 +427,8 @@
    "lastmod": "2026-12-24"
   },
   "communities/jingcheng-niuyue.html": {
-   "fingerprint": "d337cfdef987647f",
-   "lastmod": "2026-12-22"
+   "fingerprint": "19e2d55e6233b863",
+   "lastmod": "2026-12-25"
   },
   "communities/jingcheng-vpark.html": {
    "fingerprint": "02fd64e1f41ac45b",
@@ -775,8 +775,8 @@
    "lastmod": "2026-12-22"
   },
   "communities/shenghuo-dashi.html": {
-   "fingerprint": "9e9aeab529f08556",
-   "lastmod": "2026-12-17"
+   "fingerprint": "affd9bc58d06b3a0",
+   "lastmod": "2026-12-25"
   },
   "communities/shenghuo-huangjia.html": {
    "fingerprint": "a5d8d1b38d049f44",
@@ -787,8 +787,8 @@
    "lastmod": "2026-12-17"
   },
   "communities/shidai-fuhao.html": {
-   "fingerprint": "7acf23412a52d069",
-   "lastmod": "2026-12-17"
+   "fingerprint": "a936aba38d784a14",
+   "lastmod": "2026-12-25"
   },
   "communities/shiguanglang.html": {
    "fingerprint": "c5fd7a52fe9f8371",
@@ -1091,8 +1091,8 @@
    "lastmod": "2026-12-24"
   },
   "developers/jingcheng/index.html": {
-   "fingerprint": "8e1de06935ca7975",
-   "lastmod": "2026-12-24"
+   "fingerprint": "8582b3caa8f94f05",
+   "lastmod": "2026-12-25"
   },
   "developers/lijing/index.html": {
    "fingerprint": "1544544b0a4f7d73",
@@ -1235,8 +1235,8 @@
    "lastmod": "2026-12-18"
   },
   "notes/jcic-credit-inquiry-mortgage.html": {
-   "fingerprint": "9fe642f66149858d",
-   "lastmod": "2026-12-18"
+   "fingerprint": "cb0d0da58ce888f2",
+   "lastmod": "2026-12-25"
   },
   "notes/kaohsiung-art-museum-2-vs-3-bedroom.html": {
    "fingerprint": "54291345090d5e73",
@@ -1375,8 +1375,8 @@
    "lastmod": "2026-12-22"
   },
   "schools/shengli-es/index.html": {
-   "fingerprint": "9d6e148f8a6b718d",
-   "lastmod": "2026-12-22"
+   "fingerprint": "7a7cb41ce318f2e0",
+   "lastmod": "2026-12-25"
   },
   "schools/shiquan-es/index.html": {
    "fingerprint": "2ddbb077984ca7d5",
@@ -1391,8 +1391,8 @@
    "lastmod": "2026-12-24"
   },
   "schools/zuoying-js/index.html": {
-   "fingerprint": "131c441c75582e99",
-   "lastmod": "2026-12-22"
+   "fingerprint": "88aa756f7111eea9",
+   "lastmod": "2026-12-25"
   },
   "tools/index.html": {
    "fingerprint": "1fa23eff417172ee",
