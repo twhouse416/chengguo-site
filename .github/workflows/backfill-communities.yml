@@ -34,6 +34,10 @@ jobs:
     env:
       # 這個流程會提交、發布的全部路徑（推送前核對與提交共用同一份，避免兩邊不一致）
       PUBLISH_PATHS: "data/community-deals.json index.html 404.html about notes videos tools communities areas developers schools deals sitemap.xml robots.txt llms.txt assets/tailwind.css config/deploy-history.jsonl"
+      # 2026/12/25b：純建置產出（由 build-site.js／tailwind 產生、不會被下一次建置讀取）。
+      # PUBLISH_PATHS 裡其他路徑（data/community-deals.json）是這個流程自動抓的資料，同時也是建置輸入。
+      # 推送重試時遠端只要有任何不同內容都會停止；這份清單只用來在紀錄裡標示遠端改的是輸入還是產出。
+      GENERATED_PATHS: "index.html 404.html about notes videos tools communities areas developers schools deals sitemap.xml robots.txt llms.txt assets/tailwind.css"
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
