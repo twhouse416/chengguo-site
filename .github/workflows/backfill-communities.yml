@@ -30,6 +30,7 @@ jobs:
     outputs:
       pushed: ${{ steps.push.outcome == 'success' }}
       sha: ${{ steps.push.outputs.sha }}
+      deploysha: ${{ steps.head.outputs.sha }}
     env:
       # 這個流程會提交、發布的全部路徑（推送前核對與提交共用同一份，避免兩邊不一致）
       PUBLISH_PATHS: "data/community-deals.json index.html 404.html about notes videos tools communities areas developers schools deals sitemap.xml robots.txt llms.txt assets/tailwind.css config/deploy-history.jsonl"
@@ -112,6 +113,24 @@ jobs:
           bash scripts/git-push-retry.sh "回補社區歷史成交 $(date +'%Y-%m-%d %H:%M')" $PUBLISH_PATHS
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: 記下這次要發布的版本
+        # 有推送就是推送後的 commit；無內容變更就是目前的 main（內容與驗收版本相同）
+        id: head
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: 準備 Pages 發布成品（只有發布來源改成 GitHub Actions 後才執行）
+        # 2026/12/25 使用者 12/25 指令第二項：正式發布只用「通過全部建置防護」的這一份成品。
+        # 複製後重算核心頁面指紋，必須等於驗收時的指紋，不同就停止。repo 變數 PAGES_DEPLOY_MODE=actions 才會執行。
+        if: vars.PAGES_DEPLOY_MODE == 'actions'
+        run: node scripts/stage-pages.mjs _site
+
+      - name: 上傳 Pages 發布成品
+        if: vars.PAGES_DEPLOY_MODE == 'actions'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site/
+          retention-days: 1
+
       - name: 記錄本次最終狀態（成功、失敗、取消、無變更都記）
         # 只寫到執行摘要與附件，不寫進版本庫，不會為了寫狀態再推送一次。
         if: always()
@@ -129,11 +148,31 @@ jobs:
           retention-days: 90
           if-no-files-found: warn
 
+  deploy:
+    # 2026/12/25 新增：只有建置工作「整個成功」（建置前測試、建置、建置後檢查、瀏覽器驗收、推送前核對、推送都通過）才會發布。
+    # 任何一關 FAIL／SKIP／BLOCKED／漏跑／程式中斷 → 建置工作失敗 → 這個工作不會執行 → 正式站維持上一版。
+    # 前提：Settings → Pages 的發布來源改成「GitHub Actions」，並設定 repo 變數 PAGES_DEPLOY_MODE=actions（見交付說明「待套用設定」）。
+    # 還沒改設定之前這個工作會被跳過，正式站仍由 GitHub 直接從 main 分支發布（沒有發布前阻擋）。
+    needs: backfill
+    if: needs.backfill.result == 'success' && vars.PAGES_DEPLOY_MODE == 'actions'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 發布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
   live-verify:
     # 2026/12/22 新增：推送成功後到正式網域唯讀複驗（等 Pages 發布，逐檔比對版本，再檢查 HTTP、頁面特徵、FAQ、JSON-LD 與瀏覽器必要互動）。
     # 這一步發生在發布之後，所以失敗只能告警、保存證據、開 issue 並附回復步驟，不會（也不能）擋下已經上線的版本，也不會自動回滾。
-    needs: backfill
-    if: needs.backfill.outputs.pushed == 'true'
+    # 發布來源是 GitHub Actions 時，等 deploy 成功後複驗；還沒改設定時，沿用「有推送才複驗」
+    needs: [backfill, deploy]
+    if: always() && needs.backfill.result == 'success' && (needs.deploy.result == 'success' || (vars.PAGES_DEPLOY_MODE != 'actions' && needs.backfill.outputs.pushed == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -156,7 +195,7 @@ jobs:
 
       - name: 到正式網域複驗（有上限重試，避開 CDN 舊快取）
         env:
-          DEPLOY_SHA: ${{ needs.backfill.outputs.sha }}
+          DEPLOY_SHA: ${{ needs.backfill.outputs.deploysha }}
           OPEN_ISSUE: "1"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/verify-live.mjs --attempts 12 --wait 30
