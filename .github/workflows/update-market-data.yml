@@ -9,7 +9,13 @@ on:
     # 備援：若上面那次下載失敗，隔天早上 7:00 再自動跑一次。
     # 資料沒變動就不會提交，不會產生多餘的紀錄。
     - cron: "0 23 2,12,22 * *"
-  workflow_dispatch: {} # 也可以手動在 GitHub 網頁上按「Run workflow」立即執行一次
+  workflow_dispatch: # 也可以手動在 GitHub 網頁上按「Run workflow」立即執行一次
+    inputs:
+      republish:
+        description: "人工重新發布：即使這次沒有內容變更，也把目前 main 已通過驗收的內容重新部署到正式站（首次發布或正式站需要恢復時才勾選）"
+        required: false
+        default: false
+        type: boolean
 
 # 四支會重建全站的 workflow 共用同一個併發群組。
 # 2026/12/17 踩過一次：使用者先上傳 scripts、20 秒後再匯入文章，
@@ -31,6 +37,7 @@ jobs:
       pushed: ${{ steps.push.outcome == 'success' }}
       sha: ${{ steps.push.outputs.sha }}
       deploysha: ${{ steps.head.outputs.sha }}
+      publish: ${{ steps.publish.outputs.publish }}
     env:
       # 這個流程會提交、發布的全部路徑（推送前核對與提交共用同一份，避免兩邊不一致）
       PUBLISH_PATHS: "data/market-data.json data/community-deals.json data/area-deals index.html 404.html about notes videos tools communities areas developers schools faq deals buyer-intake sitemap.xml robots.txt llms.txt assets/tailwind.css config/page-state.json config/deploy-history.jsonl"
@@ -121,6 +128,17 @@ jobs:
           bash scripts/git-push-retry.sh "更新行情與社區資料 $(date +'%Y-%m-%d %H:%M')" $PUBLISH_PATHS
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: 決定是否發布（只有推送了新內容、版本庫與正式站上次發布不同，或人工要求重新發布時才發布）
+        # 2026/12/25e：無內容變更且正式站已是同一份內容 → 不準備發布成品、不部署，只留執行紀錄。
+        # 判斷依據寫在 reports/ci/publish.json 與執行摘要：比對正式站 config/deploy-state.json 記錄的上次發布指紋。
+        id: publish
+        env:
+          PUSH_OUTCOME: ${{ steps.push.outcome }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPUBLISH: ${{ inputs.republish }}
+          PAGES_DEPLOY_MODE: ${{ vars.PAGES_DEPLOY_MODE }}
+        run: node scripts/ci-gate.mjs decide-publish
+
       - name: 記下這次要發布的版本
         # 有推送就是推送後的 commit；無內容變更就是目前的 main（內容與驗收版本相同）
         id: head
@@ -129,11 +147,11 @@ jobs:
       - name: 準備 Pages 發布成品（只有發布來源改成 GitHub Actions 後才執行）
         # 2026/12/25 使用者 12/25 指令第二項：正式發布只用「通過全部建置防護」的這一份成品。
         # 複製後重算核心頁面指紋，必須等於驗收時的指紋，不同就停止。repo 變數 PAGES_DEPLOY_MODE=actions 才會執行。
-        if: vars.PAGES_DEPLOY_MODE == 'actions'
+        if: vars.PAGES_DEPLOY_MODE == 'actions' && steps.publish.outputs.publish == 'true'
         run: node scripts/stage-pages.mjs _site
 
       - name: 上傳 Pages 發布成品
-        if: vars.PAGES_DEPLOY_MODE == 'actions'
+        if: vars.PAGES_DEPLOY_MODE == 'actions' && steps.publish.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site/
@@ -162,7 +180,8 @@ jobs:
     # 前提：Settings → Pages 的發布來源改成「GitHub Actions」，並設定 repo 變數 PAGES_DEPLOY_MODE=actions（見交付說明「待套用設定」）。
     # 還沒改設定之前這個工作會被跳過，正式站仍由 GitHub 直接從 main 分支發布（沒有發布前阻擋）。
     needs: update-data
-    if: needs.update-data.result == 'success' && vars.PAGES_DEPLOY_MODE == 'actions'
+    # 2026/12/25e：建置成功還不夠，必須「決定是否發布」判定要發布（publish=true）才部署；無內容變更不重新部署。
+    if: needs.update-data.result == 'success' && needs.update-data.outputs.publish == 'true' && vars.PAGES_DEPLOY_MODE == 'actions'
     runs-on: ubuntu-latest
     permissions:
       pages: write
