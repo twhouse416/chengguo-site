@@ -1,26 +1,26 @@
 {
  "_說明": "每一頁的內容指紋與真正的最後變動日，給 sitemap 的 lastmod 用。由 scripts/lib/page-dates.js 自動維護，不要手改。",
- "generated": "2026-12-25",
+ "generated": "2026-12-26",
  "pages": {
   "about/index.html": {
    "fingerprint": "ea39319e378f9c49",
    "lastmod": "2026-12-22"
   },
   "areas/art-museum/index.html": {
-   "fingerprint": "4398a645a0d8c76c",
-   "lastmod": "2026-12-25"
+   "fingerprint": "cd0de369aa8378e7",
+   "lastmod": "2026-12-26"
   },
   "areas/index.html": {
    "fingerprint": "6d2f838a35651177",
    "lastmod": "2026-12-22"
   },
   "areas/nong16/index.html": {
-   "fingerprint": "35a9bfc85abb7565",
-   "lastmod": "2026-12-25"
+   "fingerprint": "bd76fe04fd1e69f3",
+   "lastmod": "2026-12-26"
   },
   "areas/ruifeng-arena/index.html": {
-   "fingerprint": "4c45b6e73144b514",
-   "lastmod": "2026-12-25"
+   "fingerprint": "dd3f487f97d9e187",
+   "lastmod": "2026-12-26"
   },
   "areas/trend/index.html": {
    "fingerprint": "6b30b676db760641",
@@ -315,8 +315,8 @@
    "lastmod": "2026-12-22"
   },
   "communities/index.html": {
-   "fingerprint": "2ccc7d0c15b7bc00",
-   "lastmod": "2026-12-25"
+   "fingerprint": "795a2213693da050",
+   "lastmod": "2026-12-26"
   },
   "communities/jiaan-pushi.html": {
    "fingerprint": "eaee8987fb899569",
@@ -603,8 +603,8 @@
    "lastmod": "2026-12-22"
   },
   "communities/meishu-mingjia.html": {
-   "fingerprint": "cc31bf40722aa5d0",
-   "lastmod": "2026-12-17"
+   "fingerprint": "744d9631a4c50921",
+   "lastmod": "2026-12-26"
   },
   "communities/meishu-senlin.html": {
    "fingerprint": "99311def09515a78",
@@ -1387,8 +1387,8 @@
    "lastmod": "2026-12-22"
   },
   "schools/zhongshan-es/index.html": {
-   "fingerprint": "c17b06d5f6c63137",
-   "lastmod": "2026-12-24"
+   "fingerprint": "372ec989fc8bac7b",
+   "lastmod": "2026-12-26"
   },
   "schools/zuoying-js/index.html": {
    "fingerprint": "88aa756f7111eea9",
