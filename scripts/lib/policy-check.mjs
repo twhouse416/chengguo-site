@@ -57,32 +57,86 @@ export function loadPolicy(root) {
 }
 
 /* 回傳逐題逐來源的結果；getHtml(page) 讓靜態檢查（讀檔）與瀏覽器檢查（渲染後的 DOM）共用同一套規則 */
+/* ── 否定作用範圍判定（2026/12/25d 重寫）──────────────────────────────
+   不再只看「條件前面有沒有否定詞」，而是依句子結構判斷否定詞作用在哪一段：
+   1. 先把答案切成「句」（。；？！），每一句再依「子句邊界」切開：逗號、冒號，以及轉折詞（但、但是、然而、不過、而是、卻、
+      仍須／仍需／仍要／仍應／仍得）。
+   2. 條件之前：只有「同一個子句裡、位於條件之前或條件之中」的否定詞，才算否定這個條件。
+      例：「申請人不必先找房仲確認，但一般申請人仍須確認……均無自有住宅」→「不必」在前一個子句、而且有「但」轉折，不影響。
+      例：「一般申請人無須確認……均無自有住宅」→ 同一子句、在條件之前，條件被否定。
+   3. 條件之後（同一句的後續子句）：
+      ・回指＋否定必要性（這／此／上述／前述／以上／該……並非／不是……必要／條件／資格）→ 自相矛盾，條件不成立。
+        例：「……均無自有住宅，這並非必要條件」。
+      ・否定詞明確作用在別的對象（另外、其他、已成年子女、父母、房仲、代書、車位、訂金……）→ 合法說明，不影響。
+        例：「……均無自有住宅，不必另外確認已成年子女名下房產」。
+      ・其他「否定詞＋確認／查核／條件／資格／必要」而對象不明 → 不判定通過，列為「需人工確認」並附片段（仍算未通過）。
+   4. 整個答案的相反敘述（forbidden，含另一句寫「上述無房條件不是申請資格」）：命中即失敗；
+      但同一句裡同時有明確反駁用語（錯誤、不正確、有誤、誤解、迷思、謠言、不實……）時，視為反駁錯誤說法，不算矛盾。
+   支援範圍：上述句型。檢查器不是通用的中文理解系統；無法歸類的否定一律列「需人工確認」，不會當成通過。
+   ───────────────────────────────────────────────────────────────── */
+const BOUNDARY = /[，,：:]|但是|但|然而|不過|而是|卻|仍(?=須|需|要|應|得)/gu;
+const lastBoundary = s => { let i = -1; for (const m of s.matchAll(BOUNDARY)) i = m.index + m[0].length; return i; };
+const clausesOf = s => s.split(/[，,：:]|(?=但是|但|然而|不過|而是|卻)/u).map(x => x.trim()).filter(Boolean);
+
 export async function checkPolicy(policy, getHtml) {
   const results = [];
-  /* 條件兩種寫法：
-     pattern  ＝ 答案裡要出現的一段文字（正規表示式）
-     sentence ＝ 2026/12/25 起：答案裡至少要有「一句」同時符合全部 must、且不含任何 mustNot。
-                 用來檢查完整意思（例如「本人、配偶及未成年子女……均無自有住宅」必須在同一句，
-                 不能把「均有」當成「均無」，也不能拿離婚者那一句來替一般申請人過關）。 */
   const sentencesOf = t => t.split(/(?<=[。；？！])/u).map(x => x.trim()).filter(Boolean);
-  /* 否定作用範圍（2026/12/25c）：「一般申請人無須確認……均無自有住宅」裡，必要條件前面的「無須確認」把整個條件否定了，
-     不能因為後面還看得到親屬名稱與「均無自有住宅」就放行。做法：找到條件在句子裡的位置，看同一句裡「從句首到條件結尾」
-     有沒有否定詞；有 → 這一次出現不算數。否定詞在條件之後（另外說明別的事不必確認）或在別句，都不影響。 */
-  const NEG = policy.negators?.pattern ? new RegExp(policy.negators.pattern, "u") : null;
-  const notNegated = (snt, re) => {
-    const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
-    for (const m of snt.matchAll(g)) if (!NEG || !NEG.test(snt.slice(0, m.index + m[0].length))) return true;
-    return false;
-  };
-  const C = Object.fromEntries(Object.entries(policy.conditions).map(([k, v]) => {
-    if (v.sentence) {
-      const must = v.sentence.must.map(x => new RegExp(x, "u")), not = (v.sentence.mustNot || []).map(x => new RegExp(x, "u"));
-      return [k, { ...v, re: { test: t => sentencesOf(t).some(snt => must.every(r => notNegated(snt, r)) && !not.some(r => r.test(snt))) } }];
+  const S = policy.scope || {};
+  const NEG = new RegExp(policy.negators?.pattern || "(?!)", "u");
+  const ANA = new RegExp(S.anaphoricNegation || "(?!)", "u");
+  const OTHER = new RegExp(S.otherObject || "(?!)", "u");
+  const NECESS = new RegExp(S.necessityWords || "(?!)", "u");
+  const REFUTE = new RegExp(S.refutation || "(?!)", "u");
+
+  /* 一個條件在一句裡的某一次出現：回傳 ok／negated／contradicted／review 與片段 */
+  const judge = (snt, m) => {
+    const pre = snt.slice(0, m.index);
+    const clauseStart = Math.max(0, lastBoundary(pre));
+    const own = snt.slice(clauseStart, m.index + m[0].length);
+    const negHit = own.match(NEG);
+    if (negHit) return { state: "negated", frag: own, why: `「${negHit[0]}」在同一子句、位於條件之前或之中` };
+    for (const c of clausesOf(snt.slice(m.index + m[0].length))) {
+      if (ANA.test(c)) return { state: "contradicted", frag: c, why: "條件之後回指並否定其必要性" };
+      const n = c.match(NEG);
+      if (n && !OTHER.test(c) && NECESS.test(c)) return { state: "review", frag: c, why: `條件之後有「${n[0]}」，無法判定作用對象` };
     }
-    const re = new RegExp(v.pattern, "u");
-    return [k, { ...v, re: { test: t => sentencesOf(t).some(snt => notNegated(snt, re)) } }];
+    return { state: "ok" };
+  };
+  const scan = (snt, re) => {
+    const g = new RegExp(re.source, "gu"); const notes = [];
+    for (const m of snt.matchAll(g)) { const j = judge(snt, m); if (j.state === "ok") return { ok: true }; notes.push(j); }
+    return { ok: false, notes };
+  };
+  /* 條件：pattern（任一句出現且未被否定）或 sentence（同一句裡全部 must 都成立且未被否定，且不含 mustNot） */
+  const C = Object.fromEntries(Object.entries(policy.conditions).map(([k, v]) => {
+    const test = t => {
+      const notes = [];
+      for (const snt of sentencesOf(t)) {
+        if (v.sentence) {
+          if ((v.sentence.mustNot || []).some(x => new RegExp(x, "u").test(snt))) continue;
+          const rs = v.sentence.must.map(x => scan(snt, new RegExp(x, "u")));
+          if (rs.every(r => r.ok)) return { ok: true };
+          rs.forEach(r => r.notes && notes.push(...r.notes));
+        } else {
+          const r = scan(snt, new RegExp(v.pattern, "u"));
+          if (r.ok) return { ok: true };
+          notes.push(...r.notes);
+        }
+      }
+      return { ok: false, notes };
+    };
+    return [k, { ...v, test }];
   }));
   const F = policy.forbidden.map(f => ({ ...f, re: new RegExp(f.pattern, "u") }));
+  const forbiddenHits = t => {
+    const bad = [], refuted = [];
+    for (const snt of sentencesOf(t)) for (const f of F) {
+      const m = snt.match(f.re); if (!m) continue;
+      (REFUTE.test(snt) ? refuted : bad).push({ desc: f.desc, frag: snt.slice(0, 80) });
+    }
+    return { bad, refuted };
+  };
+
   const cache = {};
   for (const t of policy.targets) {
     const html = cache[t.page] ??= await getHtml(t.page);
@@ -92,17 +146,25 @@ export async function checkPolicy(policy, getHtml) {
     for (const [kind, label, fn] of kinds) {
       const id = `CT14-${t.id}-${kind}`;
       t.question ??= `（正文）${t.section}`;
-      if (html == null) { results.push({ id, page: t.page, question: t.question, kind: label, pass: false, detail: "頁面不存在" }); continue; }
+      /* 2026/12/25e：失敗分成兩類分開報告——頁面定位失敗（找不到頁面／題目、題目重複）與內容不符合政策 */
+      if (html == null) { results.push({ id, page: t.page, question: t.question, kind: label, pass: false, category: "LOCATE", detail: `【頁面定位失敗】錯誤來源：${label}；頁面不存在` }); continue; }
       const a = fn(html);
-      if (a.error) { results.push({ id, page: t.page, question: t.question, kind: label, pass: false, detail: a.error }); continue; }
-      const missing = t.require.filter(k => !C[k]?.re.test(a.text));
-      const bad = F.filter(f => f.re.test(a.text)).map(f => f.desc);
-      results.push({ id, page: t.page, question: t.question, kind: label, pass: !missing.length && !bad.length,
-        detail: missing.length || bad.length
-          ? [`錯誤來源：${label}`, missing.length ? `缺少條件：${missing.map(k => `${k}（${C[k]?.desc || "條件表沒有這個代號"}）`).join("、")}` : "", bad.length ? `出現禁止寫法：${bad.join("、")}` : "",
-             `答案開頭：「${a.text.slice(0, 60)}…」`].filter(Boolean).join("；")
-          : `符合 ${t.require.join("、")}`,
-        answer: a.text });
+      if (a.error) { results.push({ id, page: t.page, question: t.question, kind: label, pass: false, category: "LOCATE", detail: `【頁面定位失敗】錯誤來源：${label}；${a.error}` }); continue; }
+      const evals = t.require.map(k => [k, C[k] ? C[k].test(a.text) : { ok: false, notes: [] }]);
+      const missing = evals.filter(([, r]) => !r.ok);
+      const review = missing.flatMap(([k, r]) => (r.notes || []).filter(n => n.state === "review").map(n => ({ k, ...n })));
+      const negated = missing.flatMap(([k, r]) => (r.notes || []).filter(n => n.state !== "review").map(n => ({ k, ...n })));
+      const { bad, refuted } = forbiddenHits(a.text);
+      const pass = !missing.length && !bad.length;
+      const detail = pass
+        ? `符合 ${t.require.join("、")}${refuted.length ? `（另有 ${refuted.length} 處反駁錯誤說法，已辨識為反駁：「${refuted[0].frag}」）` : ""}`
+        : [`【內容不符合政策】錯誤來源：${label}`,
+           missing.length ? `缺少條件：${missing.map(([k]) => `${k}（${C[k]?.desc || "條件表沒有這個代號"}）`).join("、")}` : "",
+           negated.length ? `命中片段：${negated.slice(0, 3).map(n => `${n.k}「${n.frag}」→${n.why}`).join("；")}` : "",
+           review.length ? `需人工確認：${review.slice(0, 3).map(n => `${n.k}「${n.frag}」→${n.why}`).join("；")}` : "",
+           bad.length ? `出現禁止寫法：${bad.map(b => `${b.desc}「${b.frag}」`).join("、")}` : "",
+           `答案開頭：「${a.text.slice(0, 60)}…」`].filter(Boolean).join("；");
+      results.push({ id, page: t.page, question: t.question, kind: label, pass, category: pass ? null : "CONTENT", needsReview: !pass && review.length > 0, detail, answer: a.text });
     }
   }
   return results;

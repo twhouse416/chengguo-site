@@ -8,6 +8,7 @@
  * 複製規則比照現在 GitHub Pages（從 main 分支發布、經過 Jekyll）會公開的檔案：
  *   排除 .git、node_modules、reports、_site 本身，以及名稱以「.」「_」「#」開頭或「~」結尾的檔案與資料夾（Jekyll 預設不發布）。
  * 複製完會重算核心頁面的成品指紋，必須等於本次「待推送」核對過的指紋，不同就失敗、不發布。
+ * 2026/12/25e：核對通過後在成品加上 config/deploy-state.json（只在發布成品，不進版本庫），供下一次判斷正式站是否已是同一份內容。
  * 用法：node scripts/stage-pages.mjs [輸出資料夾，預設 _site]
  */
 import { mkdirSync, rmSync, readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
@@ -45,3 +46,16 @@ const msg = ok ? `發布成品已準備：${files} 個檔案，核心頁面指�
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## 發布成品\n\n${ok ? "✅" : "❌"} ${msg}\n\n`);
 console.log(msg);
 if (!ok) { console.log(`::error title=發布成品::${msg}`); process.exit(1); }
+
+/* 2026/12/25e：核對通過後，在發布成品（不是版本庫）裡加一個狀態檔 config/deploy-state.json，記下這次部署的內容指紋。
+   下一次建置的「決定是否發布」讀正式站上的這個檔：版本庫內容和它相同 → 無內容變更、不重新部署。
+   這個檔只存在於發布成品，不提交、不推送；內容只有指紋與執行編號，沒有個人資料。 */
+let headSha = ""; try { headSha = execSync("git rev-parse HEAD", { cwd: ROOT }).toString().trim(); } catch { /* 留空 */ }
+const E = process.env;
+const state = { schema: 1, kind: "deploy-state", note: "由建置流程在部署時產生；用來判斷下一次建置是否有需要發布的內容差異",
+  time: new Date().toISOString(), workflow: E.GITHUB_WORKFLOW || "本機", runId: E.GITHUB_RUN_ID || "", runAttempt: E.GITHUB_RUN_ATTEMPT || "",
+  sourceSha: headSha, publishFingerprint: stagedAll.fingerprint, publishCount: stagedAll.count, coreFingerprint: staged.fingerprint };
+mkdirSync(path.join(OUTDIR, "config"), { recursive: true });
+writeFileSync(path.join(OUTDIR, "config", "deploy-state.json"), JSON.stringify(state, null, 2) + "\n");
+writeFileSync("reports/ci/stage-pages.json", JSON.stringify({ ...rec, deployState: state }, null, 2));
+console.log(`已在發布成品加入 config/deploy-state.json（指紋 ${stagedAll.fingerprint}，${stagedAll.count} 檔）`);

@@ -30,7 +30,7 @@ const SKIP_DIRS = /^(node_modules|\.git|\.github|admin|assets|data|scripts|confi
 const CRITICAL_IDS = new Set(["SITE-ld", "SITE-faq", "SITE-assets", "SITE-keypages", "SITE-calcembed", "SITE-toolshub", "SITE-webapp",
   ...Array.from({ length: 17 }, (_, i) => `OLD${String(i + 1).padStart(2, "0")}`)]);
 /* 2026/12/22：新青安政策答案（CT14-xx）與核心入口必要連結（LINK-CORE-xx）一律是重大錯誤 */
-const CRITICAL = { has: id => CRITICAL_IDS.has(id) || /^CT14-\d+-(VIS|LD)$/.test(id) || /^LINK-(CORE|FAQ)-/.test(id) || /^(CT14|LINK)-MUT-/.test(id) || /^CT14-NEG-/.test(id) };
+const CRITICAL = { has: id => CRITICAL_IDS.has(id) || /^CT14-\d+-(VIS|LD)$/.test(id) || /^LINK-(CORE|FAQ)-/.test(id) || /^(CT14|LINK)-MUT-/.test(id) || /^CT14-(NEG|SC|FIX|LOC|INT)-/.test(id) };
 
 export async function runSiteChecksAsync() {
   const out = runSiteChecks();
@@ -53,7 +53,7 @@ export async function runSiteChecksAsync() {
 
   /* CT14（2026/12/22）：依「網址＋題目」鎖定答案，畫面與 JSON-LD 分開用政策條件表核對 */
   const pol = await checkPolicy(loadPolicy(ROOT), pg => existsSync(path.join(ROOT, pg)) ? readFileSync(path.join(ROOT, pg), "utf-8") : null);
-  for (const r of pol) out.results.push({ ...mk(r.id, "文章及FAQ", r.page, `「${r.question}」${r.kind}符合政策條件表`, r.detail, r.pass), input: `${r.page}｜${r.question}｜${r.kind}` });
+  for (const r of pol) out.results.push({ ...mk(r.id, "文章及FAQ", r.page, `「${r.question}」${r.kind}符合政策條件表`, r.detail, r.pass), input: `${r.page}｜${r.question}｜${r.kind}`, ...(r.category ? { category: r.category } : {}) });
 
   out.results.push(...coreLinkChecks());
   /* 檢查程式自我驗證（2026/12/25）：在記憶體裡把頁面改錯，確認上面兩種檢查真的會擋 */
