@@ -105,6 +105,16 @@ jobs:
         id: record
         run: node scripts/ci-gate.mjs record pending -- $PUBLISH_PATHS
 
+      - name: 推送前檢查人工發布參數（無效的手動模式、確認網域錯誤、首次發布但正式站已有發布紀錄 → 推送前就停止）
+        # 2026/12/26c：人工模式的資格與內容有沒有變更分開判定，能判定無效的就不推送、不產生外部變更。
+        id: modecheck
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUBLISH_MODE: ${{ inputs.publish_mode }}
+          CONFIRM_SITE: ${{ inputs.confirm_site }}
+          PAGES_DEPLOY_MODE: ${{ vars.PAGES_DEPLOY_MODE }}
+        run: node scripts/ci-gate.mjs check-mode
+
       - name: 有變動就提交
         # ⚠️ PUBLISH_PATHS（本檔上方 env）就是會被提交的全部內容。
         #    build-site.js 新增一個頂層目錄時，一定要同步加進去，否則頁面會產生但永遠不會上線（faq/ 就踩過一次）。
