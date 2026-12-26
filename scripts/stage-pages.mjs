@@ -33,6 +33,8 @@ const E = process.env;
     : dec.publish !== true ? `發布決定不是「發布」（${dec.result}）`
     : !PUBLISH_CODES.includes(dec.result) ? `發布決定的結果代碼不屬於可發布種類（${dec.result}）`
     : dec.runKey !== runKey ? `發布決定來自別次執行（${dec.runKey}／這次 ${runKey}）`
+    /* 2026/12/26c：結果代碼必須與所選模式一致（first-publish 只能是 manual-first-publish、restore 只能是 manual-restore、一般模式不能是人工代碼） */
+    : ({ "first-publish": ["manual-first-publish"], restore: ["manual-restore"], normal: ["pushed", "repo-differs-from-live", "same-on-remote-deploy"] }[dec.mode || "normal"] || []).includes(dec.result) === false ? `發布決定的結果代碼（${dec.result}）與發布模式（${dec.mode}）不一致`
     : !pend || dec.current?.fingerprint !== pend.publishFingerprint || dec.current?.count !== pend.publishCount ? "發布決定比對的指紋與待推送核對的不同"
     : "";
   if (why) {

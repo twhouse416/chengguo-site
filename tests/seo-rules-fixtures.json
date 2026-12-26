@@ -1,0 +1,529 @@
+{
+ "version": "2026-12-26c",
+ "_說明": "SEO／GEO 等效寫法素材。預期值依 Google robots.txt 規範（https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec）與 robots meta／X-Robots-Tag 規範（https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag）手寫，不由程式結果回填。robots：每一項檢查寫明爬蟲、路徑、應允許或封鎖。索引：寫明應判定為不收錄的對象（blocking）與只列提醒的對象（notes）。",
+ "robots": [
+  {
+   "id": "SEO-EQ-R01",
+   "desc": "全站封鎖 Disallow: /",
+   "robots": "User-agent: *\nDisallow: /\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": false
+    },
+    {
+     "crawler": "OAI-SearchBot",
+     "path": "/",
+     "allowed": false
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R02",
+   "desc": "萬用封鎖 Disallow: /*（回報重現）",
+   "robots": "User-agent: *\nDisallow: /*\nSitemap: https://k7.com.tw/sitemap.xml\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": false
+    },
+    {
+     "crawler": "Bingbot",
+     "path": "/notes/qingan-3-0-thresholds.html",
+     "allowed": false
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/",
+     "allowed": false
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R03",
+   "desc": "目錄封鎖 /notes/，其他路徑照常",
+   "robots": "User-agent: *\nDisallow: /notes/\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/notes/qingan-3-0-thresholds.html",
+     "allowed": false
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": true
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/notes",
+     "allowed": true
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R04",
+   "desc": "萬用字元 /notes/*",
+   "robots": "User-agent: *\nDisallow: /notes/*\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/notes/a.html",
+     "allowed": false
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/notes",
+     "allowed": true
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R05",
+   "desc": "結尾 $：只封 .html 結尾",
+   "robots": "User-agent: *\nDisallow: /*.html$\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/notes/a.html",
+     "allowed": false
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/notes/a.html?x=1",
+     "allowed": true
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": true
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R06",
+   "desc": "結尾 $：只封 /faq/ 本身",
+   "robots": "User-agent: *\nDisallow: /faq/$\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": false
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/index.html",
+     "allowed": true
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R07",
+   "desc": "更具體的 Allow 例外勝出",
+   "robots": "User-agent: *\nDisallow: /notes/\nAllow: /notes/qingan\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/notes/qingan-3-0-thresholds.html",
+     "allowed": true
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/notes/other.html",
+     "allowed": false
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R08",
+   "desc": "同長度 Allow 與 Disallow：Allow 勝出",
+   "robots": "User-agent: *\nDisallow: /faq/\nAllow: /faq/\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": true
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R09",
+   "desc": "全站封鎖但首頁 Allow: /$",
+   "robots": "User-agent: *\nDisallow: /\nAllow: /$\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/",
+     "allowed": true
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": false
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R10",
+   "desc": "指定爬蟲群組優先，不混用 * 群組",
+   "robots": "User-agent: *\nDisallow: /\n\nUser-agent: Googlebot\nAllow: /\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": true
+    },
+    {
+     "crawler": "Bingbot",
+     "path": "/faq/",
+     "allowed": false
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R11",
+   "desc": "AI 搜尋爬蟲自己的群組封鎖 /faq/",
+   "robots": "User-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nDisallow: /faq/\n",
+   "checks": [
+    {
+     "crawler": "OAI-SearchBot",
+     "path": "/faq/",
+     "allowed": false
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": true
+    },
+    {
+     "crawler": "ChatGPT-User",
+     "path": "/faq/",
+     "allowed": true
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R12",
+   "desc": "爬蟲名稱大小寫不分、路徑大小寫有分",
+   "robots": "user-agent: GOOGLEBOT\ndisallow: /FAQ/\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": true
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/FAQ/",
+     "allowed": false
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R13",
+   "desc": "一個群組多個爬蟲",
+   "robots": "User-agent: Bingbot\nUser-agent: Googlebot\nDisallow: /notes/\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/notes/a.html",
+     "allowed": false
+    },
+    {
+     "crawler": "Bingbot",
+     "path": "/notes/a.html",
+     "allowed": false
+    },
+    {
+     "crawler": "PerplexityBot",
+     "path": "/notes/a.html",
+     "allowed": true
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R14",
+   "desc": "同一爬蟲出現在兩個群組，規則合併",
+   "robots": "User-agent: Googlebot\nDisallow: /a/\n\nUser-agent: Googlebot\nDisallow: /notes/\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/notes/a.html",
+     "allowed": false
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": true
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R15",
+   "desc": "只封鎖訓練代號 Google-Extended，不影響 Googlebot",
+   "robots": "User-agent: *\nAllow: /\n\nUser-agent: Google-Extended\nDisallow: /\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": true
+    },
+    {
+     "crawler": "Bingbot",
+     "path": "/faq/",
+     "allowed": true
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R16",
+   "desc": "空白 Disallow 不算規則",
+   "robots": "User-agent: *\nDisallow:\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": true
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R17",
+   "desc": "註解與多餘空白",
+   "robots": "User-agent: *   # 全部\nDisallow:    /faq/    # 註解\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": false
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R18",
+   "desc": "中間的萬用字元",
+   "robots": "User-agent: *\nDisallow: /no*s/\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/notes/a.html",
+     "allowed": false
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": true
+    }
+   ]
+  },
+  {
+   "id": "SEO-EQ-R19",
+   "desc": "合法的後台封鎖（控制組）",
+   "robots": "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /data/\n",
+   "checks": [
+    {
+     "crawler": "Googlebot",
+     "path": "/admin/index.html",
+     "allowed": false
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/faq/",
+     "allowed": true
+    },
+    {
+     "crawler": "Googlebot",
+     "path": "/notes/a.html",
+     "allowed": true
+    }
+   ]
+  }
+ ],
+ "index": [
+  {
+   "id": "SEO-EQ-I01",
+   "desc": "一般 robots noindex",
+   "head": "<meta name=\"robots\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I02",
+   "desc": "Googlebot 專用 noindex（回報重現）",
+   "head": "<meta name=\"googlebot\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "Googlebot"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I03",
+   "desc": "屬性順序對調、單引號、大小寫",
+   "head": "<META CONTENT='NoIndex, Follow' NAME='GoogleBot'>",
+   "headers": null,
+   "blocking": [
+    "Googlebot"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I04",
+   "desc": "沒有引號",
+   "head": "<meta name=robots content=noindex>",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I05",
+   "desc": "多個 meta：一般可收錄、Googlebot noindex",
+   "head": "<meta name=\"robots\" content=\"index, follow\"><meta name=\"googlebot\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "Googlebot"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I06",
+   "desc": "none 等於 noindex",
+   "head": "<meta name=\"robots\" content=\"none\">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I07",
+   "desc": "衝突指令 index 與 noindex：採限制較多",
+   "head": "<meta name=\"robots\" content=\"index, noindex\">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I08",
+   "desc": "Bingbot 專用 noindex",
+   "head": "<meta name=\"bingbot\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "Bingbot"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I09",
+   "desc": "googlebot-news 只影響 Google 新聞（提醒、不擋）",
+   "head": "<meta name=\"googlebot-news\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [],
+   "notes": [
+    "Googlebot-News（只影響 Google 新聞）"
+   ]
+  },
+  {
+   "id": "SEO-EQ-I10",
+   "desc": "控制組：index, follow",
+   "head": "<meta name=\"robots\" content=\"index, follow\">",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I11",
+   "desc": "控制組：max-snippet 等允許指令",
+   "head": "<meta name=\"robots\" content=\"max-snippet:-1, max-image-preview:large\">",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I12",
+   "desc": "控制組：nosnippet 不是不收錄",
+   "head": "<meta name=\"robots\" content=\"nosnippet\">",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I13",
+   "desc": "前後空白與大寫",
+   "head": "<meta name=\"robots\" content=\" NOINDEX \">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I14",
+   "desc": "X-Robots-Tag 一般 noindex",
+   "head": "",
+   "headers": {
+    "X-Robots-Tag": "noindex"
+   },
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I15",
+   "desc": "X-Robots-Tag 指定 Googlebot",
+   "head": "",
+   "headers": {
+    "x-robots-tag": "googlebot: noindex, nofollow"
+   },
+   "blocking": [
+    "Googlebot"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I16",
+   "desc": "X-Robots-Tag 多個標頭，其中一個指定其他爬蟲",
+   "head": "",
+   "headers": {
+    "X-Robots-Tag": [
+     "otherbot: noindex",
+     "unavailable_after: 2027-12-31"
+    ]
+   },
+   "blocking": [],
+   "notes": [
+    "otherbot"
+   ]
+  },
+  {
+   "id": "SEO-EQ-I17",
+   "desc": "X-Robots-Tag none",
+   "head": "",
+   "headers": {
+    "X-ROBOTS-TAG": "none"
+   },
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I18",
+   "desc": "控制組：沒有任何索引指令",
+   "head": "<meta name=\"description\" content=\"x\">",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  }
+ ]
+}

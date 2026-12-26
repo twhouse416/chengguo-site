@@ -258,10 +258,12 @@ if (PHASE === "record") {
     const pending = readJson("pending.json");
     const pushRec = readJson("push.json");     // git-push-retry.sh 寫的推送結果
     const pub = readJson("publish.json");      // decide-publish 寫的發布決定
+    const modeRec = readJson("mode.json");     // 2026/12/26c：推送前人工參數檢查
     const firstBad = gates.find(g => !reports[g] || !reports[g].ok);
     let result, status, ok = true, publishing = false;
     if (job === "cancelled" || push === "cancelled") { result = "cancelled"; status = "取消：未完成，未推送、未部署"; ok = false; }
     else if (firstBad) { result = "gate-failed"; status = `失敗：${TITLE[firstBad]}${reports[firstBad] ? "未通過" : "沒有完成"}，未推送、未部署`; ok = false; }
+    else if (modeRec && !modeRec.ok) { result = modeRec.result; status = `受阻（推送前）：人工發布參數不成立（${modeRec.reason}），未推送、未部署`; ok = false; }
     else if (!pending || !pending.ok) { result = pending?.resultCode || "precheck-failed"; status = `${pending?.status || "失敗：推送前核對沒有完成"}，未推送、未部署`; ok = false; }
     else if (pending.status === "無內容變更" || pushRec?.result === "same-on-remote") {
       if (!pub) { result = "decide-missing"; status = "失敗：沒有完成「決定是否發布」，未推送、未部署"; ok = false; }
@@ -269,18 +271,26 @@ if (PHASE === "record") {
     }
     else if (pushRec?.result === "superseded") { result = "superseded"; status = `有內容差異，但遠端已有較新來源：未推送、未部署，舊產物與報告作廢，需以最新來源重跑（${pushRec.note}）`; ok = false; }
     else if (pushRec?.result === "exhausted" || push === "failure") { result = "push-failed"; status = "有內容差異，但推送失敗：未推送、未部署（正式網站維持上一版）"; ok = false; }
-    else if (push === "success") { result = "pushed"; publishing = !!pub?.publish && job === "success";
-      status = publishing ? "已推送新內容；已準備發布成品，交由 deploy 工作部署" : job !== "success" ? "已推送新內容；但發布成品準備失敗或建置工作沒有成功結束：未部署（正式站維持上一版）" : `已推送新內容；未部署（${pub?.reason || "發布判定未執行"}）`;
-      if (job !== "success") ok = false; }
+    else if (push === "success") {
+      /* 2026/12/26c：已推送時，結果代碼與狀態以「決定是否發布」的實際判定為準（例如 manual-first-publish、manual-restore、受阻），不一律寫成 pushed */
+      if (!pub) { result = "decide-missing"; status = "已推送新內容；但沒有完成「決定是否發布」：未部署（正式站維持上一版）"; ok = false; }
+      else {
+        result = pub.result; publishing = !!pub.publish && job === "success";
+        status = pub.blocked ? `已推送新內容；${pub.status}` : publishing ? `已推送新內容；已準備發布成品，交由 deploy 工作部署（${pub.result}）`
+          : job !== "success" ? "已推送新內容；但發布成品準備失敗或建置工作沒有成功結束：未部署（正式站維持上一版）" : `已推送新內容；未部署（${pub.reason}）`;
+        if (pub.blocked || job !== "success") ok = false;
+      }
+    }
     else { result = "unknown"; status = `未知（job=${job || "?"}、push=${push || "?"}），視為未推送、未部署`; ok = false; }
     let pushedSha = "", headSha = "";
     try { headSha = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf-8" }).trim(); } catch { /* 取不到就留空 */ }
-    if (result === "pushed") pushedSha = pushRec?.pushedSha || headSha;
+    const didPush = push === "success" && pushRec?.result === "pushed";
+    if (didPush) pushedSha = pushRec?.pushedSha || headSha;
     const failedIds = gates.flatMap(g => reports[g] ? [...(reports[g].failed || []), ...(reports[g].critical || [])] : []);
     const reqStat = Object.fromEntries(["pre", "post", "browser"].map(g => [g, reports[g]?.required ? { required: reports[g].required.required, missing: reports[g].required.missing, duplicate: reports[g].required.duplicate, notPass: reports[g].required.notPass } : null]));
     const artifact = RUN.runId ? `ci-reports-${RUN.runId}-${RUN.runAttempt || 1}` : "reports/ci/（本機）";
     const line = { ...base(), recordType: "run-result", result, status, ok, jobStatus: job, pushOutcome: push,
-      pushed: result === "pushed", pushedSha, headSha,
+      pushed: didPush, pushedSha, headSha,
       artifactPrepared: E.STAGE_OUTCOME || "skipped", artifactUploaded: E.UPLOAD_OUTCOME || "skipped",
       manual: pub ? { triggered: !!pub.manual, mode: pub.mode || "normal", requestedMode: pub.requestedMode || "normal", note: pub.manualNote || "" } : null,
       target: pub ? { site: pub.expectedSite, environment: pub.environment, version: headSha } : null,
@@ -312,6 +322,23 @@ if (PHASE === "record") {
   }
 }
 
+/* ── 推送之前：人工發布參數檢查（2026/12/26c）。已能判定無效的人工參數在推送前就停下，不產生外部變更 ── */
+if (PHASE === "check-mode") {
+  const { precheckMode } = await import(new URL("./lib/publish-decision.mjs", import.meta.url).href);
+  let siteUrl = ""; try { siteUrl = JSON.parse(readFileSync(path.join(ROOT, "data/site-config.json"), "utf-8")).siteUrl || ""; } catch { /* 預設 */ }
+  const tmo = Math.min(30000, Math.max(1000, Number(E.BASELINE_TIMEOUT_MS) || 15000));
+  let r;
+  try { r = await precheckMode({ env: E, siteUrl, baselineOpts: { timeoutMs: tmo } }); }
+  catch (e) { r = { ok: false, exitCode: 1, result: "decision-error", reason: `人工參數檢查程式中斷：${e.message}` }; }
+  writeFileSync(path.join(OUT, "mode.json"), JSON.stringify({ phase: "mode", time: stamp, tz: "Asia/Taipei", ...RUN, ...r }, null, 2));
+  const md = [`## 推送前人工發布參數檢查：${r.ok ? "✅ 可繼續" : "⛔ 停止（推送前）"}`, "", `- 要求的模式：${r.requestedMode || "normal"}；實際採用：${r.mode || "normal"}`, `- 結果：${r.result}`, `- 說明：${r.reason}`, r.note ? `- 備註：${r.note}` : "",
+    r.baseline ? `- 正式站狀態檔：${r.baseline.confirmed ? `有效（${r.baseline.publishFingerprint}）` : `${r.baseline.errorClass}：${r.baseline.error}`}，讀取 ${r.baseline.attempts?.length ?? 0} 次` : ""].filter(Boolean).join("\n");
+  if (E.GITHUB_STEP_SUMMARY) appendFileSync(E.GITHUB_STEP_SUMMARY, md + "\n\n");
+  console.log(md);
+  if (!r.ok) console.log(`::error title=人工發布參數::${r.reason}`);
+  process.exit(r.exitCode ?? (r.ok ? 0 : 1));
+}
+
 /* ── 推送之後：決定要不要準備發布成品、部署（2026/12/25e；2026/12/26b 改成「比對失敗即停止」，判定邏輯在 lib/publish-decision.mjs） ── */
 if (PHASE === "decide-publish") {
   const { decidePublish } = await import(new URL("./lib/publish-decision.mjs", import.meta.url).href);
@@ -320,7 +347,8 @@ if (PHASE === "decide-publish") {
   let siteUrl = ""; try { siteUrl = JSON.parse(readFileSync(path.join(ROOT, "data/site-config.json"), "utf-8")).siteUrl || ""; } catch { /* 沒有就用預設 */ }
   const tmo = Math.min(30000, Math.max(1000, Number(E.BASELINE_TIMEOUT_MS) || 15000));
   let d;
-  try { d = await decidePublish({ pending, pushRec, env: E, runKey: RUN.runKey, siteUrl, baselineOpts: { timeoutMs: tmo } }); }
+  const gates = Object.fromEntries(["pre", "build", "post", "browser"].map(g => [g, readJson(`${g}.json`)]));   // 2026/12/26c：判定也要求四道關卡都是這一次、都通過
+  try { d = await decidePublish({ pending, pushRec, gates, env: E, runKey: RUN.runKey, siteUrl, baselineOpts: { timeoutMs: tmo } }); }
   catch (e) { d = { publish: false, blocked: true, exitCode: 1, ok: false, result: "decision-error", reason: `發布判定程式中斷：${e.message}`, status: "受阻：發布判定程式中斷，未部署" }; }
   let headSha = ""; try { headSha = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf-8" }).trim(); } catch { /* 留空 */ }
   const rec = { phase: "publish", schema: 2, time: stamp, tz: "Asia/Taipei", ...RUN, runKey: RUN.runKey, targetVersion: headSha, ...d };
@@ -340,5 +368,5 @@ if (PHASE === "decide-publish") {
   process.exit(d.exitCode ?? (d.blocked ? 1 : 0));
 }
 
-console.error("用法：node scripts/ci-gate.mjs pre|build|post|browser|verify-tree|record pending -- 路徑...|decide-publish|record final");
+console.error("用法：node scripts/ci-gate.mjs pre|build|post|browser|verify-tree|record pending -- 路徑...|check-mode|decide-publish|record final");
 process.exit(2);

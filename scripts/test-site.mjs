@@ -16,7 +16,9 @@ import { checkPolicy, loadPolicy } from "./lib/policy-check.mjs";
 import { resolveHref, targetStatus, pageLinks, checkRequiredLinks } from "./lib/links.mjs";
 import { runCheckerMutations } from "./test-checker-mutations.mjs";
 import { checkCoreSeo, SEO_LABELS } from "./lib/seo-core.mjs";
-import { runPublishDecisionTests } from "./test-publish-decision.mjs";
+import { runPublishDecisionTests, runPublishMatrixSummary, runModePrecheckTests } from "./test-publish-decision.mjs";
+import { runSeoRuleTests } from "./test-seo-rules.mjs";
+import { indexDirectives } from "./lib/seo-core.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://k7.com.tw/";
@@ -32,7 +34,7 @@ const SKIP_DIRS = /^(node_modules|\.git|\.github|admin|assets|data|scripts|confi
 const CRITICAL_IDS = new Set(["SITE-ld", "SITE-faq", "SITE-assets", "SITE-keypages", "SITE-calcembed", "SITE-toolshub", "SITE-webapp",
   ...Array.from({ length: 17 }, (_, i) => `OLD${String(i + 1).padStart(2, "0")}`)]);
 /* 2026/12/22：新青安政策答案（CT14-xx）與核心入口必要連結（LINK-CORE-xx）一律是重大錯誤 */
-const CRITICAL = { has: id => CRITICAL_IDS.has(id) || /^CT14-\d+-(VIS|LD)$/.test(id) || /^LINK-(CORE|FAQ)-/.test(id) || /^(CT14|LINK)-MUT-/.test(id) || /^CT14-(NEG|SC|FIX|LOC|INT|OWN)-/.test(id) || /^(SEO-CORE|SEO-MUT|PUB)-/.test(id) };
+const CRITICAL = { has: id => CRITICAL_IDS.has(id) || /^CT14-\d+-(VIS|LD)$/.test(id) || /^LINK-(CORE|FAQ)-/.test(id) || /^(CT14|LINK)-MUT-/.test(id) || /^CT14-(NEG|SC|FIX|LOC|INT|OWN)-/.test(id) || /^(SEO-CORE|SEO-MUT|SEO-EQ|PUB|MODE)-/.test(id) };
 
 export async function runSiteChecksAsync() {
   const out = runSiteChecks();
@@ -85,6 +87,11 @@ export async function runSiteChecksAsync() {
       ["SEO-MUT-11", "文章多一個 H1", "META", { [ART]: h => h.replace("</h1>", "</h1><h1>重複</h1>") }],
       ["SEO-MUT-12", "文章 JSON-LD 壞掉", "LD", { [ART]: h => h.replace('<script type="application/ld+json">{', '<script type="application/ld+json">{,') }],
       ["SEO-MUT-13", "首頁沒有 Meta Description", "META", { "index.html": h => h.replace(/<meta name="description" content="[^"]*"[^>]*>/, "") }],
+      /* 2026/12/26c：回報的兩個漏判與等效寫法，用實際頁面在記憶體裡改 */
+      ["SEO-MUT-14", "robots.txt 改成 Disallow: /*（萬用封鎖）", "ROBOTS", { "robots.txt": t => t.replace("Allow: /", "Disallow: /*") }],
+      ["SEO-MUT-15", "FAQ 專區加上 Googlebot 專用 noindex", "INDEX", { [FAQ]: h => h.replace("</head>", '<meta name="googlebot" content="noindex"></head>') }],
+      ["SEO-MUT-16", "新青安文章加上屬性對調、單引號、大寫的 noindex", "INDEX", { [ART]: h => h.replace("</head>", "<META CONTENT='NONE' NAME='Robots'></head>") }],
+      ["SEO-MUT-17", "robots.txt 封鎖 /notes/*.html$", "ROBOTS", { "robots.txt": t => t.replace("Disallow: /admin/", "Disallow: /admin/\nDisallow: /notes/*.html$") }],
     ];
     for (const [id, desc, key, mods] of MUT) {
       let actual, ok;
@@ -98,8 +105,22 @@ export async function runSiteChecksAsync() {
       out.results.push({ ...mk(id, "檢查程式自我驗證", "記憶體內修改", `只有「${SEO_LABELS[key]}」報錯`, actual, ok), input: desc });
     }
   }
+  { /* SEO-MUT-18：HTTP X-Robots-Tag（模擬正式站回應標頭；靜態建置本身沒有標頭） */
+    const { coreFiles } = await import(new URL("./lib/fingerprint.mjs", import.meta.url).href);
+    const { files: cf, notes } = coreFiles(ROOT);
+    const core = [...cf, ...notes.map(s => `notes/${webSlug(s)}.html`)].filter(f => !f.endsWith(".css"));
+    const rd = f => existsSync(path.join(ROOT, f)) ? readFileSync(path.join(ROOT, f), "utf-8") : null;
+    const r = checkCoreSeo(core, rd, f => f === "faq/index.html" ? { "X-Robots-Tag": "googlebot: noindex" } : {});
+    const c = checkCoreSeo(core, rd, () => ({ "X-Robots-Tag": "max-snippet:-1" }));
+    const ok = r.INDEX.length === 1 && /faq\/index\.html：Googlebot noindex/.test(r.INDEX[0]) && !c.INDEX.length;
+    out.results.push({ ...mk("SEO-MUT-18", "檢查程式自我驗證", "模擬回應標頭", "FAQ 專區 X-Robots-Tag: googlebot: noindex 被抓到；控制組（max-snippet）不誤報", `${r.INDEX.join("；") || "沒有報錯"}｜控制組：${c.INDEX.length ? c.INDEX.join("；") : "0 項"}`, ok), input: "X-Robots-Tag" });
+  }
   /* 2026/12/26b：發布判定（PUB-xx）——比對失敗即停止、人工途徑只認明確的手動執行 */
   for (const r of await runPublishDecisionTests()) out.results.push({ ...r, severity: "critical" });
+  /* 2026/12/26c：發布判定交叉矩陣（PUB-MATRIX-A～D）、推送前人工參數檢查（MODE-xx）、SEO 等效寫法（SEO-EQ-xx） */
+  { const { results } = await runPublishMatrixSummary(); out.results.push(...results); }
+  out.results.push(...(await runModePrecheckTests()));
+  out.results.push(...runSeoRuleTests(ROOT));
   return out;
 }
 
@@ -159,7 +180,7 @@ export function runSiteChecks() {
   let faqQ = 0, pages = 0;
   for (const f of files) {
     const h = readFileSync(f, "utf-8"); const r = rel(f); const u = urlOf(f); pages++;
-    const noindex = /<meta name="robots" content="[^"]*noindex/.test(h);
+    const noindex = indexDirectives(h).blocking.length > 0;   // 2026/12/26c：與核心檢查同一套解析（含 googlebot、bingbot、none、屬性順序與引號變化）
     const isRedirect = /http-equiv="refresh"/.test(h);
     if (noindex && !isRedirect && !NOINDEX_OK.some(re => re.test(r))) issues.noindex.push(`${u}：未預期的 noindex`);
     if (noindex) continue;

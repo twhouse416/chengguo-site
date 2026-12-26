@@ -59,7 +59,7 @@ async function fetchAll(files, bust) {
     try {
       const r = await fetch(u, { headers: { "cache-control": "no-cache" }, redirect: "follow" });
       const buf = Buffer.from(await r.arrayBuffer());
-      got[f] = { status: r.status, hash: sha256(buf), body: buf.toString("utf-8") };
+      got[f] = { status: r.status, hash: sha256(buf), body: buf.toString("utf-8"), headers: { "x-robots-tag": r.headers.get("x-robots-tag") ?? undefined } };
     } catch (e) { got[f] = { status: 0, hash: "", body: "", error: e.message }; }
   }));
   return got;
@@ -120,6 +120,16 @@ if (status === "版本已確認") {
   const aux = await fetchAll(["robots.txt", "sitemap.xml", "llms.txt"], `${SHA.slice(0, 8)}-aux`);
   add("LIVE-AUX", "正式站複驗", BASE, "robots.txt、sitemap.xml、llms.txt 皆 200 且非空", Object.entries(aux).map(([f, r]) => `${f}=${r.status}`).join("、"),
     Object.values(aux).every(r => r.status === 200 && r.body.length > 20));
+
+  /* 2026/12/26c：正式站核心頁面 SEO／GEO（與建置時同一套規則：canonical、noindex〔meta 與 HTTP X-Robots-Tag〕、robots.txt 各爬蟲群組、sitemap、JSON-LD） */
+  { const { checkCoreSeo, SEO_LABELS } = await import(new URL("./lib/seo-core.mjs", import.meta.url).href);
+    const html = files.filter(x => x.endsWith(".html"));
+    const iss = checkCoreSeo(html, f => f === "robots.txt" ? aux["robots.txt"]?.body ?? null : f === "sitemap.xml" ? aux["sitemap.xml"]?.body ?? null : live[f]?.body ?? null,
+      f => { const v = live[f]?.headers?.["x-robots-tag"]; return v ? { "X-Robots-Tag": v.split(/,(?=\s*[A-Za-z][\w-]*\s*:)/) } : {}; });
+    for (const [k, id] of [["INDEX", "LIVE-SEO-INDEX"], ["ROBOTS", "LIVE-SEO-ROBOTS"], ["CANONICAL", "LIVE-SEO-CANONICAL"], ["SITEMAP", "LIVE-SEO-SITEMAP"]])
+      add(id, "正式站複驗", BASE, SEO_LABELS[k], iss[k].length ? iss[k].slice(0, 6).join("；") : "0 項", !iss[k].length);
+    if (iss.notes?.length) add("LIVE-SEO-NOTES", "正式站複驗", BASE, "只影響特定產品的索引指令（提醒）", iss.notes.slice(0, 6).join("；"), false, "warning");
+  }
 
   /* 一般訪客看到的版本（不加查詢參數）：CDN 快取可能晚幾分鐘，只記警告 */
   const plain = await fetchAll(["tools/qingan/index.html", "faq/index.html"], null);
