@@ -128,10 +128,15 @@ export async function checkPolicy(policy, getHtml) {
     return [k, { ...v, test }];
   }));
   const F = policy.forbidden.map(f => ({ ...f, re: new RegExp(f.pattern, "u") }));
+  /* 2026/12/26a：「無自有住宅」「沒有住宅」的「有」是否定持有。標了 maskNegatedOwnership 的禁止寫法（以「有住宅／有房」判斷違規的那幾條），
+     比對前先把這個「有」換成「〇」，避免把正確的「名下都無自有住宅才符合」誤判成「名下已有住宅仍符合」。
+     只遮緊接在「無／沒／未（＋自）」後面的那一個字，同一句別處真正的「有住宅」（例如「配偶有住宅也可申請」）照樣會被擋。 */
+  const NEGOWN = S.negatedOwnership ? new RegExp(S.negatedOwnership, "gu") : null;
+  const maskOwn = snt => NEGOWN ? snt.replace(NEGOWN, (m, a, b) => `${a}${b}〇`) : snt;
   const forbiddenHits = t => {
     const bad = [], refuted = [];
     for (const snt of sentencesOf(t)) for (const f of F) {
-      const m = snt.match(f.re); if (!m) continue;
+      const m = (f.maskNegatedOwnership ? maskOwn(snt) : snt).match(f.re); if (!m) continue;
       (REFUTE.test(snt) ? refuted : bad).push({ desc: f.desc, frag: snt.slice(0, 80) });
     }
     return { bad, refuted };
