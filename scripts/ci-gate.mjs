@@ -29,10 +29,12 @@
  * 2026/12/25e「無內容變更」也留完整紀錄，但不為紀錄推送、不空提交、不重新部署：
  *   ・內容差異：建置後工作目錄的發布路徑 vs 版本庫 HEAD（git status，不含部署紀錄檔）。沒有差異 → 不提交、不推送。
  *   ・發布差異：版本庫 HEAD 全部發布檔案的指紋 vs 正式站 config/deploy-state.json（上次部署時隨成品一起發布的狀態檔）。
- *     相同 → 不準備發布成品、不部署；不同（例如直接上傳到 main 的檔案）或讀不到 → 發布，並記下原因。
- *   ・人工重新發布：只有手動執行（workflow_dispatch）且勾選 republish 才會在無變更時重新部署。
- *   ・結果分開記：no-change／repo-differs-from-live／baseline-unknown／manual-republish／pushed／same-on-remote／
- *     same-on-remote-deploy／superseded／push-failed／gate-failed／compare-failed／precheck-failed／cancelled。
+ *     確認相同 → 不準備發布成品、不部署；確認不同（例如直接上傳到 main 的檔案）→ 發布；讀不到或不可信 → 受阻（2026/12/26b）。
+ *   ・人工途徑：只有手動執行（workflow_dispatch）、第一次執行、選擇 publish_mode 並輸入正確網域才成立（詳見 lib/publish-decision.mjs）。
+ *   ・結果分開記：no-change／repo-differs-from-live／pushed／same-on-remote／same-on-remote-deploy／superseded／push-failed／
+ *     gate-failed／compare-failed／precheck-failed／cancelled。
+ *   2026/12/26b：讀不到或讀到不可信的正式站基準一律「受阻、不發布」（baseline-unreachable／http-error／not-found／invalid／
+ *     env-mismatch），不再推定有差異而自動部署。首次發布、恢復只能由人工手動執行並明確選擇（manual-first-publish／manual-restore）。
  *   紀錄寫在執行摘要與 ci-reports-<run>-<attempt> 附件（final.json／final.md／stages.jsonl），不寫進版本庫。
  * 每一關都會把結果寫到 reports/ci/<關卡>.json 與 .md；在 GitHub Actions 裡也會顯示在執行摘要。
  */
@@ -263,7 +265,7 @@ if (PHASE === "record") {
     else if (!pending || !pending.ok) { result = pending?.resultCode || "precheck-failed"; status = `${pending?.status || "失敗：推送前核對沒有完成"}，未推送、未部署`; ok = false; }
     else if (pending.status === "無內容變更" || pushRec?.result === "same-on-remote") {
       if (!pub) { result = "decide-missing"; status = "失敗：沒有完成「決定是否發布」，未推送、未部署"; ok = false; }
-      else { result = pub.result; publishing = pub.publish && job === "success"; status = pub.status; if (pub.publish && job !== "success") { status += "；但發布成品準備失敗或建置工作沒有成功結束：未部署"; ok = false; } }
+      else { result = pub.result; publishing = pub.publish && job === "success"; status = pub.status; if (pub.blocked) ok = false; if (pub.publish && job !== "success") { status += "；但發布成品準備失敗或建置工作沒有成功結束：未部署"; ok = false; } }
     }
     else if (pushRec?.result === "superseded") { result = "superseded"; status = `有內容差異，但遠端已有較新來源：未推送、未部署，舊產物與報告作廢，需以最新來源重跑（${pushRec.note}）`; ok = false; }
     else if (pushRec?.result === "exhausted" || push === "failure") { result = "push-failed"; status = "有內容差異，但推送失敗：未推送、未部署（正式網站維持上一版）"; ok = false; }
@@ -279,7 +281,11 @@ if (PHASE === "record") {
     const artifact = RUN.runId ? `ci-reports-${RUN.runId}-${RUN.runAttempt || 1}` : "reports/ci/（本機）";
     const line = { ...base(), recordType: "run-result", result, status, ok, jobStatus: job, pushOutcome: push,
       pushed: result === "pushed", pushedSha, headSha,
-      deployed: publishing ? "交由同一次執行的 deploy 工作部署（結果見 deploy／live-verify 工作）" : "否：本次未上傳發布成品、未執行部署",
+      artifactPrepared: E.STAGE_OUTCOME || "skipped", artifactUploaded: E.UPLOAD_OUTCOME || "skipped",
+      manual: pub ? { triggered: !!pub.manual, mode: pub.mode || "normal", requestedMode: pub.requestedMode || "normal", note: pub.manualNote || "" } : null,
+      target: pub ? { site: pub.expectedSite, environment: pub.environment, version: headSha } : null,
+      deployDecision: publishing ? "部署（交給同一次執行的 deploy 工作）" : "不部署",
+      deployed: publishing ? "尚未執行：交由同一次執行的 deploy 工作（實際結果見 deploy 工作的「部署結果」與 live-verify）" : "否：本次未上傳發布成品、未執行部署",
       publish: pub || null, push: pushRec || null,
       fingerprints: { core: { fingerprint: pending?.buildFingerprint || reports.post?.buildFingerprint || "", count: pending?.coreCount ?? null },
         publish: { fingerprint: pending?.publishFingerprint || "", count: pending?.publishCount ?? null }, input: pending?.inputFingerprint || reports.build?.inputFingerprint || "",
@@ -293,7 +299,10 @@ if (PHASE === "record") {
       RUN.runId ? `- run ${RUN.runId}／attempt ${RUN.runAttempt || 1}；來源 ${RUN.sourceSha}` : "",
       line.fingerprints.core.fingerprint ? `- 核心頁面指紋 ${line.fingerprints.core.fingerprint}（${line.fingerprints.core.count ?? "?"} 檔）；全部發布檔案指紋 ${line.fingerprints.publish.fingerprint || "（未算）"}（${line.fingerprints.publish.count ?? "?"} 檔）` : "",
       line.fingerprints.contentBasis ? `- 內容比對基準：${line.fingerprints.contentBasis}` : "",
-      pub ? `- 發布判定：${pub.publish ? "發布" : "不發布"}（${pub.reason}）` : "",
+      pub ? `- 發布判定：${pub.publish ? "發布" : pub.blocked ? "受阻、不發布" : "不發布"}（${pub.result}：${pub.reason}）` : "",
+      pub?.baseline ? `- 正式站基準：${pub.baseline.confirmed ? "已確認" : `無法確認（${pub.baseline.errorClass}）`}，讀取 ${pub.baseline.attempts?.length ?? 0} 次` : "",
+      pub ? `- 人工觸發：${pub.manual ? `是（${pub.mode}）` : "否"}${pub.manualNote ? `（${pub.manualNote}）` : ""}` : "",
+      `- 發布成品：準備 ${E.STAGE_OUTCOME || "skipped"}、上傳 ${E.UPLOAD_OUTCOME || "skipped"}`,
       ...gates.map(g => `- ${TITLE[g]}：${reports[g] ? (reports[g].ok ? "通過" : "未通過") : "沒有報告"}${reports[g]?.required ? `（必要 ${reports[g].required.required} 項，缺 ${reports[g].required.missing.length}、重複 ${reports[g].required.duplicate.length}、未過 ${reports[g].required.notPass.length}）` : ""}`),
       failedIds.length ? `- 失敗編號：${failedIds.slice(0, 40).join("、")}` : "",
       line.noChangeReason ? `- 判定無內容變更的原因：${line.noChangeReason}` : "",
@@ -303,58 +312,32 @@ if (PHASE === "record") {
   }
 }
 
-/* ── 推送之後：決定要不要準備發布成品、部署（2026/12/25e） ── */
+/* ── 推送之後：決定要不要準備發布成品、部署（2026/12/25e；2026/12/26b 改成「比對失敗即停止」，判定邏輯在 lib/publish-decision.mjs） ── */
 if (PHASE === "decide-publish") {
+  const { decidePublish } = await import(new URL("./lib/publish-decision.mjs", import.meta.url).href);
   const pending = readJson("pending.json"), pushRec = readJson("push.json");
   const setOut = (k, v) => { if (E.GITHUB_OUTPUT) appendFileSync(E.GITHUB_OUTPUT, `${k}=${v}\n`); };
-  const manual = E.EVENT_NAME === "workflow_dispatch" && String(E.REPUBLISH).toLowerCase() === "true";
-  const actions = E.PAGES_DEPLOY_MODE === "actions";
   let siteUrl = ""; try { siteUrl = JSON.parse(readFileSync(path.join(ROOT, "data/site-config.json"), "utf-8")).siteUrl || ""; } catch { /* 沒有就用預設 */ }
-  const liveBase = (E.LIVE_BASE_URL || siteUrl || "https://k7.com.tw").replace(/\/?$/, "/");
-  const stateUrl = new URL("config/deploy-state.json", liveBase).href;
-  async function liveState() {
-    let last = "";
-    for (let i = 1; i <= 3; i++) {
-      try {
-        const r = await fetch(`${stateUrl}?t=${Date.now()}`, { signal: AbortSignal.timeout(15000), headers: { "cache-control": "no-cache" } });
-        if (r.status === 404) return { error: "正式站沒有 config/deploy-state.json（這個機制上線前的發布，或首次發布）" };
-        if (!r.ok) { last = `HTTP ${r.status}`; continue; }
-        const j = await r.json();
-        if (!j.publishFingerprint) return { error: "正式站的 deploy-state.json 缺少 publishFingerprint" };
-        return { state: j };
-      } catch (e) { last = e.message; }
-      await new Promise(res => setTimeout(res, 2000 * i));
-    }
-    return { error: `讀不到正式站狀態（${last}）` };
-  }
-  let publish = false, result, reason, status, baseline = null;
-  const cur = { fingerprint: pending?.publishFingerprint, count: pending?.publishCount };
-  const basis = `版本庫 HEAD 的全部發布檔案指紋（${cur.fingerprint}，${cur.count} 檔）與正式站 ${stateUrl} 記錄的上次發布指紋比對`;
-  if (!pending?.ok) { result = "precheck-failed"; reason = "推送前核對沒有通過"; status = "失敗：推送前核對未通過，未推送、未部署"; }
-  else if (!actions) { result = pending.status === "無內容變更" ? "no-change" : "pushed"; reason = "Pages 發布來源不是 GitHub Actions（由 GitHub 直接從 main 發布），本流程不部署"; status = pending.status === "無內容變更" ? "無內容變更：未推送、未部署" : "已推送"; }
-  else if (pending.status === "無內容變更" || pushRec?.result === "same-on-remote") {
-    const same = pushRec?.result === "same-on-remote";
-    const prefix = same ? "遠端已是相同內容（未推送、無空提交）" : "無內容變更（未推送）";
-    if (manual) { publish = true; result = "manual-republish"; reason = "人工手動執行並勾選「重新發布」"; status = `${prefix}；人工要求重新發布：部署目前 main 已通過驗收的內容`; }
-    else {
-      const b = await liveState(); baseline = b.state ? { url: stateUrl, ...b.state } : { url: stateUrl, error: b.error };
-      if (b.error) { publish = true; result = same ? "same-on-remote-deploy" : "baseline-unknown"; reason = `無法確認正式站上次發布的內容：${b.error}；為避免正式站與 main 不一致，發布這一份已驗收的內容`; status = `${prefix}；正式站基準不明：部署`; }
-      else if (b.state.publishFingerprint === cur.fingerprint && Number(b.state.publishCount) === Number(cur.count)) {
-        result = same ? "same-on-remote" : "no-change"; reason = `正式站已是同一份內容（上次發布 ${b.state.runId || "?"}／${b.state.sourceSha?.slice(0, 12) || "?"}）`; status = `${prefix}：正式站已是同一份內容，未上傳發布成品、未部署`; }
-      else { publish = true; result = same ? "same-on-remote-deploy" : "repo-differs-from-live"; reason = `版本庫內容與正式站上次發布不同（正式站 ${b.state.publishFingerprint}／${b.state.publishCount} 檔，版本庫 ${cur.fingerprint}／${cur.count} 檔；例如直接上傳到 main 的檔案）`; status = `${prefix}；版本庫與正式站不同：部署（不需要提交）`; }
-    }
-  }
-  else if (pushRec?.result === "pushed" && E.PUSH_OUTCOME === "success") { publish = true; result = "pushed"; reason = "已推送新內容"; status = "已推送新內容，準備發布"; }
-  else { result = pushRec?.result || "push-failed"; reason = `未推送（${pushRec?.result || E.PUSH_OUTCOME || "沒有推送紀錄"}）`; status = "未推送、未部署"; }
-  const rec = { phase: "publish", time: stamp, tz: "Asia/Taipei", ...RUN, publish, result, reason, status, manual, eventName: E.EVENT_NAME || "", deployMode: E.PAGES_DEPLOY_MODE || "", basis, current: cur, baseline };
+  const tmo = Math.min(30000, Math.max(1000, Number(E.BASELINE_TIMEOUT_MS) || 15000));
+  let d;
+  try { d = await decidePublish({ pending, pushRec, env: E, runKey: RUN.runKey, siteUrl, baselineOpts: { timeoutMs: tmo } }); }
+  catch (e) { d = { publish: false, blocked: true, exitCode: 1, ok: false, result: "decision-error", reason: `發布判定程式中斷：${e.message}`, status: "受阻：發布判定程式中斷，未部署" }; }
+  let headSha = ""; try { headSha = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf-8" }).trim(); } catch { /* 留空 */ }
+  const rec = { phase: "publish", schema: 2, time: stamp, tz: "Asia/Taipei", ...RUN, runKey: RUN.runKey, targetVersion: headSha, ...d };
   writeFileSync(path.join(OUT, "publish.json"), JSON.stringify(rec, null, 2));
-  const md = [`## 決定是否發布：${publish ? "🚀 發布" : "⏸ 不發布"}`, "", `- 結果代碼：${result}`, `- 原因：${reason}`, `- 比對基準：${basis}`,
-    baseline?.error ? `- 正式站狀態：${baseline.error}` : baseline ? `- 正式站狀態：${baseline.publishFingerprint}（${baseline.publishCount} 檔），來源 ${baseline.sourceSha || "?"}，run ${baseline.runId || "?"}/${baseline.runAttempt || "?"}` : ""].filter(Boolean).join("\n");
+  const bl = d.baseline;
+  const md = [`## 決定是否發布：${d.publish ? "🚀 發布" : d.blocked ? "⛔ 受阻，不發布" : "⏸ 不發布"}`, "",
+    `- 結果代碼：${d.result}`, `- 原因：${d.reason}`, `- 目標網站：${d.expectedSite || "?"}（${d.environment || "github-pages"}）；預期發布版本：${headSha || "?"}`,
+    d.basis ? `- 比對基準：${d.basis}` : "",
+    bl ? `- 正式站基準：${bl.confirmed ? `已確認 ${bl.publishFingerprint}（${bl.publishCount} 檔），來源 ${bl.sourceSha}，run ${bl.runId || "?"}/${bl.runAttempt || "?"}` : `無法確認（${bl.errorClass}：${bl.error}）`}；讀取 ${bl.attempts?.length ?? 0} 次：${(bl.attempts || []).map(a => `#${a.attempt} ${a.status ?? "-"} ${a.class}`).join("、")}` : "",
+    `- 人工觸發：${d.manual ? `是（模式 ${d.mode}）` : "否"}${d.manualNote ? `；${d.manualNote}` : ""}`,
+    d.testOverride ? "- ⚠️ 使用了隔離測試的網站覆寫（只在非 GitHub Actions 環境有效）" : ""].filter(Boolean).join("\n");
   writeFileSync(path.join(OUT, "publish.md"), md + "\n");
   if (E.GITHUB_STEP_SUMMARY) appendFileSync(E.GITHUB_STEP_SUMMARY, md + "\n\n");
   console.log(md);
-  setOut("publish", publish ? "true" : "false"); setOut("result", result);
-  process.exit(0);
+  setOut("publish", d.publish ? "true" : "false"); setOut("result", d.result);
+  if (d.blocked) console.log(`::error title=發布判定受阻::${d.reason}`);
+  process.exit(d.exitCode ?? (d.blocked ? 1 : 0));
 }
 
 console.error("用法：node scripts/ci-gate.mjs pre|build|post|browser|verify-tree|record pending -- 路徑...|decide-publish|record final");

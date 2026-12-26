@@ -19,6 +19,30 @@ import { buildFingerprint, publishFingerprint } from "./lib/fingerprint.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
+const E = process.env;
+
+/* 2026/12/26b：只依「受驗證的發布決定」準備成品。決定檔必須存在、是這一次執行、明確允許發布、結果代碼屬於可發布的種類，
+   而且決定時比對的指紋就是待推送核對過的指紋。缺少、格式錯、來自別次執行 → 停止，不採預設放行。 */
+{
+  const { PUBLISH_CODES } = await import(new URL("./lib/publish-decision.mjs", import.meta.url).href);
+  const runKey = E.GITHUB_RUN_ID ? `${E.GITHUB_RUN_ID}-${E.GITHUB_RUN_ATTEMPT || 1}` : (E.CI_GATE_RUN_KEY || "local");
+  let dec = null, pend = null;
+  try { dec = JSON.parse(readFileSync("reports/ci/publish.json", "utf-8")); } catch { /* 下面處理 */ }
+  try { pend = JSON.parse(readFileSync("reports/ci/pending.json", "utf-8")); } catch { /* 下面處理 */ }
+  const why = !dec ? "找不到發布決定（reports/ci/publish.json）或格式錯誤"
+    : dec.publish !== true ? `發布決定不是「發布」（${dec.result}）`
+    : !PUBLISH_CODES.includes(dec.result) ? `發布決定的結果代碼不屬於可發布種類（${dec.result}）`
+    : dec.runKey !== runKey ? `發布決定來自別次執行（${dec.runKey}／這次 ${runKey}）`
+    : !pend || dec.current?.fingerprint !== pend.publishFingerprint || dec.current?.count !== pend.publishCount ? "發布決定比對的指紋與待推送核對的不同"
+    : "";
+  if (why) {
+    const msg = `不準備發布成品：${why}`;
+    mkdirSync("reports/ci", { recursive: true });
+    writeFileSync("reports/ci/stage-pages.json", JSON.stringify({ time: new Date().toISOString(), ok: false, refused: why }, null, 2));
+    if (E.GITHUB_STEP_SUMMARY) appendFileSync(E.GITHUB_STEP_SUMMARY, `## 發布成品\n\n❌ ${msg}\n\n`);
+    console.log(`::error title=發布成品::${msg}`); process.exit(1);
+  }
+}
 const OUTDIR = path.resolve(ROOT, process.argv[2] || "_site");
 /* 2026/12/25b：發布成品一律取自版本庫目前提交的內容（git archive HEAD），不是工作目錄——
    建置順手改到、但不在提交清單裡的檔案不會被發布，正式站與 main 一致。 */
@@ -51,8 +75,12 @@ if (!ok) { console.log(`::error title=發布成品::${msg}`); process.exit(1); }
    下一次建置的「決定是否發布」讀正式站上的這個檔：版本庫內容和它相同 → 無內容變更、不重新部署。
    這個檔只存在於發布成品，不提交、不推送；內容只有指紋與執行編號，沒有個人資料。 */
 let headSha = ""; try { headSha = execSync("git rev-parse HEAD", { cwd: ROOT }).toString().trim(); } catch { /* 留空 */ }
-const E = process.env;
-const state = { schema: 1, kind: "deploy-state", note: "由建置流程在部署時產生；用來判斷下一次建置是否有需要發布的內容差異",
+/* 2026/12/26b：schema 2 加上 site、environment、repository，下一次判定會核對這三項，網站或環境不符就受阻 */
+let siteUrl = ""; try { siteUrl = JSON.parse(readFileSync(path.join(ROOT, "data/site-config.json"), "utf-8")).siteUrl || ""; } catch { /* 預設 */ }
+const site = ((E.GITHUB_ACTIONS !== "true" && E.EXPECTED_SITE_URL) || siteUrl || "https://k7.com.tw/").replace(/\/?$/, "/");
+const decision = JSON.parse(readFileSync("reports/ci/publish.json", "utf-8"));
+const state = { schema: 2, kind: "deploy-state", note: "由建置流程在部署時產生；用來判斷下一次建置是否有需要發布的內容差異",
+  site, environment: "github-pages", repository: E.GITHUB_REPOSITORY || "", publishMode: decision.mode || "normal", decision: decision.result,
   time: new Date().toISOString(), workflow: E.GITHUB_WORKFLOW || "本機", runId: E.GITHUB_RUN_ID || "", runAttempt: E.GITHUB_RUN_ATTEMPT || "",
   sourceSha: headSha, publishFingerprint: stagedAll.fingerprint, publishCount: stagedAll.count, coreFingerprint: staged.fingerprint };
 mkdirSync(path.join(OUTDIR, "config"), { recursive: true });

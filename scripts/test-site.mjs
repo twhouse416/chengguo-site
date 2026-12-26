@@ -15,6 +15,8 @@ import { fileURLToPath } from "node:url";
 import { checkPolicy, loadPolicy } from "./lib/policy-check.mjs";
 import { resolveHref, targetStatus, pageLinks, checkRequiredLinks } from "./lib/links.mjs";
 import { runCheckerMutations } from "./test-checker-mutations.mjs";
+import { checkCoreSeo, SEO_LABELS } from "./lib/seo-core.mjs";
+import { runPublishDecisionTests } from "./test-publish-decision.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://k7.com.tw/";
@@ -30,7 +32,7 @@ const SKIP_DIRS = /^(node_modules|\.git|\.github|admin|assets|data|scripts|confi
 const CRITICAL_IDS = new Set(["SITE-ld", "SITE-faq", "SITE-assets", "SITE-keypages", "SITE-calcembed", "SITE-toolshub", "SITE-webapp",
   ...Array.from({ length: 17 }, (_, i) => `OLD${String(i + 1).padStart(2, "0")}`)]);
 /* 2026/12/22：新青安政策答案（CT14-xx）與核心入口必要連結（LINK-CORE-xx）一律是重大錯誤 */
-const CRITICAL = { has: id => CRITICAL_IDS.has(id) || /^CT14-\d+-(VIS|LD)$/.test(id) || /^LINK-(CORE|FAQ)-/.test(id) || /^(CT14|LINK)-MUT-/.test(id) || /^CT14-(NEG|SC|FIX|LOC|INT|OWN)-/.test(id) };
+const CRITICAL = { has: id => CRITICAL_IDS.has(id) || /^CT14-\d+-(VIS|LD)$/.test(id) || /^LINK-(CORE|FAQ)-/.test(id) || /^(CT14|LINK)-MUT-/.test(id) || /^CT14-(NEG|SC|FIX|LOC|INT|OWN)-/.test(id) || /^(SEO-CORE|SEO-MUT|PUB)-/.test(id) };
 
 export async function runSiteChecksAsync() {
   const out = runSiteChecks();
@@ -58,6 +60,46 @@ export async function runSiteChecksAsync() {
   out.results.push(...coreLinkChecks());
   /* 檢查程式自我驗證（2026/12/25）：在記憶體裡把頁面改錯，確認上面兩種檢查真的會擋 */
   out.results.push(...(await runCheckerMutations(ROOT)));
+
+  /* 2026/12/26b：核心頁面 SEO／GEO 必要檢查（SEO-CORE-xx，重大錯誤）與它的自我驗證（SEO-MUT-xx，在記憶體裡改壞） */
+  { const { coreFiles } = await import(new URL("./lib/fingerprint.mjs", import.meta.url).href);
+    const { files: cf, notes } = coreFiles(ROOT);
+    const core = [...cf, ...notes.map(s => `notes/${webSlug(s)}.html`)].filter(f => !f.endsWith(".css"));
+    const rd = f => existsSync(path.join(ROOT, f)) ? readFileSync(path.join(ROOT, f), "utf-8") : null;
+    const iss = checkCoreSeo(core, rd);
+    const ids = { META: "SEO-CORE-01", CANONICAL: "SEO-CORE-02", INDEX: "SEO-CORE-03", ROBOTS: "SEO-CORE-04", SITEMAP: "SEO-CORE-05", LD: "SEO-CORE-06" };
+    for (const [k, id] of Object.entries(ids))
+      out.results.push({ ...mk(id, "核心頁面SEO", `${core.length} 個核心頁面＋robots.txt＋sitemap.xml`, SEO_LABELS[k], iss[k].length ? `${iss[k].length} 項：${iss[k].slice(0, 5).join("；")}` : "0 項", !iss[k].length), input: `${core.length} 個核心頁面` });
+    const FAQ = "faq/index.html", ART = "notes/qingan-3-0-thresholds.html", TOOL = "tools/qingan/index.html";
+    const MUT = [
+      ["SEO-MUT-01", "FAQ 專區被加上 noindex", "INDEX", { [FAQ]: h => h.replace("</head>", '<meta name="robots" content="noindex"></head>') }],
+      ["SEO-MUT-02", "新青安文章 canonical 指到別頁", "CANONICAL", { [ART]: h => h.replace(/(<link rel="canonical" href=")[^"]*"/, '$1https://k7.com.tw/notes/"') }],
+      ["SEO-MUT-03", "新青安文章 canonical 指到其他網站", "CANONICAL", { [ART]: h => h.replace(/(<link rel="canonical" href=")[^"]*"/, '$1https://twhouse416.github.io/chengguo-site/notes/qingan-3-0-thresholds.html"') }],
+      ["SEO-MUT-04", "og:url 與 canonical 不同", "CANONICAL", { [TOOL]: h => h.replace(/(property="og:url" content=")[^"]*"/, '$1https://k7.com.tw/tools/"') }],
+      ["SEO-MUT-05", "robots.txt 封鎖 /notes/", "ROBOTS", { "robots.txt": t => t.replace("Disallow: /admin/", "Disallow: /admin/\nDisallow: /notes/") }],
+      ["SEO-MUT-06", "robots.txt 全站封鎖（Allow 改成 Disallow: /）", "ROBOTS", { "robots.txt": t => t.replace("Allow: /", "Disallow: /") }],
+      ["SEO-MUT-07", "AI 搜尋引擎群組（OAI-SearchBot）封鎖 /faq/", "ROBOTS", { "robots.txt": t => t.replace("User-agent: OAI-SearchBot\nAllow: /", "User-agent: OAI-SearchBot\nAllow: /\nDisallow: /faq/") }],
+      ["SEO-MUT-08", "robots.txt 少了 Sitemap 宣告", "ROBOTS", { "robots.txt": t => t.replace(/^Sitemap:.*$/m, "") }],
+      ["SEO-MUT-09", "sitemap.xml 少了 FAQ 專區", "SITEMAP", { "sitemap.xml": t => t.replace(/<url>\s*<loc>https:\/\/k7\.com\.tw\/faq\/<\/loc>[\s\S]*?<\/url>/, "") }],
+      ["SEO-MUT-10", "工具頁沒有 Title", "META", { [TOOL]: h => h.replace(/<title>[^<]*<\/title>/, "<title></title>") }],
+      ["SEO-MUT-11", "文章多一個 H1", "META", { [ART]: h => h.replace("</h1>", "</h1><h1>重複</h1>") }],
+      ["SEO-MUT-12", "文章 JSON-LD 壞掉", "LD", { [ART]: h => h.replace('<script type="application/ld+json">{', '<script type="application/ld+json">{,') }],
+      ["SEO-MUT-13", "首頁沒有 Meta Description", "META", { "index.html": h => h.replace(/<meta name="description" content="[^"]*"[^>]*>/, "") }],
+    ];
+    for (const [id, desc, key, mods] of MUT) {
+      let actual, ok;
+      try {
+        const changed = {}; for (const [f, fn] of Object.entries(mods)) { const before = rd(f); const after = fn(before); if (after === before) throw new Error(`無法在 ${f} 製造這個情境`); changed[f] = after; }
+        const r = checkCoreSeo(core, f => f in changed ? changed[f] : rd(f));
+        const others = Object.keys(r).filter(k => k !== key && r[k].length);
+        ok = r[key].length > 0 && !others.length;
+        actual = r[key].length ? `${SEO_LABELS[key]}：${r[key].slice(0, 2).join("；")}${others.length ? `（另外也報 ${others.join("、")}）` : ""}` : "沒有報錯（放過了錯誤）";
+      } catch (e) { ok = false; actual = `案例無法建立（不算驗證成功）：${e.message}`; }
+      out.results.push({ ...mk(id, "檢查程式自我驗證", "記憶體內修改", `只有「${SEO_LABELS[key]}」報錯`, actual, ok), input: desc });
+    }
+  }
+  /* 2026/12/26b：發布判定（PUB-xx）——比對失敗即停止、人工途徑只認明確的手動執行 */
+  for (const r of await runPublishDecisionTests()) out.results.push({ ...r, severity: "critical" });
   return out;
 }
 
