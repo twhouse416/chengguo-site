@@ -34,26 +34,56 @@ export const CRAWLERS = [
 /* 不列入必要關卡的代號（訓練用途或不是爬蟲的控制代號）：Google-Extended、Applebot-Extended、GPTBot、ClaudeBot、meta-externalagent、Amazonbot。
    封鎖它們不影響搜尋收錄，所以不擋；robots.txt 對它們的設定照原樣保留。 */
 
+/* 2026/12/26d：群組與欄位依 Google robots.txt 規範＋RFC 9309（Robots Exclusion Protocol）處理：
+   ・群組＝一個或多個 user-agent 行，接著它們的 allow／disallow 規則。只有「規則之後再出現 user-agent」才開新群組；
+     sitemap、crawl-delay、未知欄位、註解、空白行都不屬於群組，不會切開或結束群組（回報案例：Sitemap 夾在兩個 user-agent 中間）。
+   ・欄位名稱大小寫不分；依 Google 開源解析器（github.com/google/robotstxt）也接受常見拼錯（dissallow 等）與「缺冒號、以空白分隔」的寫法。
+     這些是 Google 的行為，其他爬蟲不一定接受；檢查時一律當成有效規則（寧可抓到，不放過）。
+   ・user-agent 只取開頭的產品代號（英文字母、底線、連字號），大小寫不分：Googlebot*、googlebot/1.2 都等於 googlebot；
+     Googlebot-News 是另一個代號，不會套到 Googlebot。單獨的 * 是全域群組。 */
+const KEYS = { "user-agent": "ua", useragent: "ua", "user agent": "ua", allow: "allow", disallow: "disallow",
+  dissallow: "disallow", dissalow: "disallow", disalow: "disallow", diasllow: "disallow", disallaw: "disallow" };
+export function uaToken(v) {
+  const t = String(v).trim();
+  if (/^\*(\s|$)/.test(t)) return "*";
+  const m = t.match(/^[A-Za-z_-]+/);
+  return m ? m[0].toLowerCase() : t.toLowerCase();
+}
+function splitLine(raw) {
+  const line = raw.replace(/#.*/, "").trim(); if (!line) return null;
+  const c = line.indexOf(":");
+  if (c > 0) return [line.slice(0, c).trim().toLowerCase(), line.slice(c + 1).trim()];
+  const ws = line.split(/\s+/); if (ws.length === 2) return [ws[0].toLowerCase(), ws[1]];   // Google：缺冒號時以空白分隔
+  return null;
+}
 export function parseRobots(txt) {
-  const groups = []; let cur = null, lastAgent = false;
-  for (const raw of String(txt).split(/\r?\n/)) {
-    const line = raw.replace(/#.*/, "").trim(); if (!line) continue;
-    const m = line.match(/^([A-Za-z-]+)\s*:\s*(.*)$/); if (!m) continue;
-    const k = m[1].toLowerCase(), v = m[2].trim();
-    if (k === "user-agent") { if (!cur || !lastAgent) { cur = { agents: [], rules: [] }; groups.push(cur); } cur.agents.push(v.toLowerCase()); lastAgent = true; continue; }
-    lastAgent = false;
-    if (cur && (k === "allow" || k === "disallow")) { if (v) cur.rules.push({ type: k, path: v }); }
+  const groups = []; let cur = null, sawRule = false;
+  for (const raw of String(txt).replace(/^\uFEFF/, "").split(/\r\n|\r|\n/)) {
+    const kv = splitLine(raw); if (!kv) continue;
+    const key = KEYS[kv[0]]; if (!key) continue;                 // sitemap、crawl-delay、未知欄位：不屬於群組，忽略
+    if (key === "ua") { if (!cur || sawRule) { cur = { agents: [], rules: [] }; groups.push(cur); sawRule = false; } cur.agents.push(uaToken(kv[1])); continue; }
+    if (!cur) continue;                                           // 第一個 user-agent 之前的規則不屬於任何群組
+    sawRule = true;
+    if (kv[1]) cur.rules.push({ type: key, path: kv[1] });        // 空白的 Disallow／Allow 不是規則，但仍結束「user-agent 累積」
   }
   return groups;
 }
+/* 路徑比對前的正規化（RFC 9309 §2.2.2）：非 ASCII 字元以 UTF-8 百分比編碼，既有的 %xx 統一成大寫；
+   編碼過的「非保留」ASCII 字元（英數字與 - . _ ~，例如 %41＝A）先解碼再比對；保留字元（例如 %2F）不解碼，不與 / 視為相同。大小寫有分。 */
+export function normPath(s) {
+  let out = "";
+  for (const ch of String(s)) out += ch.charCodeAt(0) > 0x7e || ch === " " ? encodeURIComponent(ch) : ch;
+  return out.replace(/%[0-9a-fA-F]{2}/g, m => { const c = String.fromCharCode(parseInt(m.slice(1), 16)); return /[A-Za-z0-9\-._~]/.test(c) ? c : m.toUpperCase(); });
+}
 export function ruleMatches(pattern, urlPath) {
-  /* 只有最後一個 $ 是結尾符號，其他 $ 當一般字元 */
-  const anchored = pattern.endsWith("$"); const body = anchored ? pattern.slice(0, -1) : pattern;
+  /* 只有最後一個 $ 是結尾符號，其他 $ 當一般字元；* 代表任意字元 */
+  const p = normPath(pattern), u = normPath(urlPath);
+  const anchored = p.endsWith("$"); const body = anchored ? p.slice(0, -1) : p;
   const re = new RegExp("^" + body.split("*").map(x => x.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + (anchored ? "$" : ""));
-  return re.test(urlPath);
+  return re.test(u);
 }
 export function groupsFor(groups, token) {
-  const t = token.toLowerCase();
+  const t = uaToken(token);
   const own = groups.filter(g => g.agents.includes(t));
   return own.length ? { matched: token, groups: own } : { matched: "*", groups: groups.filter(g => g.agents.includes("*")) };
 }
@@ -63,7 +93,8 @@ export function robotsDecision(groups, token, urlPath) {
   let best = null;
   for (const r of g.groups.flatMap(x => x.rules)) {
     if (!ruleMatches(r.path, urlPath)) continue;
-    if (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.type === "allow" && best.type === "disallow")) best = r;
+    const L = normPath(r.path).length, BL = best ? normPath(best.path).length : -1;
+    if (!best || L > BL || (L === BL && r.type === "allow" && best.type === "disallow")) best = r;
   }
   return { allowed: !best || best.type === "allow", rule: best, group: g.matched };
 }
@@ -80,27 +111,96 @@ export function robotsBlocks(robots, urlPath, crawlers = CRAWLERS) {
    ・content 以逗號分隔，大小寫不分；noindex 或 none 都代表不收錄。多個指令衝突時採限制較多的（有 noindex 就是 noindex）。
    ・X-Robots-Tag：可多個標頭、可加「爬蟲名稱:」前綴（例如 googlebot: noindex）。
    ・googlebot-news 只影響 Google 新聞，列為提醒、不擋（不能誤報成所有搜尋引擎都不收錄）。 */
-const attrsOf = tag => { const a = {}; for (const m of tag.matchAll(/([a-zA-Z_:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) a[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? ""; return a; };
+/* 2026/12/26d：用 HTML 結構掃描找出「真正的」<meta> 元素，不再用正規式搜尋文字：
+   ・註解（<!-- -->）、CDATA、<script>／<style>／<textarea>／<title>／<xmp>／<iframe>／<noembed>／<noframes> 的內容是文字，不是元素；
+     <template> 的內容不屬於文件（WHATWG HTML 規範），都不算。用 &lt;meta …&gt; 跳脫顯示的範例本來就不是標籤。
+   ・head 與 body 裡的 meta 都算（Google 說明：robots meta 放在 body 也會遵循），報告會寫出位置。
+   ・<noscript> 裡的 meta：瀏覽器在啟用 JavaScript 時當成文字，但無法確認每個搜尋引擎的處理方式 → 保守視為有效（寧可擋下再人工確認）。
+   ・屬性：名稱大小寫不分、值可用雙引號／單引號／不加引號，重複屬性以第一個為準（HTML 規範），常見字元參照會解碼。 */
+const RAW = new Set(["script", "style", "textarea", "title", "xmp", "iframe", "noembed", "noframes"]);
+const decodeEnt = v => v.replace(/&(#x[0-9a-f]+|#\d+|quot|amp|apos|lt|gt|nbsp);?/gi, (m, e) => {
+  const k = e.toLowerCase();
+  if (k[0] === "#") { const n = k[1] === "x" ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10); return Number.isFinite(n) ? String.fromCodePoint(n) : m; }
+  return { quot: '"', amp: "&", apos: "'", lt: "<", gt: ">", nbsp: " " }[k] ?? m; });
+function readTag(html, i) {
+  /* i 指向 '<'；回傳 { name, attrs, end }（end 是 '>' 之後的位置） */
+  let j = i + 1; const nm = html.slice(j).match(/^[A-Za-z][^\s/>]*/); if (!nm) return null;
+  const name = nm[0].toLowerCase(); j += nm[0].length; const attrs = {};
+  while (j < html.length) {
+    while (j < html.length && /[\s/]/.test(html[j])) j++;
+    if (html[j] === ">") return { name, attrs, end: j + 1 };
+    const an = html.slice(j).match(/^[^\s/>=][^\s/>=]*/); if (!an) { j++; continue; }
+    const key = an[0].toLowerCase(); j += an[0].length;
+    while (/\s/.test(html[j] || "")) j++;
+    let val = "";
+    if (html[j] === "=") {
+      j++; while (/\s/.test(html[j] || "")) j++;
+      const q = html[j];
+      if (q === '"' || q === "'") { const e = html.indexOf(q, j + 1); val = html.slice(j + 1, e < 0 ? html.length : e); j = e < 0 ? html.length : e + 1; }
+      else { const m = html.slice(j).match(/^[^\s>]*/); val = m[0]; j += val.length; }
+    }
+    if (!(key in attrs)) attrs[key] = decodeEnt(val);
+  }
+  return { name, attrs, end: html.length };
+}
+export function scanMetaElements(html) {
+  const out = []; let i = 0, where = "head", noscript = 0;
+  const H = String(html), low = H.toLowerCase();
+  while (i < H.length) {
+    const lt = H.indexOf("<", i); if (lt < 0) break;
+    if (H.startsWith("<!--", lt)) { const e = H.indexOf("-->", lt + 4); i = e < 0 ? H.length : e + 3; continue; }
+    if (H.startsWith("<![CDATA[", lt)) { const e = H.indexOf("]]>", lt); i = e < 0 ? H.length : e + 3; continue; }
+    if (H[lt + 1] === "!" || H[lt + 1] === "?") { const e = H.indexOf(">", lt); i = e < 0 ? H.length : e + 1; continue; }
+    if (H[lt + 1] === "/") {
+      const m = low.slice(lt + 2).match(/^[a-z][^\s/>]*/); const e = H.indexOf(">", lt); i = e < 0 ? H.length : e + 1;
+      if (m && m[0] === "head" && where === "head") where = "head 之後、body 之前"; if (m && m[0] === "noscript" && noscript) noscript--; continue;
+    }
+    const t = readTag(H, lt); if (!t) { i = lt + 1; continue; }
+    i = t.end;
+    if (t.name === "body") where = "body";
+    if (t.name === "noscript") noscript++;
+    if (t.name === "meta") out.push({ attrs: t.attrs, location: noscript ? `${where}（noscript 內，保守視為有效）` : where, offset: lt });
+    if (RAW.has(t.name)) { const e = low.indexOf(`</${t.name}`, i); i = e < 0 ? H.length : e; continue; }
+    if (t.name === "template") {           /* template 內容不屬於文件；支援巢狀 */
+      let depth = 1, k = i;
+      while (depth && k < H.length) { const a = low.indexOf("<template", k), b = low.indexOf("</template", k); if (b < 0) { k = H.length; break; }
+        if (a >= 0 && a < b) { depth++; k = a + 9; } else { depth--; k = b + 10; } }
+      i = k; continue;
+    }
+    if (t.name === "plaintext") break;
+  }
+  return out;
+}
 const tokens = v => String(v).split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
 const NOINDEX = t => t === "noindex" || t === "none";
 const AGENT_OF = { robots: "所有爬蟲", googlebot: "Googlebot", bingbot: "Bingbot", "googlebot-news": "Googlebot-News（只影響 Google 新聞）" };
 const GATE_AGENTS = new Set(["所有爬蟲", "Googlebot", "Bingbot"]);
+/* X-Robots-Tag（Google 規範）：以逗號分隔；「名稱:」若不是指令（unavailable_after、max-snippet 等本身帶冒號的指令）就是爬蟲名稱，
+   之後的指令都屬於該爬蟲，直到下一個爬蟲名稱。多個標頭、或被合併成一行（以「, 」連接）都用同一套規則。 */
+const COLON_DIRECTIVES = new Set(["unavailable_after", "max-snippet", "max-image-preview", "max-video-preview"]);
+export function parseXRobotsTag(value) {
+  const out = []; let agent = "所有爬蟲";
+  for (const part of String(value).split(",")) {
+    const t = part.trim(); if (!t) continue;
+    const m = t.match(/^([A-Za-z][\w-]*)\s*:\s*(.*)$/);
+    if (m && !COLON_DIRECTIVES.has(m[1].toLowerCase())) { agent = AGENT_OF[m[1].toLowerCase()] || m[1]; if (m[2].trim()) out.push({ agent, directive: m[2].trim().toLowerCase() }); }
+    else out.push({ agent, directive: t.toLowerCase() });
+  }
+  return out;
+}
 export function indexDirectives(html, headers = null) {
-  const head = html.slice(0, (html.search(/<\/head>/i) + 1 || html.length + 1) - 1);
-  const found = [];   // { agent, source, directives }
-  for (const m of head.matchAll(/<meta\b[^>]*>/gi)) {
-    const a = attrsOf(m[0]); const name = (a.name || "").toLowerCase();
+  const found = [];   // { agent, source, location, directives }
+  for (const m of scanMetaElements(html)) {
+    const raw = m.attrs.name; if (raw == null) continue;
+    const name = raw.trim().toLowerCase();
     if (!(name in AGENT_OF) && !/bot/.test(name)) continue;
-    found.push({ agent: AGENT_OF[name] || name, source: `<meta name="${a.name}">`, directives: tokens(a.content || "") });
+    found.push({ agent: AGENT_OF[name] || name, source: `<meta name="${raw}">`, location: m.location, directives: tokens(m.attrs.content || "") });
   }
   for (const [k, v] of Object.entries(headers || {})) {
     if (k.toLowerCase() !== "x-robots-tag") continue;
-    for (const val of [].concat(v)) {
-      const mm = String(val).match(/^\s*([A-Za-z][\w-]*)\s*:\s*(.+)$/);
-      const isAgent = mm && !["noindex", "none", "nofollow", "noarchive", "nosnippet", "unavailable_after", "max-snippet", "max-image-preview", "max-video-preview", "notranslate", "noimageindex", "indexifembedded", "all", "index", "follow"].includes(mm[1].toLowerCase());
-      const agent = isAgent ? (AGENT_OF[mm[1].toLowerCase()] || mm[1]) : "所有爬蟲";
-      found.push({ agent, source: "HTTP X-Robots-Tag", directives: tokens(isAgent ? mm[2] : val) });
-    }
+    const byAgent = new Map();
+    for (const val of [].concat(v)) for (const d of parseXRobotsTag(val)) { if (!byAgent.has(d.agent)) byAgent.set(d.agent, []); byAgent.get(d.agent).push(d.directive); }
+    for (const [agent, ds] of byAgent) found.push({ agent, source: "HTTP X-Robots-Tag", location: "HTTP 標頭", directives: ds });
   }
   const noindex = found.filter(f => f.directives.some(NOINDEX));
   return { found, blocking: noindex.filter(f => GATE_AGENTS.has(f.agent)), notes: noindex.filter(f => !GATE_AGENTS.has(f.agent)) };
@@ -130,8 +230,8 @@ export function checkCoreSeo(files, getText, getHeaders = null) {
     const ogu = (head.match(/property="og:url" content="([^"]*)"/) || [])[1];
     if (ogu !== (can || u)) issues.CANONICAL.push(`${f}：og:url（${ogu ?? "缺少"}）與 canonical 不同`);
     const idx = indexDirectives(h, getHeaders ? getHeaders(f) : null);
-    for (const x of idx.blocking) issues.INDEX.push(`${f}：${x.agent} noindex（${x.source}：${x.directives.join(", ")}）`);
-    for (const x of idx.notes) notes.push(`${f}：${x.agent} noindex（${x.source}）`);
+    for (const x of idx.blocking) issues.INDEX.push(`${f}：${x.agent} noindex（${x.source}，位置：${x.location}；${x.directives.join(", ")}）`);
+    for (const x of idx.notes) notes.push(`${f}：${x.agent} noindex（${x.source}，位置：${x.location}）`);
     if (robots != null) { const b = robotsBlocks(robots, new URL(u).pathname); if (b.length) issues.ROBOTS.push(`${f}：被 robots.txt 封鎖（${b.join("；")}）`); }
     if (sitemap != null && !locs.has(u)) issues.SITEMAP.push(`${f}：${u} 不在 sitemap.xml`);
     const lds = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];

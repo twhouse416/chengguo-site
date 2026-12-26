@@ -125,7 +125,7 @@ if (status === "版本已確認") {
   { const { checkCoreSeo, SEO_LABELS } = await import(new URL("./lib/seo-core.mjs", import.meta.url).href);
     const html = files.filter(x => x.endsWith(".html"));
     const iss = checkCoreSeo(html, f => f === "robots.txt" ? aux["robots.txt"]?.body ?? null : f === "sitemap.xml" ? aux["sitemap.xml"]?.body ?? null : live[f]?.body ?? null,
-      f => { const v = live[f]?.headers?.["x-robots-tag"]; return v ? { "X-Robots-Tag": v.split(/,(?=\s*[A-Za-z][\w-]*\s*:)/) } : {}; });
+      f => { const v = live[f]?.headers?.["x-robots-tag"]; return v ? { "X-Robots-Tag": v } : {}; });   // 2026/12/26d：合併後的標頭交給 seo-core 的 parseXRobotsTag 解析（與建置檢查同一套）
     for (const [k, id] of [["INDEX", "LIVE-SEO-INDEX"], ["ROBOTS", "LIVE-SEO-ROBOTS"], ["CANONICAL", "LIVE-SEO-CANONICAL"], ["SITEMAP", "LIVE-SEO-SITEMAP"]])
       add(id, "正式站複驗", BASE, SEO_LABELS[k], iss[k].length ? iss[k].slice(0, 6).join("；") : "0 項", !iss[k].length);
     if (iss.notes?.length) add("LIVE-SEO-NOTES", "正式站複驗", BASE, "只影響特定產品的索引指令（提醒）", iss.notes.slice(0, 6).join("；"), false, "warning");

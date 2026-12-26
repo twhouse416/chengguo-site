@@ -23,6 +23,7 @@ export function runSeoRuleTests(root) {
     const known = new Set(CRAWLERS.map(c => c.token));
     for (const c of fx.robots || []) { if (typeof c.robots !== "string" || !Array.isArray(c.checks) || !c.checks.length) probs.push(`${c.id}：robots 或 checks 格式錯誤`);
       for (const k of c.checks || []) if (!known.has(k.crawler) || typeof k.path !== "string" || typeof k.allowed !== "boolean") probs.push(`${c.id}：檢查項目格式錯誤（${k.crawler} ${k.path}）`); }
+    for (const c of [...(fx.robots || []), ...(fx.index || [])]) if (!c.basis) probs.push(`${c.id}：缺少規範依據 basis`);
     for (const c of fx.index || []) if (typeof c.head !== "string" || !Array.isArray(c.blocking) || !Array.isArray(c.notes)) probs.push(`${c.id}：head／blocking／notes 格式錯誤`);
   }
   add("SEO-EQ-FIX", "tests/seo-rules-fixtures.json", "素材完整、格式正確、編號不重複", err || (probs.length ? `【測試素材損壞】${probs.join("；")}` : `robots ${fx.robots.length} 案、索引指令 ${fx.index.length} 案`), !err && !probs.length);
@@ -35,17 +36,17 @@ export function runSeoRuleTests(root) {
       ok = got.every(k => k.got === k.allowed);
       actual = got.map(k => `${k.crawler} ${k.path}：${k.got ? "允許" : "封鎖"}（群組 ${k.group}，${k.rule}）${k.got === k.allowed ? "" : "✗"}`).join("；");
     } catch (e) { ok = false; actual = `檢查程式中斷：${e.message}`; }
-    add(c.id, `${c.desc}｜${c.robots.replace(/\n/g, "⏎")}`, c.checks.map(k => `${k.crawler} ${k.path}：${k.allowed ? "允許" : "封鎖"}`).join("；"), actual, ok);
+    add(c.id, `${c.desc}｜依據：${c.basis || "未註明"}｜${c.robots.replace(/\r?\n/g, "⏎")}`, c.checks.map(k => `${k.crawler} ${k.path}：${k.allowed ? "允許" : "封鎖"}`).join("；"), actual, ok);
   }
   for (const c of fx.index) {
     let actual, ok;
     try {
-      const d = indexDirectives(`<html><head>${c.head}</head><body><h1>x</h1></body></html>`, c.headers);
+      const d = indexDirectives(`<!DOCTYPE html><html><head><title>t</title>${c.head}</head>${c.between || ""}<body><h1>x</h1>${c.body || ""}</body></html>`, c.headers);
       const b = [...new Set(d.blocking.map(x => x.agent))].sort(), n = [...new Set(d.notes.map(x => x.agent))].sort();
       ok = JSON.stringify(b) === JSON.stringify([...c.blocking].sort()) && JSON.stringify(n) === JSON.stringify([...c.notes].sort());
       actual = `不收錄：${b.join("、") || "無"}；提醒：${n.join("、") || "無"}`;
     } catch (e) { ok = false; actual = `檢查程式中斷：${e.message}`; }
-    add(c.id, `${c.desc}｜${c.head || ""}${c.headers ? `｜標頭 ${JSON.stringify(c.headers)}` : ""}`, `不收錄：${c.blocking.join("、") || "無"}；提醒：${c.notes.join("、") || "無"}`, actual, ok);
+    add(c.id, `${c.desc}｜依據：${c.basis || "未註明"}｜head：${c.head || "（無）"}${c.between ? `｜head 與 body 之間：${c.between}` : ""}${c.body ? `｜body：${c.body}` : ""}${c.headers ? `｜標頭 ${JSON.stringify(c.headers)}` : ""}`, `不收錄：${c.blocking.join("、") || "無"}；提醒：${c.notes.join("、") || "無"}`, actual, ok);
   }
   return results;
 }

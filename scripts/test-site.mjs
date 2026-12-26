@@ -92,6 +92,11 @@ export async function runSiteChecksAsync() {
       ["SEO-MUT-15", "FAQ 專區加上 Googlebot 專用 noindex", "INDEX", { [FAQ]: h => h.replace("</head>", '<meta name="googlebot" content="noindex"></head>') }],
       ["SEO-MUT-16", "新青安文章加上屬性對調、單引號、大寫的 noindex", "INDEX", { [ART]: h => h.replace("</head>", "<META CONTENT='NONE' NAME='Robots'></head>") }],
       ["SEO-MUT-17", "robots.txt 封鎖 /notes/*.html$", "ROBOTS", { "robots.txt": t => t.replace("Disallow: /admin/", "Disallow: /admin/\nDisallow: /notes/*.html$") }],
+      /* 2026/12/26d：回報的四個案例，用實際頁面副本在記憶體裡改 */
+      ["SEO-MUT-19", "robots.txt 末尾加上 Googlebot＋Sitemap＋GPTBot＋Disallow: /（Sitemap 夾在 user-agent 之間）", "ROBOTS", { "robots.txt": t => t + "\nUser-agent: Googlebot\nSitemap: https://k7.com.tw/sitemap.xml\nUser-agent: GPTBot\nDisallow: /\n" }],
+      ["SEO-MUT-20", "robots.txt 末尾加上 User-agent: Googlebot*＋Disallow: /", "ROBOTS", { "robots.txt": t => t + "\nUser-agent: Googlebot*\nDisallow: /\nSitemap: https://k7.com.tw/sitemap.xml\n" }],
+      ["SEO-MUT-21", "FAQ 專區 body 裡加上 Googlebot noindex", "INDEX", { [FAQ]: h => h.replace("</body>", '<meta name="googlebot" content="noindex"></body>') }],
+      ["SEO-MUT-22", "FAQ 專區註解裡有 noindex、body 裡也有真正的 robots noindex", "INDEX", { [FAQ]: h => h.replace("</head>", '<!-- <meta name="robots" content="noindex"> --></head>').replace("</body>", '<meta name="robots" content="noindex"></body>') }],
     ];
     for (const [id, desc, key, mods] of MUT) {
       let actual, ok;
@@ -114,6 +119,25 @@ export async function runSiteChecksAsync() {
     const c = checkCoreSeo(core, rd, () => ({ "X-Robots-Tag": "max-snippet:-1" }));
     const ok = r.INDEX.length === 1 && /faq\/index\.html：Googlebot noindex/.test(r.INDEX[0]) && !c.INDEX.length;
     out.results.push({ ...mk("SEO-MUT-18", "檢查程式自我驗證", "模擬回應標頭", "FAQ 專區 X-Robots-Tag: googlebot: noindex 被抓到；控制組（max-snippet）不誤報", `${r.INDEX.join("；") || "沒有報錯"}｜控制組：${c.INDEX.length ? c.INDEX.join("；") : "0 項"}`, ok), input: "X-Robots-Tag" });
+  }
+  { /* SEO-MUT-23～25（控制組，不得誤擋）：註解、script 字串、跳脫範例裡的 noindex 都不是有效指令 */
+    const { coreFiles } = await import(new URL("./lib/fingerprint.mjs", import.meta.url).href);
+    const { files: cf, notes } = coreFiles(ROOT);
+    const core = [...cf, ...notes.map(s => `notes/${webSlug(s)}.html`)].filter(f => !f.endsWith(".css"));
+    const rd = f => existsSync(path.join(ROOT, f)) ? readFileSync(path.join(ROOT, f), "utf-8") : null;
+    const FAQP = "faq/index.html";
+    for (const [id, desc, mut] of [
+      ["SEO-MUT-23", "FAQ 專區 head 加上註解 <!-- <meta name=\"googlebot\" content=\"noindex\"> -->（回報的誤擋）", h => h.replace("</head>", '<!-- <meta name="googlebot" content="noindex"> --></head>')],
+      ["SEO-MUT-24", "FAQ 專區 body 加上 script 字串 '<meta name=\"robots\" content=\"noindex\">'", h => h.replace("</body>", `<script>var x='<meta name="robots" content="noindex">';</script></body>`)],
+      ["SEO-MUT-25", "FAQ 專區 body 加上跳脫顯示的範例 &lt;meta name=\"robots\" content=\"noindex\"&gt;", h => h.replace("</body>", '<pre>&lt;meta name="robots" content="noindex"&gt;</pre></body>')],
+    ]) {
+      let actual, ok;
+      try { const before = rd(FAQP), after = mut(before); if (after === before) throw new Error("無法製造這個情境");
+        const r = checkCoreSeo(core, f => f === FAQP ? after : rd(f)); const bad = Object.entries(r).filter(([k, v]) => k !== "notes" && v.length);
+        ok = !bad.length; actual = bad.length ? `誤擋：${bad.map(([k, v]) => `${k} ${v[0]}`).join("；")}` : "沒有報錯（正確：這些不是有效的 meta 元素）"; }
+      catch (e) { ok = false; actual = `案例無法建立（不算驗證成功）：${e.message}`; }
+      out.results.push({ ...mk(id, "檢查程式自我驗證", "記憶體內修改", "核心 SEO 檢查全部通過（不得誤擋）", actual, ok), input: desc });
+    }
   }
   /* 2026/12/26b：發布判定（PUB-xx）——比對失敗即停止、人工途徑只認明確的手動執行 */
   for (const r of await runPublishDecisionTests()) out.results.push({ ...r, severity: "critical" });
