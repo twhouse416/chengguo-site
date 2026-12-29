@@ -1,15 +1,15 @@
 # 文章外部連結健檢
 
-檢查時間：2026-12-22 07:07 UTC
+檢查時間：2026-12-29 05:09 UTC
 
-共 40 條：正常 38 條、失效 2 條、轉址 1 條
+共 42 條：正常 39 條、失效 1 條、被防護擋下 2 條、轉址 1 條
 
 | 狀態 | 網址 | 實際頁面標題 | 用在哪 |
 |---|---|---|---|
 | 轉址 | http://www.kingtown.com.tw | 京城建設<br>→ https://www.kingtown.com.tw// | how-to-check-developer-kaohsiung |
 | 正常 | https://cpc.ey.gov.tw/Page/6C059838CA9744A8/3becd752-5f9b-415b-b089-69ee310373ba | 行政院通過「成屋買賣定型化契約」(建物現況確認書)修正規範，增加揭露建物現況，保障消費者權益 (行政院消費者保護會-新聞稿) | seller-disclosure-duty |
 | 正常 | https://download.tax.nat.gov.tw/irn/IRN2_QA.pdf | （application/pdf） | property-tax-2-0-complete-guide |
-| 失效 403 | https://findbiz.nat.gov.tw/ | Attention Required! \| Cloudflare | how-to-check-developer-kaohsiung |
+| 被網站防護擋下，無法自動確認（HTTP 403） | https://findbiz.nat.gov.tw/ | Attention Required! \| Cloudflare | how-to-check-developer-kaohsiung |
 | 正常 | https://gushan.kcg.gov.tw/cp.aspx?n=E51DBA52BA43E850 | 鼓山區公所-學區劃分 | school-district-worth-buying、same-road-different-school-zone、school-transfer-kaohsiung |
 | 正常 | https://landp.kcg.gov.tw/ | &#x9AD8;&#x96C4;&#x5E02;&#x653F;&#x5E9C;&#x5730;&#x653F;&#x5C40;&#x516 | check-before-mortgage |
 | 正常 | https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=B0000001 | 民法-全國法規資料庫 | home-inspection-and-handover、moving-day-gap-when-trading-up |
@@ -36,13 +36,15 @@
 | 正常 | https://www.ey.gov.tw/File/399F33D0683F2239?A=C | （Application/PDF） | seller-disclosure-duty、earnest-money-vs-offer-letter、home-inspection-and-handover |
 | 正常 | https://www.ey.gov.tw/File/B78B1054BB1E18E | （Application/PDF） | exclusive-vs-general-listing、earnest-money-vs-offer-letter |
 | 正常 | https://www.ey.gov.tw/Page/5A8A0CB5B41DA11E/ada805bf-1ccf-46e2-b13a-6cade76ec000 | 青安3.0方案 (行政院全球資訊網-重要政策) | qingan-3-0-thresholds |
-| 正常 | https://www.jcic.org.tw/main_ch/index.aspx | 財團法人金融聯合徵信中心 | jcic-credit-inquiry-mortgage |
+| 正常 | https://www.jcic.org.tw/main_ch/docDetail.aspx?uid=78&pid=75&docid=84 | 信用資料的揭露期限 - 財團法人金融聯合徵信中心 | jcic-credit-inquiry-mortgage |
+| 正常 | https://www.jcic.org.tw/main_ch/docDetail.aspx?uid=90&pid=47&docid=79 | 與個人信用評分相關問題 - 財團法人金融聯合徵信中心 | jcic-credit-inquiry-mortgage |
+| 正常 | https://www.jcic.org.tw/report/report_S1.html | 被查詢紀錄 \|一步步讀懂當事人綜合信用報告 | jcic-credit-inquiry-mortgage |
 | 正常 | https://www.kctax.gov.tw/main/index.aspx | 高雄市稅捐稽徵處-全球資訊網 | home-buying-costs-taiwan、self-use-land-value-tax |
 | 正常 | https://www.kh.edu.tw/ | 高雄市政府教育局全球資訊網-首頁 | art-museum-vs-nong16、school-district-worth-buying、same-road-different-school-zone |
 | 正常 | https://www.kmfa.gov.tw/Environment.aspx | 高雄市立美術館 | school-district-worth-buying |
 | 正常 | https://www.krtc.com.tw/Guide/station_transfer?id=bd5435a1ddc7441eb7d2e957ea074eb4 | 巨蛋 - 高雄捷運全球資訊網 | school-district-worth-buying |
 | 正常 | https://www.landbank.com.tw/Calculate/Repayment | 臺灣土地銀行-貸款還款方式說明 | qingan-3-0-thresholds、mortgage-grace-period-when-not-to-use |
-| 失效 403 | https://www.leju.com.tw/community/Leb711717115b3a | Just a moment... | kaohsiung-art-museum-2-vs-3-bedroom |
+| 被網站防護擋下，無法自動確認（HTTP 403） | https://www.leju.com.tw/community/Leb711717115b3a | Just a moment... | kaohsiung-art-museum-2-vs-3-bedroom |
 | 正常 | https://www.nta.gov.tw/singlehtml/109 | 問答集(青安3.0)-財政部國庫署全球資訊網 | qingan-3-0-thresholds |
 | 正常 | https://www.ntbk.gov.tw/ | 財政部高雄國稅局全球資訊網 | repurchase-tax-refund-order、buy-first-or-sell-first、home-selling-costs-taiwan |
-| 正常 | https://www.sinyi.com.tw/communitylist/communityinfo/0030205 | 美術白天鵝｜近三個月平均單價39.2萬/坪 - 信義房屋 | kaohsiung-art-museum-2-vs-3-bedroom |
+| 失效 0 | https://www.sinyi.com.tw/communitylist/communityinfo/0030205 | fetch failed | kaohsiung-art-museum-2-vs-3-bedroom |
