@@ -35,6 +35,11 @@ jobs:
         with:
           node-version: "22"
 
+      - name: 先驗判定規則本身
+        # 判定規則（正常／內容失效／被防護擋下／失效）改過之後，先用固定素材驗一遍，
+        # 規則壞了就停在這裡，不會把錯的結果寫進 issue。素材：tests/link-check-fixtures.json
+        run: node scripts/test-link-check.mjs
+
       - name: 檢查連結
         id: check
         run: |
@@ -93,9 +98,14 @@ jobs:
               core.notice(`已開啟 issue #${created.data.number}（${process.env.DEAD} 條失效）`);
             }
 
-      - name: 全部正常就關掉舊的 issue
+      - name: 沒有失效就關掉舊的 issue
+        # 「被網站防護擋下」的連結不算失效（程式看不到內容，無法判斷好壞），
+        # 所以只剩這種時也會關掉 issue，但留言裡會列出是哪幾條，提醒偶爾用瀏覽器點一下。
         if: steps.check.outputs.has_dead == 'false'
         uses: actions/github-script@v9
+        env:
+          BLOCKED: ${{ steps.check.outputs.blocked_count }}
+          BLOCKED_BODY: ${{ steps.check.outputs.blocked_body }}
         with:
           script: |
             const title = "文章外部連結失效";
@@ -108,11 +118,13 @@ jobs:
               await github.rest.issues.createComment({
                 owner: context.repo.owner, repo: context.repo.repo,
                 issue_number: existing.number,
-                body: `連結都正常了（${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC）。自動關閉。`,
+                body: (Number(process.env.BLOCKED || 0) > 0
+                  ? `沒有失效的連結了（${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC）。自動關閉。\n\n${process.env.BLOCKED_BODY}`
+                  : `連結都正常了（${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC）。自動關閉。`),
               });
               await github.rest.issues.update({
                 owner: context.repo.owner, repo: context.repo.repo,
                 issue_number: existing.number, state: "closed",
               });
-              core.notice(`連結全部正常，已關閉 issue #${existing.number}`);
+              core.notice(`沒有失效連結，已關閉 issue #${existing.number}${Number(process.env.BLOCKED || 0) > 0 ? `（另有 ${process.env.BLOCKED} 條被防護擋下、無法自動確認）` : ""}`);
             }
