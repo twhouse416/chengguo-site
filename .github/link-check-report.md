@@ -1,8 +1,8 @@
 # 文章外部連結健檢
 
-檢查時間：2026-12-29 05:09 UTC
+檢查時間：2026-12-29 07:45 UTC
 
-共 42 條：正常 39 條、失效 1 條、被防護擋下 2 條、轉址 1 條
+共 44 條：正常 42 條、失效 0 條、被防護擋下 2 條、轉址 2 條
 
 | 狀態 | 網址 | 實際頁面標題 | 用在哪 |
 |---|---|---|---|
@@ -14,10 +14,12 @@
 | 正常 | https://landp.kcg.gov.tw/ | &#x9AD8;&#x96C4;&#x5E02;&#x653F;&#x5E9C;&#x5730;&#x653F;&#x5C40;&#x516 | check-before-mortgage |
 | 正常 | https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=B0000001 | 民法-全國法規資料庫 | home-inspection-and-handover、moving-day-gap-when-trading-up |
 | 正常 | https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0060066 | 不動產經紀業管理條例-全國法規資料庫 | home-selling-costs-taiwan、seller-disclosure-duty、exclusive-vs-general-listing |
-| 正常 | https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070118 | 公寓大廈管理條例-全國法規資料庫 | ruifeng-arena-selling-prep-checklist |
+| 正常 | https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070118 | 公寓大廈管理條例-全國法規資料庫 | ruifeng-arena-selling-prep-checklist、zhongdu-terrace-home-buying-guide |
 | 正常 | https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340003 | 所得稅法-全國法規資料庫 | repurchase-tax-refund-order、home-selling-costs-taiwan、property-tax-2-0-complete-guide |
 | 正常 | https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340072 | 遺產及贈與稅法-全國法規資料庫 | gift-property-to-children-tax、inherited-property-sale-tax |
+| 正常 | https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=D0060053&flno=273 | 地籍測量實施規則&#167;273-全國法規資料庫 | zhongdu-terrace-home-buying-guide |
 | 正常 | https://laws.gov.taipei/Law/LawSearch/LawArticleContent/FL003824 | 臺北市法規查詢系統 | how-to-check-developer-kaohsiung |
+| 轉址 | https://lin.ee/Y7D8Ygk | Add LINE friend<br>→ https://line.me/R/ti/p/@712dowxw?oat_content=url&ts=09091720 | zhongdu-terrace-home-buying-guide |
 | 正常 | https://lvr.land.moi.gov.tw/ | 內政部:::不動產交易實價查詢服務網 | 高雄美術館買房攻略-房價-生活機能-建案與選屋重點一次看-高雄買房顧問澄果團隊、為什麼我們專營高雄美術館特區、down-payment-four-districts |
 | 正常 | https://lvr.land.moi.gov.tw/jsp/qa.jsp | 內政部:::不動產交易實價查詢服務網 | nong16-home-valuation-jingcheng-alexander |
 | 正常 | https://orgws.kcg.gov.tw/001/KcgOrgUploadFiles/10/RelFile/7330/514384/00ef66e4-072e-452b-8fc8-c40e4b365425.pdf | （application/pdf） | same-road-different-school-zone、school-transfer-kaohsiung |
@@ -45,6 +47,6 @@
 | 正常 | https://www.krtc.com.tw/Guide/station_transfer?id=bd5435a1ddc7441eb7d2e957ea074eb4 | 巨蛋 - 高雄捷運全球資訊網 | school-district-worth-buying |
 | 正常 | https://www.landbank.com.tw/Calculate/Repayment | 臺灣土地銀行-貸款還款方式說明 | qingan-3-0-thresholds、mortgage-grace-period-when-not-to-use |
 | 被網站防護擋下，無法自動確認（HTTP 403） | https://www.leju.com.tw/community/Leb711717115b3a | Just a moment... | kaohsiung-art-museum-2-vs-3-bedroom |
+| 正常 | https://www.nlma.gov.tw/ch/titlelist/interpcomp/11779 | undefined | zhongdu-terrace-home-buying-guide |
 | 正常 | https://www.nta.gov.tw/singlehtml/109 | 問答集(青安3.0)-財政部國庫署全球資訊網 | qingan-3-0-thresholds |
 | 正常 | https://www.ntbk.gov.tw/ | 財政部高雄國稅局全球資訊網 | repurchase-tax-refund-order、buy-first-or-sell-first、home-selling-costs-taiwan |
-| 失效 0 | https://www.sinyi.com.tw/communitylist/communityinfo/0030205 | fetch failed | kaohsiung-art-museum-2-vs-3-bedroom |
