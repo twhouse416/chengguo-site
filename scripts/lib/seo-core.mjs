@@ -117,7 +117,7 @@ export function robotsBlocks(robots, urlPath, crawlers = CRAWLERS) {
    ・head 與 body 裡的 meta 都算（Google 說明：robots meta 放在 body 也會遵循），報告會寫出位置。
    ・<noscript> 裡的 meta：瀏覽器在啟用 JavaScript 時當成文字，但無法確認每個搜尋引擎的處理方式 → 保守視為有效（寧可擋下再人工確認）。
    ・屬性：名稱大小寫不分、值可用雙引號／單引號／不加引號，重複屬性以第一個為準（HTML 規範），常見字元參照會解碼。 */
-const RAW = new Set(["script", "style", "textarea", "title", "xmp", "iframe", "noembed", "noframes"]);
+const RAW = new Set(["style", "textarea", "title", "xmp", "iframe", "noembed", "noframes"]);   // script 另外依跳脫狀態處理
 const decodeEnt = v => v.replace(/&(#x[0-9a-f]+|#\d+|quot|amp|apos|lt|gt|nbsp);?/gi, (m, e) => {
   const k = e.toLowerCase();
   if (k[0] === "#") { const n = k[1] === "x" ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10); return Number.isFinite(n) ? String.fromCodePoint(n) : m; }
@@ -143,30 +143,78 @@ function readTag(html, i) {
   }
   return { name, attrs, end: html.length };
 }
+/* 2026/12/26e：依 WHATWG HTML 規範的分詞規則掃描（不是完整解析器，但下列結束條件都照規範）：
+   ・註解：<!-- 之後立刻 > 或 -> 就結束（<!--> 與 <!--->）；否則找第一個 --> 或 --!>（--!> 也會結束註解）；沒有結束就到檔尾。
+   ・script：只有「</script」後面接空白、/ 或 > 才結束；</scripture> 不算。另外照規範處理 <!-- 與 <script 造成的跳脫狀態
+     （script data escaped／double escaped）：在 <!-- … <script …> … --> 之間出現的 </script> 不會結束 script。
+   ・style、textarea、title、xmp、iframe、noembed、noframes：同樣只認「</名稱」接空白、/ 或 > 的結束標籤。
+   ・template：內容照一般 HTML 分詞（所以 template 裡的註解、script 照常處理），只是其中的 meta 不屬於文件；
+     只有真正的 </template> 結束標籤（不在註解或 script 裡）才會關閉，支援巢狀。沒有關閉就到檔尾都算 template 內容。 */
+const endTagAt = (low, name, from) => {
+  const re = new RegExp(`</${name}(?=[\\s/>]|$)`, "g"); re.lastIndex = from; const m = re.exec(low); return m ? m.index : -1;
+};
+function skipScript(low, from) {
+  /* 回傳 script 內容結束的位置（指向 </script 的 <），沒有就回傳字串長度 */
+  let i = from, state = "data";
+  while (i < low.length) {
+    if (state === "data") {
+      const c = low.indexOf("<!--", i), e = endTagAt(low, "script", i);
+      if (e >= 0 && (c < 0 || e < c)) return e;
+      if (c < 0) return low.length;
+      state = "escaped"; i = c + 4; continue;
+    }
+    const close = low.indexOf("-->", i);
+    const endRe = /<\/script(?=[\s/>]|$)/g; endRe.lastIndex = i; const em = endRe.exec(low); const e = em ? em.index : -1;
+    if (state === "escaped") {
+      const openRe = /<script(?=[\s/>]|$)/g; openRe.lastIndex = i; const om = openRe.exec(low); const o = om ? om.index : -1;
+      const cands = [[close, "close"], [e, "end"], [o, "open"]].filter(([x]) => x >= 0).sort((a, b) => a[0] - b[0]);
+      if (!cands.length) return low.length;
+      const [pos, kind] = cands[0];
+      if (kind === "close") { state = "data"; i = pos + 3; } else if (kind === "end") return pos; else { state = "double"; i = pos + 7; }
+      continue;
+    }
+    /* double escaped：--> 回到 data；</script> 只回到 escaped，不結束 script */
+    const cands = [[close, "close"], [e, "end"]].filter(([x]) => x >= 0).sort((a, b) => a[0] - b[0]);
+    if (!cands.length) return low.length;
+    const [pos, kind] = cands[0];
+    if (kind === "close") { state = "data"; i = pos + 3; } else { state = "escaped"; i = pos + 9; }
+  }
+  return low.length;
+}
+function commentEnd(H, lt) {
+  /* lt 指向 <!--；回傳註解之後的位置 */
+  const k = lt + 4;
+  if (H.startsWith(">", k)) return k + 1;          // <!-->
+  if (H.startsWith("->", k)) return k + 2;         // <!--->
+  const a = H.indexOf("-->", k), b = H.indexOf("--!>", k);
+  const cand = [a >= 0 ? a + 3 : -1, b >= 0 ? b + 4 : -1].filter(x => x >= 0);
+  return cand.length ? Math.min(...cand) : H.length;
+}
 export function scanMetaElements(html) {
-  const out = []; let i = 0, where = "head", noscript = 0;
+  const out = []; let i = 0, where = "head", noscript = 0, template = 0;
   const H = String(html), low = H.toLowerCase();
   while (i < H.length) {
     const lt = H.indexOf("<", i); if (lt < 0) break;
-    if (H.startsWith("<!--", lt)) { const e = H.indexOf("-->", lt + 4); i = e < 0 ? H.length : e + 3; continue; }
+    if (H.startsWith("<!--", lt)) { i = commentEnd(H, lt); continue; }
     if (H.startsWith("<![CDATA[", lt)) { const e = H.indexOf("]]>", lt); i = e < 0 ? H.length : e + 3; continue; }
     if (H[lt + 1] === "!" || H[lt + 1] === "?") { const e = H.indexOf(">", lt); i = e < 0 ? H.length : e + 1; continue; }
     if (H[lt + 1] === "/") {
       const m = low.slice(lt + 2).match(/^[a-z][^\s/>]*/); const e = H.indexOf(">", lt); i = e < 0 ? H.length : e + 1;
-      if (m && m[0] === "head" && where === "head") where = "head 之後、body 之前"; if (m && m[0] === "noscript" && noscript) noscript--; continue;
+      if (!m) continue;
+      if (m[0] === "template" && template) template--;
+      else if (!template) { if (m[0] === "head" && where === "head") where = "head 之後、body 之前"; if (m[0] === "noscript" && noscript) noscript--; }
+      continue;
     }
     const t = readTag(H, lt); if (!t) { i = lt + 1; continue; }
     i = t.end;
-    if (t.name === "body") where = "body";
-    if (t.name === "noscript") noscript++;
-    if (t.name === "meta") out.push({ attrs: t.attrs, location: noscript ? `${where}（noscript 內，保守視為有效）` : where, offset: lt });
-    if (RAW.has(t.name)) { const e = low.indexOf(`</${t.name}`, i); i = e < 0 ? H.length : e; continue; }
-    if (t.name === "template") {           /* template 內容不屬於文件；支援巢狀 */
-      let depth = 1, k = i;
-      while (depth && k < H.length) { const a = low.indexOf("<template", k), b = low.indexOf("</template", k); if (b < 0) { k = H.length; break; }
-        if (a >= 0 && a < b) { depth++; k = a + 9; } else { depth--; k = b + 10; } }
-      i = k; continue;
+    if (t.name === "template") { template++; continue; }
+    if (!template) {
+      if (t.name === "body") where = "body";
+      if (t.name === "noscript") noscript++;
+      if (t.name === "meta") out.push({ attrs: t.attrs, location: noscript ? `${where}（noscript 內，保守視為有效）` : where, offset: lt });
     }
+    if (t.name === "script") { i = skipScript(low, i); continue; }
+    if (RAW.has(t.name)) { const e = endTagAt(low, t.name, i); i = e < 0 ? H.length : e; continue; }
     if (t.name === "plaintext") break;
   }
   return out;

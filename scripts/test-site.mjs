@@ -97,6 +97,10 @@ export async function runSiteChecksAsync() {
       ["SEO-MUT-20", "robots.txt 末尾加上 User-agent: Googlebot*＋Disallow: /", "ROBOTS", { "robots.txt": t => t + "\nUser-agent: Googlebot*\nDisallow: /\nSitemap: https://k7.com.tw/sitemap.xml\n" }],
       ["SEO-MUT-21", "FAQ 專區 body 裡加上 Googlebot noindex", "INDEX", { [FAQ]: h => h.replace("</body>", '<meta name="googlebot" content="noindex"></body>') }],
       ["SEO-MUT-22", "FAQ 專區註解裡有 noindex、body 裡也有真正的 robots noindex", "INDEX", { [FAQ]: h => h.replace("</head>", '<!-- <meta name="robots" content="noindex"> --></head>').replace("</body>", '<meta name="robots" content="noindex"></body>') }],
+      /* 2026/12/26e：回報的三項與其相鄰情境（有效的限制要抓到） */
+      ["SEO-MUT-26", "FAQ 專區 body：<!-- harmless --!> 之後放有效 Googlebot noindex", "INDEX", { [FAQ]: h => h.replace("</body>", '<!-- harmless --!><meta name="googlebot" content="noindex"></body>') }],
+      ["SEO-MUT-27", "FAQ 專區 body：script 裡有 </scripture>，script 結束後放有效 noindex", "INDEX", { [FAQ]: h => h.replace("</body>", '<script>var s="</scripture>";</script><meta name="robots" content="noindex"></body>') }],
+      ["SEO-MUT-28", "FAQ 專區 body：template 內註解有 </template>，template 結束後放有效 noindex", "INDEX", { [FAQ]: h => h.replace("</body>", '<template><!-- </template> --><p>x</p></template><meta name="robots" content="noindex"></body>') }],
     ];
     for (const [id, desc, key, mods] of MUT) {
       let actual, ok;
@@ -120,7 +124,7 @@ export async function runSiteChecksAsync() {
     const ok = r.INDEX.length === 1 && /faq\/index\.html：Googlebot noindex/.test(r.INDEX[0]) && !c.INDEX.length;
     out.results.push({ ...mk("SEO-MUT-18", "檢查程式自我驗證", "模擬回應標頭", "FAQ 專區 X-Robots-Tag: googlebot: noindex 被抓到；控制組（max-snippet）不誤報", `${r.INDEX.join("；") || "沒有報錯"}｜控制組：${c.INDEX.length ? c.INDEX.join("；") : "0 項"}`, ok), input: "X-Robots-Tag" });
   }
-  { /* SEO-MUT-23～25（控制組，不得誤擋）：註解、script 字串、跳脫範例裡的 noindex 都不是有效指令 */
+  { /* SEO-MUT-23～25、29～31（控制組，不得誤擋）：註解、script 字串、跳脫範例裡的 noindex 都不是有效指令 */
     const { coreFiles } = await import(new URL("./lib/fingerprint.mjs", import.meta.url).href);
     const { files: cf, notes } = coreFiles(ROOT);
     const core = [...cf, ...notes.map(s => `notes/${webSlug(s)}.html`)].filter(f => !f.endsWith(".css"));
@@ -130,6 +134,10 @@ export async function runSiteChecksAsync() {
       ["SEO-MUT-23", "FAQ 專區 head 加上註解 <!-- <meta name=\"googlebot\" content=\"noindex\"> -->（回報的誤擋）", h => h.replace("</head>", '<!-- <meta name="googlebot" content="noindex"> --></head>')],
       ["SEO-MUT-24", "FAQ 專區 body 加上 script 字串 '<meta name=\"robots\" content=\"noindex\">'", h => h.replace("</body>", `<script>var x='<meta name="robots" content="noindex">';</script></body>`)],
       ["SEO-MUT-25", "FAQ 專區 body 加上跳脫顯示的範例 &lt;meta name=\"robots\" content=\"noindex\"&gt;", h => h.replace("</body>", '<pre>&lt;meta name="robots" content="noindex"&gt;</pre></body>')],
+      /* 2026/12/26e：回報的三項誤擋情境（不生效的文字不得誤擋） */
+      ["SEO-MUT-29", "FAQ 專區 body：<!-- <meta …noindex> --!>（註解以 --!> 結束）", h => h.replace("</body>", '<!-- <meta name="googlebot" content="noindex"> --!></body>')],
+      ["SEO-MUT-30", "FAQ 專區 body：script 字串裡 </scripture> 之後的假 meta", h => h.replace("</body>", `<script>var s="</scripture><meta name='robots' content='noindex'>";</script></body>`)],
+      ["SEO-MUT-31", "FAQ 專區 body：template 內註解有 </template>，假 meta 仍在 template 內", h => h.replace("</body>", '<template><!-- </template> --><meta name="robots" content="noindex"></template></body>')],
     ]) {
       let actual, ok;
       try { const before = rd(FAQP), after = mut(before); if (after === before) throw new Error("無法製造這個情境");

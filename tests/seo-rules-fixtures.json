@@ -1,5 +1,5 @@
 {
- "version": "2026-12-26d",
+ "version": "2026-12-26e",
  "basisLegend": {
   "G-RTX": "Google robots.txt 規範 https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec",
   "RFC9309": "Robots Exclusion Protocol https://www.rfc-editor.org/rfc/rfc9309",
@@ -1351,6 +1351,305 @@
    "blocking": [
     "所有爬蟲"
    ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I41",
+   "desc": "【回報】<!-- harmless --!> 之後的有效 Googlebot noindex",
+   "basis": "WHATWG HTML（--!> 結束註解）＋G-META",
+   "head": "",
+   "between": "",
+   "body": "<!-- harmless --!><meta name=\"googlebot\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "Googlebot"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I42",
+   "desc": "控制組：--!> 之前、仍在註解裡的 meta 不算",
+   "basis": "WHATWG HTML",
+   "head": "",
+   "between": "",
+   "body": "<!-- <meta name=\"robots\" content=\"noindex\"> --!><p>x</p>",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I43",
+   "desc": "<!--> 立刻結束註解，之後的 meta 有效",
+   "basis": "WHATWG HTML（abrupt closing of empty comment）",
+   "head": "",
+   "between": "",
+   "body": "<!--><meta name=\"robots\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I44",
+   "desc": "<!---> 立刻結束註解，之後的 meta 有效",
+   "basis": "WHATWG HTML",
+   "head": "",
+   "between": "",
+   "body": "<!---><meta name=\"robots\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I45",
+   "desc": "註解裡的 -- 不結束註解",
+   "basis": "WHATWG HTML",
+   "head": "",
+   "between": "",
+   "body": "<!-- a -- <meta name=\"robots\" content=\"noindex\"> -->",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I46",
+   "desc": "沒有結束的註解一直到檔尾，裡面的 meta 不算",
+   "basis": "WHATWG HTML（EOF in comment）",
+   "head": "",
+   "between": "",
+   "body": "<!-- <meta name=\"robots\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I47",
+   "desc": "控制組：沒結束的註解之前的有效 meta 仍算",
+   "basis": "WHATWG HTML＋G-META",
+   "head": "",
+   "between": "",
+   "body": "<meta name=\"robots\" content=\"noindex\"><!-- <meta name=\"googlebot\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I48",
+   "desc": "註解不巢狀：<!-- <!-- --> 之後的 meta 有效",
+   "basis": "WHATWG HTML",
+   "head": "",
+   "between": "",
+   "body": "<!-- <!-- --><meta name=\"robots\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I49",
+   "desc": "【回報】script 字串裡的 </scripture> 不結束 script",
+   "basis": "WHATWG HTML（appropriate end tag）",
+   "head": "",
+   "between": "",
+   "body": "<script>var s=\"</scripture><meta name=\"robots\" content=\"noindex\">\";</script>",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I50",
+   "desc": "控制組：</script >（有空白）結束 script，之後的 meta 有效",
+   "basis": "WHATWG HTML",
+   "head": "",
+   "between": "",
+   "body": "<script>var a=1;</script ><meta name=\"robots\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I51",
+   "desc": "</SCRIPT>（大寫）結束 script",
+   "basis": "WHATWG HTML",
+   "head": "",
+   "between": "",
+   "body": "<script>var a=1;</SCRIPT><meta name=\"robots\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I52",
+   "desc": "</script/> 結束 script",
+   "basis": "WHATWG HTML",
+   "head": "",
+   "between": "",
+   "body": "<script>var a=1;</script/><meta name=\"robots\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I53",
+   "desc": "script 跳脫狀態：<!--<script></script> 之後的 meta 仍在 script 內",
+   "basis": "WHATWG HTML（script data double escaped）",
+   "head": "",
+   "between": "",
+   "body": "<script><!--<script></script><meta name=\"robots\" content=\"noindex\">--></script>",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I54",
+   "desc": "控制組：跳脫狀態結束、真正的 </script> 之後的 meta 有效",
+   "basis": "WHATWG HTML＋G-META",
+   "head": "",
+   "between": "",
+   "body": "<script><!--<script></script>x--></script><meta name=\"robots\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I55",
+   "desc": "style 裡的 </styles> 不結束 style",
+   "basis": "WHATWG HTML",
+   "head": "<style>a{} </styles><meta name=\"robots\" content=\"noindex\"></style>",
+   "between": "",
+   "body": "",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I56",
+   "desc": "控制組：真正的 </style> 之後的 meta 有效",
+   "basis": "WHATWG HTML＋G-META",
+   "head": "<style>a{}</style><meta name=\"robots\" content=\"noindex\">",
+   "between": "",
+   "body": "",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I57",
+   "desc": "textarea 裡的 </textareas> 不結束 textarea",
+   "basis": "WHATWG HTML",
+   "head": "",
+   "between": "",
+   "body": "<textarea></textareas><meta name=\"robots\" content=\"noindex\"></textarea>",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I58",
+   "desc": "【回報】template 內註解裡的 </template> 不結束 template",
+   "basis": "WHATWG HTML（template 內容照一般分詞）",
+   "head": "",
+   "between": "",
+   "body": "<template><!-- </template> --><meta name=\"robots\" content=\"noindex\"></template>",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I59",
+   "desc": "控制組：真正的 </template> 之後的 meta 有效",
+   "basis": "WHATWG HTML＋G-META",
+   "head": "",
+   "between": "",
+   "body": "<template><!-- </template> --><p>x</p></template><meta name=\"robots\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I60",
+   "desc": "巢狀 template：內層結束後仍在外層 template 內",
+   "basis": "WHATWG HTML",
+   "head": "",
+   "between": "",
+   "body": "<template><template></template><meta name=\"robots\" content=\"noindex\"></template>",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I61",
+   "desc": "template 內 script 字串裡的 </template> 不結束 template",
+   "basis": "WHATWG HTML",
+   "head": "",
+   "between": "",
+   "body": "<template><script>var t=\"</template>\";</script><meta name=\"robots\" content=\"noindex\"></template>",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I62",
+   "desc": "沒有結束的 template 一直到檔尾",
+   "basis": "WHATWG HTML",
+   "head": "",
+   "between": "",
+   "body": "<template><p>x</p><meta name=\"robots\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I63",
+   "desc": "控制組：沒結束的 template 之前的有效 meta 仍算",
+   "basis": "WHATWG HTML＋G-META",
+   "head": "",
+   "between": "",
+   "body": "<meta name=\"robots\" content=\"noindex\"><template><p>x</p><meta name=\"googlebot\" content=\"noindex\">",
+   "headers": null,
+   "blocking": [
+    "所有爬蟲"
+   ],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I64",
+   "desc": "<metadata> 不是 meta",
+   "basis": "WHATWG HTML（標籤名稱完整比對）",
+   "head": "",
+   "between": "",
+   "body": "<metadata name=\"robots\" content=\"noindex\"></metadata>",
+   "headers": null,
+   "blocking": [],
+   "notes": []
+  },
+  {
+   "id": "SEO-EQ-I65",
+   "desc": "其他標籤屬性值裡的 <meta …> 文字不算",
+   "basis": "WHATWG HTML（屬性值是文字）",
+   "head": "",
+   "between": "",
+   "body": "<a title='<meta name=\"robots\" content=\"noindex\">' href=\"#\">x</a>",
+   "headers": null,
+   "blocking": [],
    "notes": []
   }
  ]
