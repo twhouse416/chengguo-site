@@ -273,7 +273,7 @@ function buildLlmsTxt({ communities, articles, dealTotal, dataUpdated, areas = [
 ${dataUpdated ? `成交資料最後更新：${dataUpdated}\n` : ""}目前收錄 ${communities.length} 個社區、${dealTotal.toLocaleString("en-US")} 筆成交紀錄。
 
 社區規格（建商、營造、戶數、樓層、公設比、車位、基地面積）取自好房網、成家網、
-591、信義房屋、樂居等公開平台，頁面上會註明出處；同一項目有兩種記載時並列兩者，
+591、樂居等公開平台，頁面上會註明出處；同一項目有兩種記載時並列兩者，
 並建議查閱建物謄本確認。查不到的欄位一律留空，不做推測。
 
 ## 門牌範圍的驗證方式
