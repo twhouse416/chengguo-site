@@ -3,13 +3,13 @@
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://k7.com.tw/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://k7.com.tw/notes/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -57,7 +57,7 @@
   </url>
   <url>
     <loc>https://k7.com.tw/faq/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2147,6 +2147,12 @@
     </video:video>
   </url>
   <url>
+    <loc>https://k7.com.tw/notes/zhongdu-terrace-home-buying-guide.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://k7.com.tw/notes/school-transfer-kaohsiung.html</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
@@ -2160,7 +2166,7 @@
   </url>
   <url>
     <loc>https://k7.com.tw/notes/how-to-check-developer-kaohsiung.html</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -2208,13 +2214,13 @@
   </url>
   <url>
     <loc>https://k7.com.tw/notes/zhongdu-area-guide.html</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://k7.com.tw/notes/kaohsiung-developers-compared.html</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -2238,7 +2244,7 @@
   </url>
   <url>
     <loc>https://k7.com.tw/notes/check-before-mortgage.html</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -2262,19 +2268,19 @@
   </url>
   <url>
     <loc>https://k7.com.tw/notes/building-height-vs-price-kaohsiung.html</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://k7.com.tw/notes/room-count-vs-price-kaohsiung.html</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://k7.com.tw/notes/lvr-remarks-column.html</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -2286,13 +2292,13 @@
   </url>
   <url>
     <loc>https://k7.com.tw/notes/gift-property-to-children-tax.html</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://k7.com.tw/notes/parking-space-price-kaohsiung.html</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -2394,7 +2400,7 @@
   </url>
   <url>
     <loc>https://k7.com.tw/notes/meishuguan-buying-guide.html</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
