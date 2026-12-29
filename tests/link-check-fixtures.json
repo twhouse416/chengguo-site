@@ -1,0 +1,521 @@
+{
+ "version": "2026-12-29a",
+ "_說明": "外部連結健檢判定規則的固定素材（scripts/lib/link-classify.mjs）。預期值依規則說明訂定，不是從程式輸出反推；不依賴任何文章或外部網站。",
+ "basisLegend": {
+  "cf": "Cloudflare 驗證頁的實際特徵：回應 403／503、標題「Just a moment...」或「Attention Required! | Cloudflare」、標頭 cf-mitigated: challenge、正文 _cf_chl_opt；一般頁面也會被插入 /cdn-cgi/challenge-platform/ 腳本",
+  "spec": "本站規則：只有明確的驗證頁訊號或 429 才算「被擋下」，其餘 4xx／5xx 照舊判失效",
+  "reg": "原有行為（改版前就成立），確認沒有被改壞"
+ },
+ "cases": [
+  {
+   "id": "LC-B01",
+   "desc": "403＋標題「Attention Required! | Cloudflare」（經濟部商工登記實際情形）",
+   "basis": "cf",
+   "input": {
+    "status": 403,
+    "headers": {
+     "server": "cloudflare"
+    },
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Attention Required! | Cloudflare</title></head><body>Sorry, you have been blocked</body></html>",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-B02",
+   "desc": "403＋標題「Just a moment...」（樂居實際情形）",
+   "basis": "cf",
+   "input": {
+    "status": 403,
+    "headers": {
+     "server": "cloudflare"
+    },
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Just a moment...</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-B03",
+   "desc": "503＋標題「Just a moment...」",
+   "basis": "cf",
+   "input": {
+    "status": 503,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Just a moment...</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-B04",
+   "desc": "403＋正文含 _cf_chl_opt、沒有標題",
+   "basis": "cf",
+   "input": {
+    "status": 403,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<html><script>window._cf_chl_opt={cvId:\"3\"}</script></html>",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-B05",
+   "desc": "200＋標頭 cf-mitigated: challenge",
+   "basis": "cf",
+   "input": {
+    "status": 200,
+    "headers": {
+     "cf-mitigated": "challenge"
+    },
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>x</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-B06",
+   "desc": "429、沒有正文",
+   "basis": "spec",
+   "input": {
+    "status": 429,
+    "headers": {},
+    "contentType": "",
+    "body": "",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-B07",
+   "desc": "429、非 HTML",
+   "basis": "spec",
+   "input": {
+    "status": 429,
+    "headers": {},
+    "contentType": "application/json",
+    "body": "{\"error\":\"rate\"}",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-B08",
+   "desc": "標頭名稱大小寫不同 CF-Mitigated: Challenge",
+   "basis": "cf",
+   "input": {
+    "status": 403,
+    "headers": {
+     "CF-Mitigated": "Challenge"
+    },
+    "contentType": "text/html; charset=utf-8",
+    "body": "",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-B09",
+   "desc": "標題前後有換行與空白",
+   "basis": "cf",
+   "input": {
+    "status": 403,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<html><head><title>\n   Just a moment...   \n</title></head></html>",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-B10",
+   "desc": "標題「Just a moment」沒有句點",
+   "basis": "cf",
+   "input": {
+    "status": 403,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Just a moment</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-B11",
+   "desc": "標題「Attention Required | Cloudflare」沒有驚嘆號",
+   "basis": "cf",
+   "input": {
+    "status": 403,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Attention Required | Cloudflare</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-B12",
+   "desc": "大寫 <TITLE> 標籤",
+   "basis": "cf",
+   "input": {
+    "status": 403,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<HTML><HEAD><TITLE>Just a moment...</TITLE></HEAD></HTML>",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-B13",
+   "desc": "403＋中文版驗證頁標題「請稍候…」（Cloudflare 依瀏覽器語言顯示）",
+   "basis": "cf",
+   "input": {
+    "status": 403,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>請稍候...</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-B14",
+   "desc": "驗證頁正文剛好含「Page not found」字樣：仍判被擋下（先判驗證頁）",
+   "basis": "spec",
+   "input": {
+    "status": 403,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Just a moment...</title></head><body>Page not found</body></html>",
+    "error": ""
+   },
+   "expect": "blocked"
+  },
+  {
+   "id": "LC-D01",
+   "desc": "一般 403「Forbidden」，雖經過 Cloudflare",
+   "basis": "spec",
+   "input": {
+    "status": 403,
+    "headers": {
+     "server": "cloudflare"
+    },
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "dead"
+  },
+  {
+   "id": "LC-D02",
+   "desc": "403、沒有正文",
+   "basis": "spec",
+   "input": {
+    "status": 403,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "",
+    "error": ""
+   },
+   "expect": "dead"
+  },
+  {
+   "id": "LC-D03",
+   "desc": "404 但標題是「Just a moment...」：404 照判失效",
+   "basis": "spec",
+   "input": {
+    "status": 404,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Just a moment...</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "dead"
+  },
+  {
+   "id": "LC-D04",
+   "desc": "410 Gone",
+   "basis": "reg",
+   "input": {
+    "status": 410,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Gone</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "dead"
+  },
+  {
+   "id": "LC-D05",
+   "desc": "500 伺服器錯誤",
+   "basis": "reg",
+   "input": {
+    "status": 500,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Internal Server Error</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "dead"
+  },
+  {
+   "id": "LC-D06",
+   "desc": "503 系統維護頁（沒有驗證頁訊號）",
+   "basis": "spec",
+   "input": {
+    "status": 503,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>系統維護中</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "dead"
+  },
+  {
+   "id": "LC-D07",
+   "desc": "403、標題只是「包含」Just a moment（不是完全相符）",
+   "basis": "spec",
+   "input": {
+    "status": 403,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Just a moment please, we are moving</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "dead"
+  },
+  {
+   "id": "LC-D08",
+   "desc": "403、正文只有 Cloudflare 常駐腳本 /cdn-cgi/challenge-platform/",
+   "basis": "cf",
+   "input": {
+    "status": 403,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Access denied</title></head><body><script src=\"/cdn-cgi/challenge-platform/scripts/jsd/main.js\"></script></body></html>",
+    "error": ""
+   },
+   "expect": "dead"
+  },
+  {
+   "id": "LC-D09",
+   "desc": "連線錯誤（逾時）",
+   "basis": "reg",
+   "input": {
+    "status": 0,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "",
+    "error": "This operation was aborted"
+   },
+   "expect": "dead"
+  },
+  {
+   "id": "LC-D10",
+   "desc": "沒有狀態碼",
+   "basis": "reg",
+   "input": {
+    "status": 0,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "",
+    "error": ""
+   },
+   "expect": "dead"
+  },
+  {
+   "id": "LC-D11",
+   "desc": "403＋cf-mitigated 是其他值（不是 challenge）",
+   "basis": "cf",
+   "input": {
+    "status": 403,
+    "headers": {
+     "cf-mitigated": "block"
+    },
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Error</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "dead"
+  },
+  {
+   "id": "LC-D12",
+   "desc": "403、非 HTML 回應裡有 _cf_chl_opt 字樣（不讀非 HTML 正文）",
+   "basis": "spec",
+   "input": {
+    "status": 403,
+    "headers": {},
+    "contentType": "text/plain",
+    "body": "_cf_chl_opt",
+    "error": ""
+   },
+   "expect": "dead"
+  },
+  {
+   "id": "LC-D13",
+   "desc": "401 需要登入",
+   "basis": "reg",
+   "input": {
+    "status": 401,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Unauthorized</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "dead"
+  },
+  {
+   "id": "LC-O01",
+   "desc": "200 一般頁面",
+   "basis": "reg",
+   "input": {
+    "status": 200,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>財政部國庫署</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "ok"
+  },
+  {
+   "id": "LC-O02",
+   "desc": "200 一般頁面、含 Cloudflare 常駐腳本 /cdn-cgi/challenge-platform/",
+   "basis": "cf",
+   "input": {
+    "status": 200,
+    "headers": {
+     "server": "cloudflare"
+    },
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>樂居</title></head><body><script src=\"/cdn-cgi/challenge-platform/scripts/jsd/main.js\"></script></body></html>",
+    "error": ""
+   },
+   "expect": "ok"
+  },
+  {
+   "id": "LC-O03",
+   "desc": "200 PDF 檔",
+   "basis": "reg",
+   "input": {
+    "status": 200,
+    "headers": {},
+    "contentType": "application/pdf",
+    "body": "%PDF",
+    "error": ""
+   },
+   "expect": "ok"
+  },
+  {
+   "id": "LC-O04",
+   "desc": "304 未修改",
+   "basis": "reg",
+   "input": {
+    "status": 304,
+    "headers": {},
+    "contentType": "",
+    "body": "",
+    "error": ""
+   },
+   "expect": "ok"
+  },
+  {
+   "id": "LC-O05",
+   "desc": "200 標題「Just a moment...」但沒有任何驗證頁訊號（Cloudflare 驗證頁一定是 403／503）",
+   "basis": "cf",
+   "input": {
+    "status": 200,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>Just a moment...</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "ok"
+  },
+  {
+   "id": "LC-O06",
+   "desc": "200、cf-mitigated 是其他值",
+   "basis": "cf",
+   "input": {
+    "status": 200,
+    "headers": {
+     "cf-mitigated": "block"
+    },
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>ok</title></head><body></body></html>",
+    "error": ""
+   },
+   "expect": "ok"
+  },
+  {
+   "id": "LC-S01",
+   "desc": "200＋「對不起，本網頁內容不存在」（央行舊頁實際情形）",
+   "basis": "reg",
+   "input": {
+    "status": 200,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>中央銀行</title></head><body>對不起，本網頁內容不存在，無法顯示網頁。</body></html>",
+    "error": ""
+   },
+   "expect": "soft404"
+  },
+  {
+   "id": "LC-S02",
+   "desc": "200＋英文 Page not found",
+   "basis": "reg",
+   "input": {
+    "status": 200,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>x</title></head><body><h1>Page not found</h1></body></html>",
+    "error": ""
+   },
+   "expect": "soft404"
+  },
+  {
+   "id": "LC-S03",
+   "desc": "200、「頁面不存在」只出現在 4000 字以後（頁尾），不算",
+   "basis": "reg",
+   "input": {
+    "status": 200,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>x</title></head><body><p>正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文正文</p><p>頁面不存在</p></body></html>",
+    "error": ""
+   },
+   "expect": "ok"
+  },
+  {
+   "id": "LC-S04",
+   "desc": "200、「不存在」只出現在 script 裡，不算",
+   "basis": "reg",
+   "input": {
+    "status": 200,
+    "headers": {},
+    "contentType": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html><html><head><title>x</title></head><body><script>var m=\"頁面不存在\"</script><p>正常內容</p></body></html>",
+    "error": ""
+   },
+   "expect": "ok"
+  },
+  {
+   "id": "LC-S05",
+   "desc": "非 HTML 的 200 不做內容判斷",
+   "basis": "reg",
+   "input": {
+    "status": 200,
+    "headers": {},
+    "contentType": "application/pdf",
+    "body": "頁面不存在",
+    "error": ""
+   },
+   "expect": "ok"
+  }
+ ]
+}

@@ -35,33 +35,9 @@ const CANDIDATES = [
   "https://ep.land.nat.gov.tw/",      // 應為 全國地政電子謄本系統
 ];
 
-/* 回 200 卻是錯誤頁的偵測（俗稱 soft 404）。
-   2026/12 踩到：央行把舊的問與答單題頁撤掉之後，網址還在、HTTP 也回 200，
-   但正文是「對不起，本網頁內容不存在，無法顯示網頁。」
-   只看狀態碼會以為連結正常，我們就這樣引用了一個已經失效的法規依據。
-   所以除了狀態碼，再看正文有沒有這類「查無內容」的字樣。
-   比對的是去掉標籤與 script 之後的純文字，而且只看前段，避免頁尾常見字詞誤判。 */
-const SOFT_404 = [
-  /本網頁內容不存在/, /網頁內容不存在/, /查無此頁/, /查無資料，請重新查詢/,
-  /頁面不存在/, /該頁面不存在/,
-  /抱歉[，,][^。]{0,12}不存在/, /對不起[，,][^。]{0,12}不存在/,
-  /Page\s+not\s+found/i, /The\s+page\s+you\s+requested\s+(was\s+)?not\s+found/i,
-  /404\s*[-–—:：]?\s*(Not\s+Found|找不到)/i,
-];
-
-function detectSoft404(body) {
-  const text = String(body)
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&[a-z#0-9]+;/gi, " ")
-    .replace(/\s+/g, " ")
-    .slice(0, 4000);
-  for (const re of SOFT_404) {
-    const m = text.match(re);
-    if (m) return m[0].trim().slice(0, 30);
-  }
-  return "";
-}
+/* 判定規則（正常／內容失效／被防護擋下／失效）放在 lib/link-classify.mjs，
+   有獨立的測試 scripts/test-link-check.mjs，素材在 tests/link-check-fixtures.json。 */
+import { classify } from "./lib/link-classify.mjs";
 
 /* ---------- 收集文章裡的外部連結 ---------- */
 function collect() {
@@ -102,24 +78,25 @@ async function probe(url) {
       const res = await fetch(url, { headers, redirect: "follow", signal: ac.signal });
       clearTimeout(timer);
       let title = "";
-      let soft404 = "";
+      let body = "";
       const ct = res.headers.get("content-type") || "";
       if (/html/i.test(ct)) {
-        const body = (await res.text()).slice(0, 200000);
+        body = (await res.text()).slice(0, 200000);
         const m = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
         if (m) title = m[1].replace(/\s+/g, " ").trim().slice(0, 70);
-        soft404 = detectSoft404(body);
       } else {
         title = `（${ct.split(";")[0] || "非 HTML"}）`;
       }
-      const httpOk = res.status >= 200 && res.status < 400;
-      return { ok: httpOk && !soft404, status: res.status, soft404,
+      const c = classify({ status: res.status, headers: res.headers, contentType: ct, body });
+      return { ok: c.kind === "ok", kind: c.kind, status: res.status,
+               soft404: c.kind === "soft404" ? c.reason : "",
+               blocked: c.kind === "blocked" ? c.reason : "",
                finalUrl: res.url !== url ? res.url : "",
-               title: soft404 ? `${soft404}（HTTP ${res.status}）` : title };
+               title: c.kind === "soft404" ? `${c.reason}（HTTP ${res.status}）` : title };
     } catch (e) {
       clearTimeout(timer);
       if (attempt === 2) {
-        return { ok: false, status: 0, finalUrl: "",
+        return { ok: false, kind: "dead", status: 0, finalUrl: "",
                  title: String(e.message || e).slice(0, 60) };
       }
       await sleep(2000);
@@ -135,32 +112,39 @@ if (WITH_CANDIDATES) {
 const urls = [...map.keys()].sort();
 console.log(`要檢查 ${urls.length} 條外部連結${WITH_CANDIDATES ? "（含候選清單）" : ""}\n`);
 
-const dead = [], moved = [], rows = [];
+const dead = [], moved = [], blocked = [], rows = [];
+/* 狀態文字：四種結果各一種說法，CI 摘要、報告檔、終端機共用 */
+const label = r => r.kind === "ok" ? (r.finalUrl ? "轉址" : "正常")
+  : r.kind === "blocked" ? `被網站防護擋下，無法自動確認（HTTP ${r.status}）`
+  : r.kind === "soft404" ? `內容失效（HTTP ${r.status}）` : `失效 ${r.status}`;
 for (const u of urls) {
   const r = await probe(u);
   const users = map.get(u);
-  const tag = r.ok ? (r.finalUrl ? "→轉址" : " 正常 ") : (r.soft404 ? "內容失效" : " 失效 ");
+  const tag = r.ok ? (r.finalUrl ? "→轉址" : " 正常 ") : r.kind === "blocked" ? "被擋下" : (r.soft404 ? "內容失效" : " 失效 ");
   console.log(`[${tag}] ${String(r.status).padStart(3)}  ${u}`);
   if (r.title) console.log(`             ${r.title}`);
+  if (r.blocked) console.log(`             ${r.blocked}`);
   if (r.finalUrl) console.log(`             轉到 ${r.finalUrl}`);
   rows.push({ url: u, ...r, users });
-  if (!r.ok) dead.push({ url: u, status: r.status, note: r.title, users });
+  if (r.kind === "blocked") blocked.push({ url: u, status: r.status, note: r.blocked, users });
+  else if (!r.ok) dead.push({ url: u, status: r.status, note: r.title, users });
   else if (r.finalUrl) moved.push({ url: u, to: r.finalUrl, users });
   await sleep(800);          // 對政府網站客氣一點，不要連續猛打
 }
 
-console.log(`\n═══ 完成：${urls.length} 條，失效 ${dead.length} 條、轉址 ${moved.length} 條 ═══`);
+const okCount = urls.length - dead.length - blocked.length;
+console.log(`\n═══ 完成：${urls.length} 條，失效 ${dead.length} 條、被防護擋下 ${blocked.length} 條、轉址 ${moved.length} 條 ═══`);
 
 /* ---------- 給 CI 用的輸出 ---------- */
 if (process.env.GITHUB_STEP_SUMMARY) {
   const esc = s => String(s || "").replace(/\|/g, "\\|");
-  let md = `### 文章外部連結健檢\n\n共 ${urls.length} 條：正常 ${urls.length - dead.length} 條、`
-         + `失效 ${dead.length} 條、轉址 ${moved.length} 條\n\n`
+  let md = `### 文章外部連結健檢\n\n共 ${urls.length} 條：正常 ${okCount} 條、`
+         + `失效 ${dead.length} 條、被防護擋下 ${blocked.length} 條、轉址 ${moved.length} 條\n\n`
          + `| 狀態 | 網址 | 實際頁面標題 | 用在哪 |\n|---|---|---|---|\n`;
   for (const r of rows) {
     const who = [...new Set(r.users.map(x => x.slug))].slice(0, 2).join("、")
       + (new Set(r.users.map(x => x.slug)).size > 2 ? " 等" : "");
-    md += `| ${r.ok ? (r.finalUrl ? "轉址" : "正常") : (r.soft404 ? "**內容失效（HTTP " + r.status + "）**" : "**失效 " + r.status + "**")} `
+    md += `| ${r.ok || r.kind === "blocked" ? label(r) : "**" + label(r) + "**"} `
         + `| ${esc(r.url)} | ${esc(r.title)}${r.finalUrl ? `<br>→ ${esc(r.finalUrl)}` : ""} | ${esc(who)} |\n`;
   }
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
@@ -174,11 +158,11 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     const esc = s => String(s || "").replace(/\|/g, "\\|");
     let md = `# 文章外部連結健檢\n\n`
       + `檢查時間：${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC\n\n`
-      + `共 ${urls.length} 條：正常 ${urls.length - dead.length} 條、失效 ${dead.length} 條、轉址 ${moved.length} 條\n\n`
+      + `共 ${urls.length} 條：正常 ${okCount} 條、失效 ${dead.length} 條、被防護擋下 ${blocked.length} 條、轉址 ${moved.length} 條\n\n`
       + `| 狀態 | 網址 | 實際頁面標題 | 用在哪 |\n|---|---|---|---|\n`;
     for (const r of rows) {
       const who = [...new Set(r.users.map(x => x.slug))].slice(0, 3).join("、");
-      md += `| ${r.ok ? (r.finalUrl ? "轉址" : "正常") : (r.soft404 ? "內容失效（HTTP " + r.status + "）" : "失效 " + r.status)} `
+      md += `| ${label(r)} `
           + `| ${esc(r.url)} | ${esc(r.title)}${r.finalUrl ? `<br>→ ${esc(r.finalUrl)}` : ""} | ${esc(who)} |\n`;
     }
     fs.writeFileSync(path.join(dir, "link-check-report.md"), md, "utf-8");
@@ -197,9 +181,20 @@ if (process.env.GITHUB_OUTPUT) {
     body += `\n政府網站改版很常見，多半是搬家不是下架；`
          + `請到該機關網站找新的頁面，在後台把文章的「資料來源」換掉。\n`;
   }
+  /* 被防護擋下的不算失效，但要讓人知道哪幾條是程式看不到的，有空用瀏覽器點一下 */
+  let blockedBody = "";
+  if (blocked.length) {
+    blockedBody += `另有 ${blocked.length} 條被網站的機器人防護擋下，程式無法自動確認（不算失效，建議偶爾用瀏覽器點一下）：\n`;
+    for (const d of blocked) {
+      const who = [...new Set(d.users.map(x => x.slug))].join("、");
+      blockedBody += `- ${d.url}（${d.note}；用在：${who}）\n`;
+    }
+  }
+  if (dead.length && blockedBody) body += `\n${blockedBody}`;
   fs.appendFileSync(process.env.GITHUB_OUTPUT,
-    [`dead_count=${dead.length}`, `moved_count=${moved.length}`,
+    [`dead_count=${dead.length}`, `moved_count=${moved.length}`, `blocked_count=${blocked.length}`,
      `has_dead=${dead.length ? "true" : "false"}`,
-     `body<<LINK_EOF\n${body}\nLINK_EOF`].join("\n") + "\n");
+     `body<<LINK_EOF\n${body}\nLINK_EOF`,
+     `blocked_body<<LINK_EOF\n${blockedBody}\nLINK_EOF`].join("\n") + "\n");
 }
 process.exit(0);
