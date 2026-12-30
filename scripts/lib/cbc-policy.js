@@ -97,7 +97,19 @@ export const CURRENT = {
     historicalDeadlineMonths: 18,                   // 歷史措施的出售期限（114/9/8 起由 1 年延長為 18 個月）
     newApplications: "pending-confirmation",        // 新申請案件：待正式確認（不是有效、也不是廢止）
     existingContracts: "per-original-contract",     // 已簽切結：依原契約確認
-    lastVerified: "2026-12-18",                     // 最近一次人工查核官方資料的日期
+    lastVerified: "2026-12-30",                     // 最近一次人工查核官方資料的日期
+    /* 現行版本裡還在、而且對換屋情境真正用得上的條文。
+       2026-12-30 逐字查核：題目與答覆都與官方單題頁一致，頁面正常（不是「本網頁內容不存在」）。
+       注意這是「名下房屋均已出售」的排除規定，不是換屋協處措施的替代品：
+       先賣後買的人用得到，先買後賣的人用不到。 */
+    currentAlternative: {
+      qaItem: "購置住宅貸款問與答第 13 題（115.12.18 版，18 題中仍列第 13 題）",
+      question: "自然人依本規定申辦第 1 戶購屋貸款，如名下房屋均已出售，可否排除本規定之適用？",
+      answer: "如經承貸金融機構查證屬實者，可排除本規定之適用。",
+      url: "https://www.cbc.gov.tw/tw/cp-6299-175300-99605-1.html",
+      appliesTo: "sell-first-then-buy",
+      verifiedOn: "2026-12-30",
+    },
     verifiedAgainst: [
       "https://www.cbc.gov.tw/tw/lp-6299-1.html",            // 問答列表 18 題，無換屋題
       "https://www.cbc.gov.tw/tw/cp-302-184033-43ff2-1.html", // 114/9/8 協處措施新聞稿，仍在、無停止註記
