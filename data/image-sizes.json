@@ -1,98 +1,278 @@
 {
-  "assets/area-01-artmuseum.jpg": [
-    900,
-    507
-  ],
-  "assets/area-02-nong16.jpg": [
-    900,
-    600
-  ],
-  "assets/area-03-ruifeng.jpg": [
-    900,
-    600
-  ],
-  "assets/area-04-zhongdu.jpg": [
-    900,
-    600
-  ],
-  "assets/articles/20260727-新青安3-d7rw.jpg": [
-    900,
-    1350
-  ],
-  "assets/articles/20260727-新青安3-d7rw-thumb.jpg": [
-    640,
-    427
-  ],
-  "assets/articles/20260727-新青安3-maxk.jpg": [
-    900,
-    1350
-  ],
-  "assets/articles/20260727-新青安3-maxk-thumb.jpg": [
-    640,
-    427
-  ],
-  "assets/articles/20260727-簡易比較圖-eanc.jpg": [
-    900,
-    688
-  ],
-  "assets/articles/20260727-簡易比較圖-eanc-thumb.jpg": [
-    640,
-    427
-  ],
-  "assets/articles/20260731-專營美術館-bubk.jpg": [
-    900,
-    1126
-  ],
-  "assets/articles/20260731-專營美術館-bubk-thumb.jpg": [
-    640,
-    427
-  ],
-  "assets/articles/20260821-美術館買房攻略-errz.jpg": [
-    900,
-    675
-  ],
-  "assets/articles/20260821-美術館買房攻略-errz-thumb.jpg": [
-    640,
-    427
-  ],
-  "assets/articles/20260821-美術館買房攻略-ys3v.jpg": [
-    900,
-    675
-  ],
-  "assets/articles/20260821-美術館買房攻略-ys3v-thumb.jpg": [
-    640,
-    427
-  ],
-  "assets/deal-01.jpg": [
-    900,
-    600
-  ],
-  "assets/deal-02.jpg": [
-    900,
-    600
-  ],
-  "assets/deal-03.jpg": [
-    900,
-    600
-  ],
-  "assets/deals/20260825-賀成交0821-4c57.jpg": [
-    900,
-    507
-  ],
-  "assets/deals/20260825-賀成交0821-4c57-thumb.jpg": [
-    640,
-    427
-  ],
-  "assets/logo-full.png": [
-    433,
-    500
-  ],
-  "assets/team-office.jpg": [
-    900,
-    1125
-  ],
-  "assets/logo-icon-v2.png": [
-    256,
-    256
-  ]
+ "assets/area-01-artmuseum.jpg": [
+  900,
+  507
+ ],
+ "assets/area-02-nong16.jpg": [
+  900,
+  600
+ ],
+ "assets/area-03-ruifeng.jpg": [
+  900,
+  600
+ ],
+ "assets/area-04-zhongdu.jpg": [
+  900,
+  600
+ ],
+ "assets/articles/20260727-新青安3-maxk-thumb.jpg": [
+  640,
+  427
+ ],
+ "assets/articles/20260727-新青安3-maxk.jpg": [
+  900,
+  1350
+ ],
+ "assets/articles/20260731-專營美術館-bubk-thumb.jpg": [
+  640,
+  427
+ ],
+ "assets/articles/20260731-專營美術館-bubk.jpg": [
+  900,
+  1126
+ ],
+ "assets/articles/20260821-美術館買房攻略-ys3v-thumb.jpg": [
+  640,
+  427
+ ],
+ "assets/articles/20260821-美術館買房攻略-ys3v.jpg": [
+  900,
+  675
+ ],
+ "assets/articles/20261229-高雄中都露台戶-露台算我的嗎-權狀與約定專用查核-台灣房屋澄果團隊-4tl0.jpg": [
+  1600,
+  1067
+ ],
+ "assets/articles/cover-nong16-valuation-thumb.jpg": [
+  640,
+  427
+ ],
+ "assets/articles/cover-nong16-valuation.jpg": [
+  1200,
+  800
+ ],
+ "assets/deal-01.jpg": [
+  900,
+  600
+ ],
+ "assets/deal-02.jpg": [
+  900,
+  600
+ ],
+ "assets/deal-03.jpg": [
+  900,
+  600
+ ],
+ "assets/deals/20260825-賀成交0821-4c57.jpg": [
+  900,
+  507
+ ],
+ "assets/deals/20260909-賀成交-白天鵝借件-t7p4.jpg": [
+  1400,
+  788
+ ],
+ "assets/deals/20261013-澄果團隊金色賀成交宣傳海報-ug2u.jpg": [
+  1400,
+  788
+ ],
+ "assets/deals/20261120-澄果團隊賀成交冠軍車墅榮耀-bifw.jpg": [
+  1400,
+  788
+ ],
+ "assets/deals/20261121-202604-57vv.jpg": [
+  1400,
+  788
+ ],
+ "assets/deals/20261121-澄果團隊金色賀成交海報-urc3.jpg": [
+  1400,
+  788
+ ],
+ "assets/logo-full.png": [
+  433,
+  500
+ ],
+ "assets/logo-icon-v2.png": [
+  256,
+  256
+ ],
+ "assets/logo-icon.png": [
+  256,
+  256
+ ],
+ "assets/og/art-museum-worth-buying.png": [
+  1200,
+  630
+ ],
+ "assets/og/building-age-vs-price-kaohsiung.png": [
+  1200,
+  630
+ ],
+ "assets/og/building-height-vs-price-kaohsiung.png": [
+  1200,
+  630
+ ],
+ "assets/og/buy-first-or-sell-first.png": [
+  1200,
+  630
+ ],
+ "assets/og/cbc-second-home-loan-70.png": [
+  1200,
+  630
+ ],
+ "assets/og/check-before-mortgage.png": [
+  1200,
+  630
+ ],
+ "assets/og/community-turnover-kaohsiung.png": [
+  1200,
+  630
+ ],
+ "assets/og/down-payment-four-districts.png": [
+  1200,
+  630
+ ],
+ "assets/og/earnest-money-vs-offer-letter.png": [
+  1200,
+  630
+ ],
+ "assets/og/escrow-guarantee-explained.png": [
+  1200,
+  630
+ ],
+ "assets/og/exclusive-vs-general-listing.png": [
+  1200,
+  630
+ ],
+ "assets/og/floor-premium-kaohsiung.png": [
+  1200,
+  630
+ ],
+ "assets/og/gift-property-to-children-tax.png": [
+  1200,
+  630
+ ],
+ "assets/og/home-buying-costs-taiwan.png": [
+  1200,
+  630
+ ],
+ "assets/og/home-buying-process-overview.png": [
+  1200,
+  630
+ ],
+ "assets/og/home-inspection-and-handover.png": [
+  1200,
+  630
+ ],
+ "assets/og/home-selling-costs-taiwan.png": [
+  1200,
+  630
+ ],
+ "assets/og/how-to-check-developer-kaohsiung.png": [
+  1200,
+  630
+ ],
+ "assets/og/how-to-price-your-home-kaohsiung.png": [
+  1200,
+  630
+ ],
+ "assets/og/how-to-read-actual-price-registration.png": [
+  1200,
+  630
+ ],
+ "assets/og/inherited-property-sale-tax.png": [
+  1200,
+  630
+ ],
+ "assets/og/jcic-credit-inquiry-mortgage.png": [
+  1200,
+  630
+ ],
+ "assets/og/kaohsiung-art-museum-2-vs-3-bedroom.png": [
+  1200,
+  630
+ ],
+ "assets/og/kaohsiung-developers-compared.png": [
+  1200,
+  630
+ ],
+ "assets/og/lvr-remarks-column.png": [
+  1200,
+  630
+ ],
+ "assets/og/mortgage-grace-period-when-not-to-use.png": [
+  1200,
+  630
+ ],
+ "assets/og/moving-day-gap-when-trading-up.png": [
+  1200,
+  630
+ ],
+ "assets/og/nong16-area-guide.png": [
+  1200,
+  630
+ ],
+ "assets/og/parking-space-price-kaohsiung.png": [
+  1200,
+  630
+ ],
+ "assets/og/presale-vs-completed-resale.png": [
+  1200,
+  630
+ ],
+ "assets/og/property-tax-2-0-complete-guide.png": [
+  1200,
+  630
+ ],
+ "assets/og/public-area-ratio-kaohsiung.png": [
+  1200,
+  630
+ ],
+ "assets/og/public-area-ratio-vs-price.png": [
+  1200,
+  630
+ ],
+ "assets/og/repurchase-tax-refund-order.png": [
+  1200,
+  630
+ ],
+ "assets/og/room-count-vs-price-kaohsiung.png": [
+  1200,
+  630
+ ],
+ "assets/og/ruifeng-arena-area-guide.png": [
+  1200,
+  630
+ ],
+ "assets/og/ruifeng-arena-selling-prep-checklist.png": [
+  1200,
+  630
+ ],
+ "assets/og/same-road-different-school-zone.png": [
+  1200,
+  630
+ ],
+ "assets/og/school-district-worth-buying.png": [
+  1200,
+  630
+ ],
+ "assets/og/school-transfer-kaohsiung.png": [
+  1200,
+  630
+ ],
+ "assets/og/self-use-land-value-tax.png": [
+  1200,
+  630
+ ],
+ "assets/og/seller-disclosure-duty.png": [
+  1200,
+  630
+ ],
+ "assets/team-office.jpg": [
+  900,
+  1125
+ ],
+ "assets/videos/4CbIq8b-Wes.jpg": [
+  900,
+  506
+ ]
 }
