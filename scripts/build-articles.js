@@ -222,17 +222,26 @@ function blockHtml(b, fallbackAlt = "", sectionTitle = "") {
           <span>${rich(fillStats(it))}</span></li>`)
         .join("")}</ul>`;
 
-    case "table":
+    case "table": {
+      /* 7 欄以上的寬表：內容格不折行（避免「萬」「坪」或數字區間被折到第二行），
+         欄位標題的單位括號也不拆開；放不下時由外層容器左右滑動。 */
+      const wide = (b.head || []).length >= 7;
+      const px = wide ? "px-3" : "px-4";
+      const nowrap = wide ? " whitespace-nowrap" : "";
+      const headText = h => wide
+        ? esc(fillStats(h)).replace(/（[^（）]*）$/, m => `<span class="whitespace-nowrap">${m}</span>`)
+        : esc(fillStats(h));
       return `<div class="mb-10 overflow-x-auto"><table class="w-full text-[16px] border border-line bg-surface">
         <caption class="sr-only">${esc(tableCaption(b, sectionTitle))}</caption>
         <thead><tr class="border-b border-line bg-paper">${(b.head || [])
-          .map((h, i) => `<th class="font-mono text-[13px] tracking-wider text-inkFaint font-normal py-3 px-4 ${i === 0 ? "text-left" : "text-right"}">${esc(fillStats(h))}</th>`)
+          .map((h, i) => `<th class="font-mono text-[13px] tracking-wider text-inkFaint font-normal py-3 ${px} ${i === 0 ? "text-left" : "text-right"}">${headText(h)}</th>`)
           .join("")}</tr></thead>
         <tbody>${(b.rows || [])
           .map(row => `<tr class="border-b border-line last:border-0">${row
-            .map((c, j) => `<td class="py-3.5 px-4 leading-relaxed ${j === 0 ? "text-left text-ink" : "text-right text-inkSoft"}">${rich(fillStats(c))}</td>`)
+            .map((c, j) => `<td class="py-3.5 ${px} leading-relaxed${nowrap} ${j === 0 ? "text-left text-ink" : "text-right text-inkSoft"}">${rich(fillStats(c))}</td>`)
             .join("")}</tr>`)
           .join("")}</tbody></table></div>`;
+    }
 
     case "note":
       return `<div class="mb-9 bg-tint border-l-2 border-orange px-6 py-5">
