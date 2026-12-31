@@ -276,6 +276,15 @@ document.addEventListener('input',e=>{const t=e.target,i=t.id,v=t.value,ds=t.dat
 function loadMe(){const no=()=>{EXTMSG='沒有讀到上架工具的登記資料。請用電腦版 Chrome 開啟，並把「澄果上架」更新到 2.15.0；手機請自己填，填一次就會記住。';done()},done=()=>{if(S.step===0&&!$('paste').value)draw();if(S.step!==3)return;for(const k in S.docs)S.docs[k].b=wf(S.docs[k].b);draw()};
  if(!window.chrome?.runtime?.sendMessage)return no();
  try{chrome.runtime.sendMessage(EXT_ID,{type:'profile'},r=>{if(chrome.runtime.lastError||!r||/^(forbidden|unknown)$/.test(r.error))return no();if(r.ok){EXT=r.profile;EXTMSG='已從上架工具帶入你的登記資料。要修改請洽管理者。'}else EXTMSG=r.error+' 也可以先自己填。';done()})}catch{no()}}
-const start=d=>{if(d&&d.step!==undefined){S={...S,...d};if(S.c){S.c.places??=[];S.shown??=listed();if(!S.c.auto&&S.step<3)loading.then(()=>{autofill(S.c);S.shown=listed();draw()})}}draw()},h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);loadMe();
-const jump=()=>{const id=(location.hash.match(/^#([A-Z]{2}\d{6,})$/)||[])[1];if(id){history.replaceState(null,'',location.pathname);fromExt(id)}};jump();addEventListener('hashchange',jump);
+const start=d=>{if(d&&d.step!==undefined){S={...S,...d};if(S.c){S.c.places??=[];S.shown??=listed();if(!S.c.auto&&S.step<3)loading.then(()=>{autofill(S.c);S.shown=listed();draw()})}}draw()};
+const jump=()=>{const id=(location.hash.match(/^#([A-Z]{2}\d{6,})$/)||[])[1];if(id){history.replaceState(null,'',location.pathname);fromExt(id)}};
+const boot=()=>{const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);jump();addEventListener('hashchange',jump)};
+// 正式網站上，只有管理者啟用過的帳號才能使用；由「澄果上架」依 Chrome 登入帳號查名單
+async function gate(){const box=(t,p,b)=>{$('app').innerHTML=`<div class="card" style="max-width:620px"><h2>${t}</h2><p>${p}</p><div class="row">${b||''}<button id="again">重新檢查</button></div></div>`;$('again').onclick=gate},to=(u,t)=>`<a href="${LISTING}${u}">${t}</a>`;
+ $('app').innerHTML='<p class="mut" role="status">正在確認使用資格…</p>';const r=await ext({type:'profile'});
+ if(r?.ok){EXT=r.profile;EXTMSG='已從上架工具帶入你的登記資料。要修改請洽管理者。';return boot()}
+ if(!r)return box('請用裝了「澄果上架」的電腦版 Chrome 開啟','這一頁只給澄果團隊同仁使用。請先到上架工具安裝擴充功能，再重新整理這一頁。手機不能使用。',to('','到上架工具安裝'));
+ if(/^(unknown|forbidden)$/.test(r.error))return box('請先更新「澄果上架」','需要 2.15.0 以上的版本。更新後重新整理這一頁。',to('','到上架工具更新'));
+ box('這個帳號目前不能使用',esc(r.error),/登記|啟用/.test(r.error)?to('join.html','填寫成員資訊'):'')}
+if(/(^|\.)k7\.com\.tw$/.test(location.hostname))gate();else{boot();loadMe()}
 }</script></body></html>
