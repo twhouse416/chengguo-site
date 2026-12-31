@@ -126,7 +126,7 @@ const DEV_SLUG = {
   "串本建設": "chuanben", "嵩豐建設": "songfeng", "源鑫建設": "yuanxin",
   "進隆建設": "jinlong", "同盛建設": "tongsheng", "利融建設": "lirong",
   "國美建設": "guomei", "高承開發": "gaocheng",
-  "興富發建設": "xingfufa", "北京建設": "beijing", "光洲建設": "guangzhou",
+  "興富發建設": "xingfufa", "興益發建設": "xingyifa", "北京建設": "beijing", "光洲建設": "guangzhou",
   "太普開發": "taipu", "堅山建設": "jianshan", "勝偕建設": "shengxie",
   "棋琴建設": "qiqin", "振美建設": "zhenmei", "永信建設開發": "yongxin",
   "福懋建設": "fumao", "嵩豐建設": "songfeng",
