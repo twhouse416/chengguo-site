@@ -428,7 +428,7 @@ const readFields=()=>{const o={};for(const[k]of FIELDS)o[k]=$('f_'+k).value.trim
 
 /* ---------- 3. 文案 ---------- */
 const cfg=()=>({name:$('cfName').value.trim(),phone:$('cfPhone').value.trim(),line:$('cfLine').value.trim(),lic:$('cfLic').value.trim()});
-function footer(){const c=cfg();const contact=[c.name&&`聯絡人：${c.name}`,c.phone&&`電話：${c.phone}`,c.line&&`LINE：${c.line}`,c.lic&&`營業員證號：${c.lic}`].filter(Boolean).join('｜');return['','——————','台灣房屋 澄果團隊（澄果資產有限公司）',contact,'店址：高雄市鼓山區青海路416號｜店電：07-9766977','物件資訊以現況及產權登記資料為準','經紀人：邱秀琴(109)屏縣字第000147號'].filter((x,i)=>i===0||x).join('\n')}
+function footer(){const c=cfg();const contact=[c.name&&`聯絡人：${c.name}`,c.phone&&`電話：${c.phone}`,c.line&&`LINE：${c.line}`,c.lic&&`營業員證號：${c.lic}`].filter(Boolean).join('｜');return['','——————','台灣房屋 美術青海特許加盟店｜澄果團隊（澄果資產有限公司）',contact,'店址：高雄市鼓山區青海路416號｜店電：07-9766977','物件資訊以現況及產權登記資料為準','經紀人：邱秀琴(109)屏縣字第000147號'].filter((x,i)=>i===0||x).join('\n')}
 const nums=s=>(String(s).replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-65248)).match(/\d+(?:\.\d+)?/g)||[]);
 function checkNumbers(){
   const ok=new Set([...nums(JSON.stringify(S.fields)),...nums(S.docText),...nums(S.hints.join(' '))]);
