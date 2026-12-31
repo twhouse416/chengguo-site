@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>文案企劃</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f4,#101a1d);--sf:light-dark(#fff,#17252a);--ink:light-dark(#1b2a2f,#e6eeee);--mut:light-dark(#55666b,#a3b6b9);--line:light-dark(#d5dcdb,#30444a);--ac:light-dark(#0f766e,#4fd1c5);--on:light-dark(#fff,#0c2422);--soft:light-dark(#dff1ee,#173b3a);--bad:light-dark(#b3380b,#ffa27a);--badbg:light-dark(#fff1e8,#3a2318)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.note{background:var(--soft);padding:9px 16px;text-align:center;font-size:14px}
+header,main{max-width:1080px;margin:auto;padding:0 16px}
+header{padding-top:22px}h1{font-size:32px;line-height:1.15;margin:0 0 16px}
+h2{font-size:22px;line-height:1.35;margin:0 0 4px}h3{font-size:18px;margin:0;line-height:1.4}p{margin:0}.mut{color:var(--mut);font-size:15px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+nav button{border:0;border-top:4px solid var(--line);border-radius:0;background:none;padding:8px 2px;text-align:left;color:var(--mut);font-size:15px}
+nav button.done{border-color:var(--ac);color:var(--ink)}nav button[aria-current]{border-color:var(--ac);color:var(--ac);font-weight:700}
+nav button:disabled{opacity:1;cursor:default}
+main{padding-top:24px;padding-bottom:60px}.head{margin-bottom:18px}
+button,textarea,input,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--sf);padding:8px 16px;cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+textarea,input,select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--sf);padding:10px 12px;min-height:44px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+button.card{text-align:left;display:flex;flex-direction:column;gap:8px;padding:20px}button.card:hover{border-color:var(--ac)}
+button.card[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.price{font-size:30px;font-weight:700;line-height:1.1}.tag{align-self:flex-start;border-radius:6px;padding:2px 10px;font-size:14px;background:var(--soft)}.tag.w{background:var(--badbg);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button[aria-pressed=true]{background:var(--soft);border-color:var(--ac);font-weight:700}
+.q{margin-bottom:24px}.q:last-child{margin:0}label,.lb{display:block;font-weight:700;margin-bottom:6px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:22px}
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.tabs button[aria-selected=true]{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
+#body{min-height:400px;resize:vertical;line-height:1.7}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.count{font-weight:400;color:var(--mut);font-size:14px;margin-left:8px}
+.ck{list-style:none;margin:12px 0 0;padding:0}.ck li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}.ck b{display:block}.ck .no{background:var(--badbg);margin:0 -20px;padding:10px 20px}.ck .no b{color:var(--bad)}
+.stack>*+*{margin-top:16px}dl{display:grid;grid-template-columns:5.5em 1fr;gap:4px 8px;margin:12px 0 0;font-size:15px}dt{color:var(--mut)}dd{margin:0}
+.lk{border:0;background:none;padding:0;min-height:0;text-decoration:underline;color:inherit}#toast{position:fixed;left:16px;right:16px;bottom:18px;margin:auto;max-width:520px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;text-align:center}#toast:empty{display:none}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}nav button{font-size:13px;text-align:center}h1{font-size:28px}.foot .pri{flex:1}#body{min-height:340px}}
+details{margin-top:16px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}summary::before{content:"＋";margin-right:8px}details[open]>summary::before{content:"－"}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}.fields label{font-size:14px;font-weight:500;margin:0}.fields input{margin-top:4px}
+a{color:var(--ac)}.row a{min-height:44px;display:inline-flex;align-items:center;padding:0 6px}.ck .rm b{color:var(--mut)}.src{font-size:14px;color:var(--mut);margin-top:12px}
+.pl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 88px;gap:8px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.pl .ok{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:15px}.pl .ok label{display:flex;gap:8px;align-items:center;margin:0;min-height:44px}.pl input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--ac);padding:0}.pl button{min-height:40px;padding:4px 12px}
+.opts{display:grid;gap:8px;margin-bottom:16px}.opts button{text-align:left;line-height:1.45;padding:12px 14px;height:auto}.opts button[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);background:var(--soft)}.opts small{display:block;color:var(--mut);font-size:14px}
+.sg label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 12px;margin:0;padding:11px 0;border-top:1px solid var(--line);font-weight:700;align-items:start;cursor:pointer}.sg input{width:22px;min-height:22px;height:22px;margin-top:2px;accent-color:var(--ac);padding:0}.sg small{grid-column:2;font-weight:400;color:var(--mut);font-size:14px}.sg label:not(:has(:checked)) span{font-weight:400;color:var(--mut)}.sg h4{font-size:15px;margin:18px 0 6px}
+</style></head><body>
+<div class="note">澄果團隊同仁專用。文案只存在這台裝置的瀏覽器，不會上傳。刊登前請自己再核對一次。</div>
+<header><a href="https://k7.com.tw/listing/" style="display:inline-block;padding:4px 0">回物件上架工具</a><h1>文案企劃</h1><nav id="nav" aria-label="步驟"></nav></header>
+<main id="main"><div id="app"></div></main><footer class="mut" style="max-width:1080px;margin:auto;padding:0 16px 32px;font-size:13px">周邊地點與路網：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>、Overture Maps Foundation（2026 年 12 月）。步行時間為估算，每分鐘以 70 公尺計。</footer><div id="toast" role="status"></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const STEPS=['選案件','確認優勢','主打方向','平台文案','存檔'];
+const PF=['591','樂屋','FB Marketplace','FB 社團','LINE'];
+const BAN=['最便宜','保證','穩賺','必漲','破盤','全區唯一','低於行情','投資首選','免頭期','第一名'];
+// 公司資訊改這裡，會加在每份文案結尾
+const CO=['台灣房屋 美術青海特許加盟店｜澄果團隊（澄果資產有限公司）','店址：高雄市鼓山區青海路416號｜店電：07-9766977','物件資訊以現況及產權登記資料為準','經紀人：邱秀琴(109)屏縣字第000147號'];
+const EXT_ID='ghggfddljokdfohlabkefndkgpofnmei';   // 澄果上架擴充功能（2.15.0 起可送文案、讀剛讀取的案件）
+const LISTING='https://k7.com.tw/listing/';
+// 內建試作案件：台灣房屋官網 TE02565597，2026-12-31 讀取
+const DEMO={id:'TE02565597',title:'美術一號院正面公園2+1房平車 内惟市場 輕軌美術館 全聯',community:'美術一號院',district:'鼓山區',road:'美術東二路',type:'大樓',layout:'2房1廳1衛',price:'1,788',ping:'39.68',carPing:'8.4',main:'15.36',balcony:'20.38',age:'0.4',parking:'坡道平面',fee:'2490元/月',tags:['近公園','近學校','近醫療機構','近傳統市場','近公車站','近運動中心','近量販店','近圖書館','近國道道路']};
+const SEEN=['採光明亮','通風良好','格局方正','視野開闊','環境安靜','收納空間多','屋況維護良好','車位好停'];
+const FIELDS=[['community','社區'],['builder','建商'],['house','社區總戶數'],['district','行政區'],['road','路名（不寫門牌）'],['type','類型'],['layout','格局'],['price','售價（萬）'],['ping','建坪'],['carPing','其中車位坪數'],['main','主建物'],['balcony','主建物＋陽台'],['age','屋齡'],['parking','車位'],['fee','管理費']];
+const CONC={'價格偏高':'先問買方比較的是哪一間，再一起看坪數、屋齡和車位差異。','室內坪數':'帶看時用主建物加陽台的坪數說明，並準備格局圖讓買方試排家具。','屋齡或屋況':'說明屋況與修繕紀錄，沒有紀錄的部分不要口頭承諾。','社區戶數多':'帶看時一起走電梯、大廳和車道，讓買方自己感受動線。','沒有車位':'先確認買方是否開車，再提供附近停車的實際資訊。'};
+const KEY='cgCopyPlan.v1';let DB={cases:[],saved:[],me:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)DB={...DB,...x}}catch{}
+// 登入者資料：由擴充功能向上架工具的同仁名單讀取，只放在記憶體，不存進瀏覽器
+let EXT=null,EXTMSG='正在讀取上架工具的登記資料…';const me=()=>EXT||DB.me;
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch{return false}};
+let S={step:0,max:0,c:null,facts:[],known:false,pros:[],tags:[],other:'',conc:'',why:'',ang:'',own:{who:'',hook:''},tab:0,docs:{},ai:''};
+const rooms=c=>+(String(c.layout).match(/(\d+)(?:\+\d+)?\s*房/)||[])[1]||0,baths=c=>+(String(c.layout).match(/(\d+)\s*衛/)||[])[1]||0;
+const hasCar=c=>/平面|機械|升降|塔式|車位|有/.test(c.parking)&&!/^無|沒有/.test(c.parking);
+const roomTx=c=>(String(c.layout).match(/[\d+]+\s*房/)||[''])[0];
+const has=()=>[...S.pros,...S.other.split('\n').map(s=>s.trim()).filter(Boolean)];
+const near=t=>S.tags.includes(t);
+// 社區與周邊資料檔：依社區名稱對應，選案件時自動帶入
+let DATA=null;const loading=fetch('places.json').then(r=>r.ok?r.json():null).then(d=>{DATA=d?.list||null}).catch(()=>{});
+const nm=x=>String(x||'').normalize('NFKC').replace(/\s/g,'').replace(/臺/g,'台').replace(/[号]/g,'號').toLowerCase();
+const GRP={'小公園':'公園','輕軌':'站','捷運':'站','台鐵':'站'};
+function autofill(c){const e=DATA?.find(x=>(!c.district||x.d===c.district)&&x.n.some(n=>nm(n)===nm(c.community)));S.known=!!e;
+ const facts=[];if(hasCar(c))facts.push([`${/平面/.test(c.parking)?c.parking+'車位':'附車位'}，開車回家直接停，不用繞路找位子`,'官網物件頁']);
+ if(c.age!==''&&+c.age<1)facts.push([`屋齡 ${c.age} 年，新完工，現在就能進屋看`,'官網物件頁']);else if(c.age!==''&&+c.age<=5)facts.push([`屋齡 ${c.age} 年，屋齡新`,'官網物件頁']);
+ if(e){for(const f of e.f)facts.push([f,'k7 社區頁']);c.builder=c.builder||e.b;c.house=c.house||(e.h?String(e.h):'');
+  const small=rooms(c)<3,used=new Set();let n=0;
+  let L=e.p.map(([n,m,t,s,k])=>({n,m,t:String(t),s,k,est:m==='走路',ok:false,src:m==='第一排'?'k7 社區頁':'地圖估算'}));
+  // 官網標題有寫正面公園，就把 3 分鐘內最近的公園改成「正對」
+  if(/(正面|正對|面)公園/.test(c.title)&&!L.some(p=>p.m==='第一排')){const p=L.filter(p=>/公園/.test(p.k)&&+p.t<=3).sort((a,b)=>a.t-b.t)[0];if(p)Object.assign(p,{m:'正對',t:'',est:false,s:99,src:'官網標題'})}
+  L.sort((a,b)=>b.s-a.s);for(const p of L){const g=GRP[p.k]||p.k;if(n>=4||used.has(g)||small&&g==='學校')continue;p.ok=true;used.add(g);n++}
+  if(!c.auto)c.places=[...L,...(c.places||[]).filter(p=>p.ok&&!L.some(x=>x.n===p.n))];c.auto=true}
+ c.places??=[];S.facts=facts.map(([t,src])=>({t,src,on:true}))}
+// 已選用的地點，依吸引力排序。s＝吸引力分數，k＝種類，est＝估算時間（文案會寫「約」）
+const MODES=['下樓就是','第一排','正對','走路','開車'],TOP=['下樓就是','第一排','正對'];
+const LIKE={'近公園':['公園','小公園','河岸'],'近學校':['學校'],'近公車站':['捷運','輕軌','台鐵'],'近醫療機構':['醫院'],'近傳統市場':['市場','超市'],'近量販店':['超市','商圈','超商'],'近圖書館':['圖書館'],'近運動中心':['公園'],'近國道道路':[]};
+const spots=()=>{const a=S.ang&&S.c?cur():null,w=p=>(p.s??60)*(a?.like?.some(t=>LIKE[t]?.includes(p.k))?1.5:1);
+ return(S.c.places||[]).filter(p=>p.ok&&p.n.trim()&&(TOP.includes(p.m)||+p.t>0)).map(p=>({...p,n:p.n.trim()})).sort((a,b)=>{const x=TOP.indexOf(a.m),y=TOP.indexOf(b.m);return(x<0?9:x)-(y<0?9:y)||(a.m==='開車')-(b.m==='開車')||w(b)-w(a)||a.t-b.t})};
+const say=p=>p.m==='下樓就是'?'下樓就是'+p.n:p.m==='正對'?'正對'+p.n:p.m==='第一排'?p.n+'第一排':`${p.m}${p.est?'約':''}${+p.t}分鐘到${p.n}`;
+const gain=p=>{const n=p.n,far=p.m==='開車'||p.m==='走路'&&+p.t>15;if(far)return'';return/公園|綠地|園道|步道/.test(n)?'，想散步、運動，出門就能去':/市場|全聯|超市|量販|家樂福|好市多|超商|7-11|全家/.test(n)?'，臨時缺什麼，走過去就買得到':/站$|輕軌|捷運|車站/.test(n)?'，出門不一定要開車':/國小|國中|學校|幼兒園/.test(n)?'，接送省下不少時間':/醫院|診所/.test(n)?'，看診拿藥都方便':''};
+// 主打方向：依案件資料挑出適合的，只使用資料裡有的事實
+const LIB=[
+{k:'兩人生活',b:'兩個人住剛剛好',s:()=>'兩人住剛好',ok:c=>rooms(c)&&rooms(c)<=2&&hasCar(c),who:'新婚或雙薪、暫時不需要 3 房的兩人家庭',why:'房數剛好，又有車位，可以主打生活品質。',like:['近公園','近運動中心','近量販店'],hook:c=>`${roomTx(c)}加車位，兩個人住剛剛好`,p:c=>`一間當臥室，一間可以當書房或客房，兩個人都有自己的空間。`},
+{k:'大屋換小宅',b:'住得剛好又輕鬆',s:()=>'好整理',ok:c=>rooms(c)&&rooms(c)<=2,who:'孩子已離家、想住得輕鬆的屋主',why:'這群買方在意的是好整理、生活方便，和年輕客群的看點不同。',like:['近公園','近醫療機構','近傳統市場','近公車站'],hook:()=>'空間剛剛好，日子更輕鬆',p:c=>`孩子各自成家後，不需要再整理用不到的房間。${roomTx(c)}的空間好整理，也能留一間給回家的孩子。`},
+{k:'想住新房子',b:'不用等預售，現在就能看',s:c=>+c.age<1?'新完工':'屋齡新',ok:c=>c.age!==''&&+c.age<=5,who:'想買新房子、又不想等預售完工的買方',why:'屋齡新，而且現在就能進屋看，和預售屋有明確差別。',like:['近國道道路','近學校'],hook:c=>(+c.age<1?'新完工的房子':'屋齡新')+'，現在就能看',p:c=>`想住新房子，又不想等預售慢慢蓋。這間屋齡 ${c.age} 年，採光、格局和公設都能親自走一遍再決定。`},
+{k:'小家庭換大',b:'孩子有自己的房間了',s:()=>'適合小家庭',ok:c=>rooms(c)>=3,who:'孩子快上學、現在房間不夠用的家庭',why:'房數是這個客群的基本需求，先講生活畫面，再講坪數。',like:['近學校','近公園','近圖書館'],hook:()=>'孩子有房間，爸媽也有自己的空間',p:c=>`孩子長大了，家也該跟著換大一點。${c.layout}的格局，一家人住在一起，也保有各自的空間。`},
+{k:'換屋要車位',b:'下班不用再找車位',s:()=>'換屋一次到位',ok:c=>rooms(c)>=3&&hasCar(c),who:'有開車、不想再找停車位的換屋族',why:'房數和車位能一次滿足，適合放在標題最前面。',like:['近國道道路','近量販店'],hook:c=>`${roomTx(c)}加車位，換屋一次到位`,p:c=>`換屋最在意的房數和車位，這間一次滿足，下班回家不用再繞路找停車位。`},
+{k:'和長輩同住',b:'爸媽一起住也不擠',s:()=>'適合兩代同住',ok:c=>rooms(c)>=3&&baths(c)>=2&&/大樓|華廈/.test(c.type),who:'想接爸媽一起住的家庭',why:'房數和衛浴數足夠，也不用爬樓梯。',like:['近醫療機構','近公園','近傳統市場'],hook:c=>`${roomTx(c)}${baths(c)}衛，和爸媽同住更方便`,p:c=>`想接爸媽一起住，房間和衛浴都要夠用。${c.layout}的格局，讓兩代人住在一起也不擁擠。`},
+{k:'首購成家',b:'第一個家，從這裡開始',s:()=>'首購成家',ok:c=>rooms(c)<=2&&rooms(c)&&!hasCar(c),who:'第一次買房的單身或新婚族',why:'總價和房數清楚，適合直接講預算。',like:['近公車站','近傳統市場'],hook:c=>`第一個家，從${roomTx(c)}開始`,p:c=>`第一次買房，不一定要一步到位。${c.layout}，先擁有自己的家。`},
+{k:'直接講特色',b:'條件一次看清楚',s:()=>'歡迎看屋',ok:()=>true,who:'正在這一區找房子的買方',why:'客群還不明確時，先把地點和條件講清楚。',like:[],hook:c=>`想住${c.district}，可以來看這間`,p:c=>`在${c.district}找房子，這間${c.type}的條件一次整理給您。`}];
+const angles=()=>{const c=S.c,used=DB.saved.filter(x=>x.cid===c.id).map(x=>x.ang),sc=a=>a.like.filter(near).length-(used.includes(a.k)?9:0);
+ let L=LIB.filter(a=>a.ok(c));if(L.length>3)L=L.filter(a=>a.k!=='直接講特色');return L.map(a=>({...a,used:used.includes(a.k),sc:sc(a)})).sort((a,b)=>b.sc-a.sc).slice(0,4)};
+const cur=()=>S.ang==='自訂方向'?{k:'自訂方向',b:S.own.hook.trim(),s:()=>S.own.hook.trim(),who:S.own.who,hook:()=>S.own.hook.trim(),p:c=>`${c.community||c.district}的${roomTx(c)||c.type}，條件整理如下，歡迎比較。`}:LIB.find(a=>a.k===S.ang);
+const foot0=()=>{const m=me(),l=[m.name&&'聯絡人：'+m.name,m.phone&&'電話：'+m.phone,m.line&&'LINE：'+m.line,m.lic&&'營業員證號：'+m.lic].filter(Boolean).join('｜');return['——————',CO[0],l,...CO.slice(1)].filter(Boolean).join('\n')};
+const cut=b=>{const i=b.indexOf('——————');return(i<0?b:b.slice(0,i)).trimEnd()},wf=b=>cut(b)+'\n\n'+foot0();
+function titles(){const c=S.c,a=cur(),sp=spots().map(say),rt=roomTx(c),car=hasCar(c)?(/平面/.test(c.parking)?'平面車位':'車位'):'',co=c.community||c.road,rc=rt+car,
+ nw=c.age!==''&&+c.age<1&&a.k!=='想住新房子'?'新完工':'',tg=S.tags.slice(0,2).join('、'),pr=has()[0]||'',
+ fit=(L,n)=>L.filter(Boolean).map(x=>x.trim()).find(x=>[...x].length<=n)||[...L.filter(Boolean).pop()].slice(0,n).join('');
+ const lead=sp[0]||tg||pr||nw||c.district,two=sp.length>1?sp[0]+'，'+sp[1]:'';
+ // 每個平台兩種：甲＝地點優勢放最前面，乙＝生活感與條件放最前面
+ const A=n=>fit([two&&`${two}！${co}${rc}`,two&&`${two}！${co}${rt}`,`${lead}！${c.district}${co}${rc}`,`${lead}！${co}${rc}`,`${lead}！${co}${rt}`,`${co}${rc}`],n);
+ const B=n=>fit([`${a.b}！${co}${nw}${rc}，${sp[1]||sp[0]||pr}`,`${a.b}！${c.district}${co}${nw}${rc}`,`${a.b}！${co}${nw}${rc}`,`${a.b}！${co}${rt}`,`${co}${rc}`].map(x=>x.replace(/，$/,'')),n);
+ const A2=fit([two&&`${co}${rt}｜${two}`,sp[0]&&`${co}${rc}｜${sp[0]}`,`${co}${rc}｜${lead}`,`${co}${rt}｜${lead}`,co+rc],30),B2=fit([`${co}${nw}${rc}｜${a.b}`,`${co}${rc}｜${a.b}`,`${co}${rt}｜${a.b}`,co+rc],30);
+ const o1=(sp.length?sp.slice(0,2).join('，'):lead)+'！',o2=a.b+'！';
+ return{0:[A(30),B(30)],1:[A2,B2],2:[`${sp.slice(0,2).join('，')||lead}！${co} ${rc}｜${c.price} 萬`,`${a.b}！${c.district}${co} ${nw}${rc}｜${c.price} 萬`],3:[o1,o2],4:[`${sp[0]||lead}，這間${rt||c.type}想推薦給您。`,`${a.b}，這間${rt||c.type}想推薦給您。`]}}
+function make(){const c=S.c,a=cur(),rt=roomTx(c),car=hasCar(c)?(/平面/.test(c.parking)?'平面車位':'車位'):'',co=c.community||c.road,sp=spots(),got=w=>sp.some(p=>p.n.includes(w)||w==='公園'&&/公園/.test(p.n)),nr=S.tags.map(t=>t.replace(/^近/,'').replace('國道道路','國道')),pr=has(),T=titles();
+ const top=[...sp.slice(0,5).map(p=>say(p)+gain(p)),...S.facts.filter(f=>f.on).map(f=>f.t),...pr];
+ const open=sp.length?sp.slice(0,2).map(say).join('，')+'。':a.hook(c)+'。';
+ const spec=[c.price&&`■ 售價：${c.price} 萬`,c.community&&`■ 社區：${c.community}`,c.builder&&`■ 建商：${c.builder}`,c.house&&`■ 社區總戶數：${c.house} 戶`,`■ 位置：高雄市${c.district}${c.road}`,`■ 類型：${c.type}`,c.layout&&`■ 格局：${c.layout}`,c.ping&&`■ 建坪：${c.ping} 坪${c.carPing?`（含車位 ${c.carPing} 坪）`:''}`,c.main&&`■ 主建物：${c.main} 坪`,c.balcony&&`■ 主建物＋陽台：${c.balcony} 坪`,c.age!==''&&`■ 屋齡：${c.age} 年`,c.parking&&`■ 車位：${c.parking}`,c.fee&&`■ 管理費：${c.fee}`].filter(Boolean).join('\n');
+ const est=sp.some(p=>p.t&&(p.m==='走路'||p.m==='開車'))?'\n（交通時間為地圖估算，依實際路線與路況為準）':'';
+ const full=`${open}\n${sp.length?a.hook(c)+'。\n':''}\n${a.p(c)}\n\n${top.length?'【這間最吸引人的地方】\n'+top.map(x=>'✔ '+x).join('\n')+est+'\n\n':''}【物件資料】\n${spec}${nr.length?'\n\n【生活機能】\n附近有'+nr.filter(x=>!got(x)).join('、'):''}\n\n喜歡的話，歡迎約時間到現場走一趟。`;
+ S.docs={};for(const i of[0,1,2])S.docs[i]={t:T[i][0],b:wf(full),opts:T[i]};
+ S.docs[3]={t:'',opts:T[3],b:wf(`${T[3][0]}\n\n${a.p(c)}\n\n${top.slice(0,4).map(x=>'✔ '+x).join('\n')}${est}\n\n${c.district}・${co}\n${[c.layout,c.ping&&'建坪 '+c.ping+' 坪',c.price+' 萬'].filter(Boolean).join('｜')}\n\n想看照片或約看，留言或私訊都可以。\n\n#${c.district}買房 #${co}`)};
+ S.docs[4]={t:'',opts:T[4],b:wf(`您好，${T[4][0]}\n\n${co}，${[c.layout,c.ping&&'建坪 '+c.ping+' 坪',c.price+' 萬',car&&'附'+car].filter(Boolean).join('，')}。${sp.length>1?'\n'+sp.slice(1,3).map(say).join('，')+'。':''}${pr.length?'\n現場看過，'+pr.slice(0,2).join('、')+'。':''}\n\n${a.hook(c)}。方便的話，我們約時間看看？`)}}
+const num=s=>(String(s).match(/\d[\d,]*(\.\d+)?/g)||[]).map(x=>String(+x.replace(/,/g,'')));
+function check(i){const c=S.c,d=S.docs[i],body=d.t+'\n'+cut(d.b),all=d.t+'\n'+d.b,ok=new Set(num([...FIELDS.map(f=>c[f[0]]),S.other,...S.facts.map(f=>f.t),...spots().map(p=>p.n+' '+p.t)].join(' ')));
+ const wrong=[...new Set(num(body).filter(n=>!ok.has(n)))],ban=BAN.filter(w=>all.includes(w)),r=[];
+ r.push([!wrong.length,'數字與案件資料一致',wrong.length?'找不到依據：'+wrong.join('、'):'']);
+ // 每一句距離都要對得上已確認的地點
+ const sp=spots(),miss=[];for(const q of body.split(/[，。！!｜\n、；]/)){const m=q.match(/(走路|步行|開車)\D{0,3}(\d+)\s*分/);if(m){const k=m[1]==='步行'?'走路':m[1];if(!sp.some(p=>p.m===k&&+p.t===+m[2]&&q.includes(p.n)))miss.push(q.trim())}else if(/下樓就|樓下就/.test(q)&&!sp.some(p=>p.m==='下樓就是'&&q.includes(p.n)))miss.push(q.trim());else if(/正對/.test(q)&&!sp.some(p=>p.m==='正對'&&q.includes(p.n)))miss.push(q.trim());else if(/第一排/.test(q)&&!sp.some(p=>p.m==='第一排'&&q.includes(p.n)))miss.push(q.trim())}
+ r.push([!miss.length,'距離和地點都有依據',miss.length?'沒有對應到選用的地點：'+[...new Set(miss)].join('；'):'']);
+ r.push([!ban.length,'沒有誇大用語',ban.length?'請改掉：'+ban.join('、'):'']);
+ r.push([all.includes('澄果資產有限公司')&&all.includes('加盟店'),'有註明經紀業名稱與加盟店','']);
+ r.push([!/\d+\s*號/.test(body),'沒有寫出門牌號碼','']);
+ if(i<2){const n=[...d.t].length;r.push([n>=6&&n<=30,'標題 6～30 字',`目前 ${n} 字`])}return r}
+const bad=i=>check(i).filter(x=>!x[0]).length;
+const ckHtml=()=>check(S.tab).map(([o,t,m])=>`<li class="${o?'':'no'}"><b>${o?'✓ 通過':'✕ 要修改'}：${t}</b>${esc(m)}</li>`).join('')+(me().name&&me().phone&&me().lic?'<li><b>✓ 通過：有聯絡人、電話和營業員證號</b></li>':'<li class="rm"><b>提醒：還沒填完聯絡資料</b>姓名、電話、營業員證號都要有</li>');
+const SEP='＝＝＝';
+function prompt(){const c=S.c,a=cur();return`你是台灣房仲廣告文案編輯。請依下面的案件資料和主打方向，潤飾各平台的刊登文案。
+
+規則：
+1. 只能使用下面提供的資料，不可以編造。資料沒寫的學區、捷運站、裝潢、景觀都不能加。距離和分鐘數只能照抄「已確認的地點」，地點名稱和「約」字不可改寫，沒列出的一律不寫。
+2. 每一個數字都必須和資料相同，不可推算或換算。
+3. 不可以使用誇大或比較用語，例如：${BAN.join('、')}。
+4. 不寫門牌號碼、樓層、聯絡人、電話、公司資訊（系統會自動加在結尾）。
+5. 每個平台寫兩種標題，切入點要明顯不同。標題A 把最強的地點優勢放在最前面，標題B 把目標客群最有感的生活好處放在最前面。要讓搜尋的人一眼就想點進來。
+6. 591 標題和樂屋標題各 6～30 字。說明的第一句就寫最強的優勢，接著用 ✔ 條列 3～6 個優勢。說明 300～600 字，FB社團 150～250 字，LINE 100 字左右、像真人傳訊息。
+7. 使用繁體中文，不要用 Markdown 的 ** 或 #（FB社團結尾的 hashtag 除外）。
+
+${SEP}案件資料${SEP}
+${FIELDS.filter(f=>c[f[0]]).map(f=>f[1]+'：'+c[f[0]]).join('\n')}
+已確認的地點：${spots().map(say).join('、')||'無'}
+生活機能：${S.tags.join('、')||'無'}
+其他優勢：${S.facts.filter(f=>f.on).map(f=>f.t).join('；')||'無'}
+現場特色：${has().join('、')||'無'}
+
+${SEP}主打方向${SEP}
+目標客群：${a.who}
+主打的一句話：${a.hook(c)}
+
+${SEP}目前草稿${SEP}
+${cut(S.docs[0].b)}
+
+請完全依照下面的格式回覆，不要加其他文字：
+【591標題A】
+【591標題B】
+【樂屋標題A】
+【樂屋標題B】
+【FB標題A】
+【FB標題B】
+【說明】
+【FB社團】
+【LINE】`}
+function applyAi(t){const N=['591標題A','591標題B','樂屋標題A','樂屋標題B','FB標題A','FB標題B','說明','FB社團','LINE'],g={};const re=/^[ \t*#]*【(591標題A|591標題B|樂屋標題A|樂屋標題B|FB標題A|FB標題B|說明|FB社團|LINE)】[ \t*]*/gm;let m,L=[];while(m=re.exec(t))L.push([m[1],m.index,re.lastIndex]);L.forEach((x,i)=>g[x[0]]=t.slice(x[2],L[i+1]?.[1]).replace(/\*\*/g,'').trim());
+ const miss=N.filter(n=>!g[n]);if(miss.length)return miss;const one=x=>x.split('\n')[0].trim(),d={};
+ ['591','樂屋','FB'].forEach((k,i)=>{const o=[one(g[k+'標題A']),one(g[k+'標題B'])];d[i]={t:o[0],b:wf(g['說明']),opts:o}});
+ S.docs={...d,3:{t:'',b:wf(g['FB社團'])},4:{t:'',b:wf(g.LINE)}};return[]}
+// 讀官網物件頁整頁複製的文字（只取公開的物件欄位）
+function parse(text){const L=text.split(/[\n\t]/).map(s=>s.trim()).filter(Boolean),D=Math.max(0,L.indexOf('詳細資料')),af=(k,f=0)=>{for(let i=f;i<L.length-1;i++)if(L[i]===k)return L[i+1];return''},n=s=>(String(s).replace(/,/g,'').match(/\d+(\.\d+)?/)||[''])[0],v=s=>/^-(\s*坪)?$/.test(s)?'':s;
+ const id=(text.match(/\(([A-Z]{2}\d{6,})\)/)||[])[1],pi=L.findIndex((x,i)=>/^[\d,.]+$/.test(x)&&L[i+1]==='萬'||/^[\d,.]+\s*萬$/.test(x));if(!id||pi<0)return null;
+ const ad=af('地址').replace(/\s*查看地圖.*/,''),r=ad.replace(/^.{2}[市縣]/,''),dm=r.match(/^(.{1,3}?區)/)||r.match(/^(.{1,3}?[鄉鎮市])/),di=dm?dm[1]:'',rd=(r.slice(di.length).match(/^.*?(路|街|大道)([一二三四五六七八九十]段)?/)||[''])[0],bp=af('建坪',D),fi=L.indexOf('吸睛特色'),tags=[];
+ if(fi>=0)for(let i=fi+1;i<L.length&&!/^(地圖|預約看屋|實價登錄|聯絡時間)/.test(L[i]);i++)if(/^近[^\s，、。.0-9]{1,6}$/.test(L[i])&&L[i]!=='近明顯設施')tags.push(L[i]);
+ const ti=L.findIndex(x=>x.includes('('+id+')'));
+ return{id,title:(L[ti]||'').replace('('+id+')','').trim(),community:v(af('社區',D)),district:di,road:rd,type:v(af('類型',D)),layout:v(af('格局',D)),price:L[pi].replace(/\s*萬/,''),ping:n(bp),carPing:(bp.match(/含車位\s*([\d.]+)/)||['',''])[1],main:n(af('*主建物',D)),balcony:n(af('*主+陽',D)),age:n(af('屋齡',D)),parking:v(af('車位',D).replace(/\*\d+|\s*車位管理費.*/g,'').trim()),fee:v(af('管理費',D).replace(/\(.*?\)/g,'').trim()),tags,places:[]}}
+// 和「澄果上架」擴充功能溝通：沒有安裝回 null，版本太舊回 {error:'unknown'}
+const ext=m=>new Promise(r=>{if(!window.chrome?.runtime?.sendMessage)return r(null);try{chrome.runtime.sendMessage(EXT_ID,m,x=>r(chrome.runtime.lastError||!x?null:x))}catch{r(null)}});
+// 上架工具讀到的官網資料，轉成這裡的案件格式；之前核對過的地點保留
+const fromSite=s=>{const old=DB.cases.find(c=>c.id===s.caseNo),n=x=>(String(x).replace(/,/g,'').match(/\d+(\.\d+)?/)||[''])[0],dash=x=>/^-/.test(x)?'':x;
+ return{id:s.caseNo,title:s.title.replace(/\s*\([A-Z]{2}\d+\)/,''),community:s.community,district:s.district,road:s.road,type:s.type,layout:s.layout,price:Number(s.price).toLocaleString('en-US'),ping:n(s.areaTotal),carPing:(s.areaTotal.match(/含車位\s*([\d.]+)/)||['',''])[1],main:s.areaMain,balcony:s.areaMainBalcony,age:s.age,parking:dash(s.parking.replace(/\*\d+/g,'').trim()),fee:dash(s.fee),tags:[...new Set([...(s.life||[]),...(s.tags||[])])].filter(t=>/^近[^\s，、。.0-9]{1,6}$/.test(t)&&t!=='近明顯設施'),places:old?.places||[],auto:old?.auto,builder:old?.builder,house:old?.house}};
+async function fromExt(id){const r=await ext({type:'planSite'}),s=r?.site;let c=s&&s.price&&(!id||s.caseNo===id)?fromSite(s):null;
+ if(c){DB.cases=[c,...DB.cases.filter(x=>x.id!==c.id)];keep()}else c=id&&all().find(x=>x.id===id);
+ if(!c)return toast(id?'沒有收到這筆案件的資料，請貼上官網物件頁的內容':/forbidden|unknown/.test(r?.error)?'請先把「澄果上架」更新到 2.15.0':r?.error||'上架工具還沒有讀取過官網物件');
+ await pick(c);const v=id&&DB.saved.find(x=>x.cid===id);if(v&&num(v.docs[0].b).includes(num(c.price)[0]))reopen(v)}
+const reopen=x=>{S.docs=structuredClone(x.docs);for(const k in S.docs)S.docs[k].b=wf(S.docs[k].b);S.ang=x.ang;S.own={...S.own,...x.own};S.other=x.other||S.other;S.tab=0;go(3)};
+// 存檔後把 591、樂屋、FB 的標題和說明送到上架工具
+async function sync(){const id=S.c.id,x=i=>({t:S.docs[i].t,b:cut(S.docs[i].b)});S.sync={s:'run'};draw();const r=await ext({type:'planSave',caseNo:id,price:S.c.price,ang:S.ang,docs:{f591:x(0),rakuya:x(1),fb:x(2)}});
+ S.sync=r?.ok?{s:'ok'}:{s:'no',m:!r?'這裡沒有連到上架工具（測試頁、手機，或電腦沒有安裝時都會這樣）。':/forbidden|unknown/.test(r.error)?'「澄果上架」還是舊版，更新到 2.15.0 就能自動帶入。':r.error};if(S.step===4)draw()}
+const nextHtml=()=>{const y=S.sync||{s:'no',m:''},more=`<button data-go="2">換一個方向重寫</button><button data-go="0">寫另一間</button>`;
+ return y.s==='ok'?`<p>文案已經送到上架工具。按下面的按鈕會打開上架確認頁，FB、樂屋、591 的標題和說明都已帶好，只要選照片。</p><div class="row"><button class="pri" id="list">開始上架</button>${more}</div><p class="mut" style="margin-top:12px">FB 社團和 LINE 的文案請<button class="lk" data-go="3">回去複製</button>。</p>`
+ :y.s==='run'?'<p class="mut">正在把文案送到上架工具…</p>'
+ :`<p class="mut">${esc(y.m)}先複製文案，再到上架工具貼上。</p><div class="row"><button data-go="3">回去複製文案</button><a href="${LISTING}" target="_blank" rel="noopener">開啟物件上架工具</a>${more}</div>`};
+const all=()=>[...DB.cases.filter(c=>c.id!==DEMO.id),{...DEMO,...DB.cases.find(c=>c.id===DEMO.id)}];
+const head=(t,p)=>`<div class="head"><h2>${t}</h2><p class="mut">${p}</p></div>`;
+const foot=(n,d)=>`<div class="foot"><button data-go="${S.step-1}">上一步</button><button class="pri" id="next" ${d?'disabled':''}>${n}</button></div>`;
+// 官網標題後段常會寫地點，拿來當快速加入的選項
+const hints=c=>{const has=x=>(c.places||[]).some(p=>p.n.includes(x.replace('輕軌',''))||x.includes(p.n)),a=String(c.title||'').split(/\s+/).slice(1).map(x=>x.replace('内','內')).filter(x=>x.length>1),b=S.known?[]:(DATA||[]).filter(e=>e.d===c.district&&e.r.includes(c.road)).flatMap(e=>e.p.slice(0,4).map(p=>p[0]));return[...new Set([...a,...b])].filter(x=>!has(x)).slice(0,8)};
+const mapUrl=p=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent('高雄市'+S.c.district+S.c.road+' '+S.c.community)+'&destination='+encodeURIComponent(p.n)+'&travelmode='+(p.m==='開車'?'driving':'walking');
+const placeHtml=()=>(S.c.places||[]).map((p,i)=>`<div class="pl"><input id="p_n${i}" data-pn="${i}" value="${esc(p.n)}" placeholder="地點名稱" aria-label="地點名稱"><select id="p_m${i}" data-pm="${i}" aria-label="怎麼到">${MODES.map(m=>`<option ${p.m===m?'selected':''}>${m}</option>`).join('')}</select>${p.m==='走路'||p.m==='開車'?`<input id="p_t${i}" data-pt="${i}" inputmode="numeric" value="${esc(p.t)}" placeholder="分鐘" aria-label="分鐘數">`:'<span></span>'}<div class="ok"><label><input type="checkbox" id="p_k${i}" data-pk="${i}" ${p.ok?'checked':''}>寫進文案</label><a data-map="${i}" href="${esc(mapUrl(p))}" target="_blank" rel="noopener">用地圖查時間</a><button data-pd="${i}">刪除</button></div></div>`).join('');
+const V=[
+()=>head('這次要寫哪一間？','選一筆案件，或貼上官網物件頁的內容加入新案件。')+`<div class="grid">${all().map(c=>{const u=DB.saved.filter(x=>x.cid===c.id);return`<button class="card" data-case="${esc(c.id)}" aria-pressed="${S.c?.id===c.id}"><span class="tag">${u.length?'已存 '+u.length+' 份文案':'還沒寫過'}</span><h3>${esc(c.community||c.title)}</h3><span class="price">${esc(c.price)} 萬</span><span>${esc([c.district,c.type,c.layout].filter(Boolean).join('・'))}</span><span class="mut">建坪 ${esc(c.ping)} 坪・屋齡 ${esc(c.age)} 年・${esc(c.parking||'無車位')}</span><span class="mut">官網編號 ${esc(c.id)}</span></button>`}).join('')}
+<div class="card"><h3>加入另一筆案件</h3><p class="mut">打開台灣房屋官網的物件頁，按 Ctrl+A 全選、Ctrl+C 複製，貼到這裡。</p><textarea id="paste" rows="3" aria-label="貼上官網物件頁內容" style="margin-top:12px"></textarea><div class="row"><button class="pri" id="read">讀取案件</button>${EXT?'<button id="fromExt">帶入上架工具剛讀取的案件</button>':''}</div></div></div>`,
+()=>{const c=S.c,T=[...new Set([...(c.tags||[]),...S.tags])],row=(at,on,t,src)=>`<label><input type="checkbox" ${at} ${on?'checked':''}><span>${esc(t)}</span><small>${esc(src)}</small></label>`,
+ PL=c.places.map((p,i)=>[p,i]).filter(([p])=>p.n.trim()&&(TOP.includes(p.m)||+p.t>0)),on=PL.filter(x=>x[0].ok),off=PL.filter(x=>!x[0].ok),pr=([p,i])=>row(`data-sp="${i}" id="sp${i}"`,p.ok,say(p),p.src==='地圖估算'?'地圖估算，請看一下是否合理':p.src||'自己填的');
+ return head('先看系統找好的優勢','不要的取消勾選就好，其他都可以跳過。')+`<div class="card sg">${S.known?`<p class="mut">已對應到收錄的社區「${esc(c.community)}」。</p>`:`<p class="mut">「${esc(c.community||'這個社區')}」還沒有收錄，周邊地點要從下面加入。已先帶入官網的資料。</p>`}
+${S.shown?.length?`<h4>周邊地點</h4>${S.shown.map(i=>pr([c.places[i],i])).join('')}`:''}
+${S.facts.length?`<h4>社區與房屋條件</h4>${S.facts.map((f,i)=>row(`data-fa="${i}" id="fa${i}"`,f.on,f.t,f.src)).join('')}`:''}
+${(m=>m.length?`<details><summary>還有 ${m.length} 個附近地點可以選</summary>${m.map(pr).join('')}</details>`:'')(PL.filter(x=>!S.shown.includes(x[1])))}</div>
+<div class="card" style="margin-top:16px"><span class="lb">帶看時發現的優點，點一下就加入（可跳過）</span><div class="chips">${SEEN.map(p=>`<button data-pro="${p}" aria-pressed="${S.pros.includes(p)}">${p}</button>`).join('')}</div></div>
+<details class="card" id="dpl" ${S.known&&!S.openPl?'':'open'}><summary>自己加地點，或修改分鐘數</summary><p class="mut">例如下樓就是超商、走路 5 分鐘到輕軌站。</p><div id="places" style="margin-top:12px">${placeHtml()}</div><div class="row"><button data-add="">＋ 新增地點</button>${hints(c).map(h=>`<button data-add="${esc(h)}">＋ ${esc(h)}</button>`).join('')}</div></details>
+<details class="card"><summary>其他補充與內部備註</summary><div class="q"><label for="other">其他優點（一行一個，會寫進文案）</label><textarea id="other" rows="2" placeholder="例如：客廳正面看公園">${esc(S.other)}</textarea></div>
+${T.length?`<div class="q"><span class="lb">官網標示的生活機能（不想寫的取消）</span><div class="chips">${T.map(p=>`<button data-tag="${esc(p)}" aria-pressed="${S.tags.includes(p)}">${esc(p)}</button>`).join('')}</div></div>`:''}
+<div class="q"><label for="conc">買方最可能在意什麼？（只供內部參考）</label><select id="conc"><option value="">還不確定</option>${Object.keys(CONC).map(k=>`<option ${S.conc===k?'selected':''}>${k}</option>`).join('')}</select></div>
+<div class="q"><label for="why">屋主為什麼賣？（只供內部參考，不會寫進文案，也不會存檔）</label><input id="why" value="${esc(S.why)}" placeholder="例如：換屋"></div></details>
+<details class="card"><summary>核對案件資料</summary><p class="mut" style="margin-bottom:12px">官網標題：${esc(c.title)}。文案只會使用下面的數字，有錯直接改。</p><div class="fields">${FIELDS.map(([k,l])=>`<label for="f_${k}">${l}<input id="f_${k}" data-f="${k}" value="${esc(c[k])}"></label>`).join('')}</div></details>`+foot('都看過了，下一步')},
+()=>{const c=S.c,L=angles();return head('這間要賣給誰？','選一個方向，各平台文案都會照這個方向寫。')+`<div class="grid">${L.map((a,i)=>`<button class="card" data-ang="${a.k}" aria-pressed="${S.ang===a.k}">${a.used?'<span class="tag w">已經用過</span>':i===0&&a.sc>0?'<span class="tag">最符合這間的條件</span>':''}<h3>${a.k}</h3><span>「${esc(a.hook(c))}」</span><span class="mut">目標客群：${a.who}</span><span class="mut">理由：${a.why}</span></button>`).join('')}
+<div class="card"><h3>自己想一個方向</h3><div class="q" style="margin:10px 0"><label for="who">目標客群</label><input id="who" value="${esc(S.own.who)}" placeholder="例如：在附近上班的醫護人員"></div><label for="hook">主打的一句話</label><input id="hook" value="${esc(S.own.hook)}" placeholder="例如：下班散步就到家"><div class="row"><button id="useOwn" aria-pressed="${S.ang==='自訂方向'}">${S.ang==='自訂方向'?'✓ 已選用':'用這個方向'}</button></div></div></div>`+foot('產生各平台文案',!S.ang)},
+()=>{const d=S.docs[S.tab],m=me();return head('檢查並修改文案',`主打方向：${S.ang}。可以直接改字，系統會同步檢查。`)+`<div class="tabs" role="tablist">${PF.map((p,i)=>`<button role="tab" data-tab="${i}" aria-selected="${S.tab===i}">${p}</button>`).join('')}</div><div class="two"><div><div class="card">${d.opts?`<span class="lb">${S.tab<3?'選一個標題':'選一個開頭'}</span><div class="opts">${d.opts.map((o,i)=>`<button data-opt="${i}" aria-pressed="${(d.sel||0)===i}"><small>${i?'生活好處優先':'地點優勢優先'}</small>${esc(o)}</button>`).join('')}</div>${spots().length?'':'<p class="mut" style="margin-bottom:16px">還沒有選用任何地點。回到「確認優勢」加一兩個，標題會更有吸引力。</p>'}`:''}${S.tab<3?`<div class="q"><label for="title">標題（可再修改）<span class="count" id="tc"></span></label><input id="title" value="${esc(d.t)}"></div>`:''}<label for="body">${S.tab<3?'說明':'內容'}<span class="count" id="bc"></span></label><textarea id="body">${esc(d.b)}</textarea><div class="row"><button class="pri" id="copy">複製這份文案</button><button id="reset">還原這份</button></div></div>
+<details class="card"><summary>用 AI 潤稿（選用）</summary><p class="mut">用你自己的 AI 帳號，這個頁面不會自動送出資料。先複製指令，貼給 AI，再把整段回覆貼回來。</p><div class="row"><button id="aiCopy">複製指令</button><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a><a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div><textarea id="ai" rows="4" aria-label="貼上 AI 的回覆" placeholder="把 AI 的回覆貼在這裡" style="margin-top:12px">${esc(S.ai)}</textarea><div class="row"><button id="aiUse">套用回覆</button></div></details></div>
+<div class="stack"><div class="card"><h3>刊登前檢查</h3><ul class="ck" id="ck"></ul></div><details class="card" style="margin-top:16px" ${m.name&&m.lic?'':'open'}><summary>聯絡資料與經紀業</summary><p class="mut" id="who0" style="margin-bottom:12px">${esc(EXTMSG)}</p><div class="fields">${[['name','姓名'],['phone','電話'],['line','LINE ID（選填）'],['lic','營業員證號']].map(([k,l])=>`<label for="m_${k}">${l}<input id="m_${k}" data-me="${k}" ${EXT?'readonly':''} value="${esc(m[k])}"></label>`).join('')}</div><dl><dt>經紀業</dt><dd>${esc(CO[0])}</dd><dt>經紀人</dt><dd>${esc(CO[3].replace('經紀人：',''))}</dd></dl><p class="src">經紀業資料全團隊相同，會自動加在每份文案結尾。</p></details>${S.conc||S.why?`<div class="card"><h3>內部備註</h3><p class="mut">不會出現在文案裡</p><dl>${S.conc?`<dt>買方疑慮</dt><dd>${S.conc}。${CONC[S.conc]}</dd>`:''}${S.why?`<dt>賣屋原因</dt><dd>${esc(S.why)}</dd>`:''}</dl></div>`:''}</div></div>`+foot('存檔')},
+()=>{const v=DB.saved.filter(x=>x.cid===S.c.id);return head('文案已存檔',`${esc(S.c.community||S.c.title)}的紀錄存在這台裝置的瀏覽器，換電腦看不到。`)+`<div class="two"><div class="card"><h3>這間的文案紀錄</h3><ul class="ck">${v.map((x,i)=>`<li><b>${esc(x.ang)}${i===0?'（最新）':''}</b>${esc(x.at)} 存檔<div class="row"><button data-open="${x.id}">打開修改</button></div></li>`).join('')}</ul></div><div class="card"><h3>接下來</h3><div id="nx" aria-live="polite">${nextHtml()}</div></div></div>`}];
+let tm;const toast=t=>{$('toast').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('toast').textContent='',4500)};
+function live(){if(!$('ck'))return;$('ck').innerHTML=ckHtml();$('bc').textContent=[...S.docs[S.tab].b].length+' 字';if($('tc'))$('tc').textContent=[...S.docs[S.tab].t].length+' 字'}
+function draw(top){$('nav').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" class="${i<S.step?'done':''}" ${i===S.step?'aria-current="step"':''} ${i>S.max||(i===4&&S.step!==4)?'disabled':''}>${s}</button>`).join('');$('app').innerHTML=V[S.step]();live();if(top)scrollTo(0,0)}
+function go(n){$('toast').textContent='';S.step=n;S.max=Math.max(S.max,n);draw(1)}
+const refocus=q=>document.querySelector(q)?.focus(),flip=(a,x)=>a.includes(x)?a.filter(y=>y!==x):[...a,x];
+const listed=()=>S.c.places.map((p,i)=>[p,i]).filter(([p])=>p.ok).map(x=>x[1]);
+const pick=async c=>{await loading;Object.assign(S,{c:structuredClone({places:[],...c}),pros:[],tags:[...(c.tags||[])],other:'',conc:'',why:'',ang:'',own:{who:'',hook:''},tab:0,docs:{},ai:'',max:1,openPl:false});autofill(S.c);S.shown=listed();go(1)};
+async function clip(t,el){try{await navigator.clipboard.writeText(t);toast('已複製')}catch{if(el)el.select();toast('瀏覽器不允許自動複製，請選取內容後按 Ctrl+C')}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.go!==undefined)return go(+d.go);
+ if(d.case){if(S.c?.id===d.case)return go(1);return pick(all().find(c=>c.id===d.case))}
+ if(d.pro||d.tag){const k=d.pro?'pros':'tags',v=d.pro||d.tag;S[k]=flip(S[k],v);S.max=1;b.setAttribute('aria-pressed',S[k].includes(v));return}
+ if(d.ang){S.ang=d.ang;S.max=2;draw();return refocus(`[data-ang="${d.ang}"]`)}
+ if(d.tab!==undefined){S.tab=+d.tab;draw();return refocus(`[data-tab="${d.tab}"]`)}
+ if(d.opt!==undefined){const x=S.docs[S.tab],i=+d.opt,o=x.opts[x.sel||0];if(S.tab<3)x.t=x.opts[i];else if(x.b.includes(o))x.b=x.b.replace(o,()=>x.opts[i]);else{toast('開頭已經改過，沒有自動替換');return}x.sel=i;draw();return refocus(`[data-opt="${i}"]`)}
+ if(d.add!==undefined){S.openPl=true;S.c.places=[...(S.c.places||[]),{n:d.add.replace('内','內'),m:'走路',t:'',ok:false}];S.max=1;draw();return refocus('#p_n'+(S.c.places.length-1))}
+ if(d.pd){S.openPl=true;S.c.places=S.c.places.filter((_,i)=>i!==+d.pd);S.shown=listed();S.max=1;return draw()}
+ if(d.open)return reopen(DB.saved.find(x=>String(x.id)===d.open));
+ switch(b.id){
+ case'read':{const c=parse($('paste').value);if(!c)return toast('讀不到物件編號或售價，請確認是整頁複製');DB.cases=[c,...DB.cases.filter(x=>x.id!==c.id)];keep();return pick(c)}
+ case'fromExt':return fromExt();
+ case'list':b.disabled=true;b.textContent='正在打開確認頁…';return ext({type:'planOpen',caseNo:S.c.id}).then(r=>{if(!r?.ok)toast(r?.error||'沒有連到上架工具，請重新整理這一頁再試');b.disabled=false;b.textContent='開始上架'});
+ case'useOwn':if(!S.own.hook.trim())return toast('請先填主打的一句話');S.ang='自訂方向';S.max=2;draw();return refocus('#useOwn');
+ case'copy':{const x=S.docs[S.tab];return clip((x.t?x.t+'\n\n':'')+x.b,$('body'))}
+ case'reset':{const k=S.docs;make();S.docs={...k,[S.tab]:S.docs[S.tab]};return draw()}
+ case'aiCopy':return clip(prompt());
+ case'aiUse':{const m=applyAi(S.ai);if(m.length)return toast('回覆裡找不到：'+m.join('、'));S.tab=0;draw();return toast('已套用，請看刊登前檢查')}
+ case'next':if(S.step===1){S.shown=[...new Set([...S.shown,...listed()])];const p=(S.c.places||[]).find(p=>p.ok&&(!p.n.trim()||(p.m==='走路'||p.m==='開車')&&!(+p.t>0)));if(p)return toast(`「${p.n||'地點'}」還沒填完整，請補上名稱和分鐘數`);DB.cases=[S.c,...DB.cases.filter(x=>x.id!==S.c.id)];keep();if(!S.ang)S.ang=angles().find(a=>!a.used)?.k||angles()[0].k;S.max=2}
+  if(S.step===2){make();S.tab=0;S.ai=''}
+  if(S.step===3){const i=PF.findIndex((_,i)=>bad(i));if(i>=0){S.tab=i;draw();return toast(`${PF[i]} 還有要修改的地方，改好才能存檔`)}
+   const n=new Date(),p=x=>String(x).padStart(2,'0');DB.saved.unshift({id:+n,cid:S.c.id,ang:S.ang,own:S.own,other:S.other,at:`${n.getFullYear()}/${p(n.getMonth()+1)}/${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}`,docs:structuredClone(S.docs)});DB.cases=[S.c,...DB.cases.filter(x=>x.id!==S.c.id)];const ok=keep();go(4);sync();if(!ok)toast('瀏覽器不允許存檔，關閉頁面後紀錄會消失，請先複製文案');return}
+  return go(S.step+1)}});
+document.addEventListener('input',e=>{const t=e.target,i=t.id,v=t.value,ds=t.dataset;if(ds.sp!==undefined){S.c.places[ds.sp].ok=t.checked;S.max=1;const k=$('p_k'+ds.sp);if(k)k.checked=t.checked;return}if(ds.fa!==undefined){S.facts[ds.fa].on=t.checked;S.max=1;return}
+ const pi=ds.pn??ds.pt??ds.pm??ds.pk;
+ if(pi!==undefined){const p=S.c.places[pi];S.max=1;S.openPl=true;if(ds.pk!==undefined){p.ok=t.checked;const k=$('sp'+pi);if(k)k.checked=t.checked}else{p.est=false;p.src='自己填的';if(ds.pn!==undefined)p.n=v;if(ds.pt!==undefined)p.t=v.replace(/\D/g,'');if(ds.pm!==undefined)p.m=v;p.ok=false;if(ds.pm!==undefined){draw();return refocus('#p_m'+pi)}$('p_k'+pi).checked=false;document.querySelector(`[data-map="${pi}"]`).href=mapUrl(p)}return}
+ if(t.dataset.f){S.c[t.dataset.f]=v.trim();S.max=1}else if(t.dataset.me){DB.me[t.dataset.me]=v.trim();keep();for(const k in S.docs)S.docs[k].b=wf(S.docs[k].b);$('body').value=S.docs[S.tab].b;live()}
+ else if(i==='other'||i==='conc'||i==='why'||i==='ai'){S[i]=v;if(i==='other')S.max=1}else if(i==='who'||i==='hook')S.own[i]=v;
+ else if(i==='title'||i==='body'){S.docs[S.tab][i==='title'?'t':'b']=v;live()}});
+function loadMe(){const no=()=>{EXTMSG='沒有讀到上架工具的登記資料。請用電腦版 Chrome 開啟，並把「澄果上架」更新到 2.15.0；手機請自己填，填一次就會記住。';done()},done=()=>{if(S.step===0&&!$('paste').value)draw();if(S.step!==3)return;for(const k in S.docs)S.docs[k].b=wf(S.docs[k].b);draw()};
+ if(!window.chrome?.runtime?.sendMessage)return no();
+ try{chrome.runtime.sendMessage(EXT_ID,{type:'profile'},r=>{if(chrome.runtime.lastError||!r||/^(forbidden|unknown)$/.test(r.error))return no();if(r.ok){EXT=r.profile;EXTMSG='已從上架工具帶入你的登記資料。要修改請洽管理者。'}else EXTMSG=r.error+' 也可以先自己填。';done()})}catch{no()}}
+const start=d=>{if(d&&d.step!==undefined){S={...S,...d};if(S.c){S.c.places??=[];S.shown??=listed();if(!S.c.auto&&S.step<3)loading.then(()=>{autofill(S.c);S.shown=listed();draw()})}}draw()},h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);loadMe();
+const jump=()=>{const id=(location.hash.match(/^#([A-Z]{2}\d{6,})$/)||[])[1];if(id){history.replaceState(null,'',location.pathname);fromExt(id)}};jump();addEventListener('hashchange',jump);
+}</script></body></html>
