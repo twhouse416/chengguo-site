@@ -1,42 +1,26 @@
-# 學區資料對帳：全部相符
+# 學區資料對帳：有 4 項要處理
 
-檢查時間：2026-12-17 06:31 UTC
+檢查時間：2027-01-01 08:56 UTC
 本站資料標示：115 學年度
 
 ```
-[下載] school-zone-es.txt　3963 KB → 43271 字　指紋 229440871e5bf5eb
-[下載] school-zone-js.txt　200 KB → 21899 字　指紋 c2b93accf00a970f
-  （school-zone-js-full.txt 看起來是掃描檔，沒有文字層，改用 OCR 辨識）
-  （OCR 完成：14 頁 → 11744 字）
-[下載] school-zone-js-full.txt　1135 KB → 13152 字　指紋 619483db1ba7f312
+❌ school-zone-es.txt：下載或轉文字失敗（fetch failed）
+❌ school-zone-js.txt：下載或轉文字失敗（fetch failed）
+❌ school-zone-js-full.txt：下載或轉文字失敗（fetch failed）
 
 ── 學年度 ──
-✅ school-zone-es.txt：含 115 學年度，與本站資料一致（另出現 106、104、105、103、102、101、100、108、109、110、111、112、113、114）
-✅ school-zone-js.txt：含 115 學年度，與本站資料一致（另出現 102）
-✅ school-zone-js-full.txt：含 115 學年度，與本站資料一致（另出現 119、102）
 
 ── 學校名稱 ──
-✅ school-zone-es.txt：本站收錄的 37 所學校，PDF 裡都找得到
-✅ school-zone-js.txt：本站收錄的 20 所學校，PDF 裡都找得到
 
 ── 總量管制名單 ──
-✅ 本站記的 15 所總量管制國中，PDF 裡都找得到
-  （PDF 裡有看不懂的校名字串，多半是排版造成的：福誠高中國中、文山高中國中）
-✅ PDF 總量管制段落裡沒有出現本站名單以外的學校
+❌ 沒有可用的國中 PDF 文字，無法對帳
 
 ── 里名 ──
-  （school-zone-es.txt：這些里要放寬比對才找得到，多半是 PDF 排版造成的：忠正里、尾南里、德東里、達德里、寶華里）
-✅ school-zone-es.txt：本站收錄的 162 個里，PDF 裡都找得到
-  （school-zone-js.txt：這些里要放寬比對才找得到，多半是 PDF 排版造成的：麗興里）
-✅ school-zone-js.txt：本站收錄的 164 個里，PDF 裡都找得到
 
 ── 內容指紋（看公文有沒有被換掉）──
-✅ school-zone-es.txt：與上次相同
-✅ school-zone-js.txt：與上次相同
-✅ school-zone-js-full.txt：與上次相同
 
 ── 教育局站上含「學區」的連結（人工核對用）──
-  （首頁沒有找到相關連結）
+  （教育局首頁抓取失敗：fetch failed）
 ```
 
 ---
