@@ -15849,7 +15849,7 @@
     {
       "slug": "kaohsiung-r14-mrt-walking-distance",
       "title": "高雄巨蛋站捷運宅怎麼選？社區到出口步行時間與 5 大看屋重點",
-      "summary": "高雄巨蛋站買房，離捷運站近就一定方便嗎？本文整理巨蛋站 5 個出入口的電梯與電扶梯，估算周邊 17 個社區走到 2 號、5 號出口約幾分鐘，再從過馬路、人行道、社區入口與不同時段，說明捷運宅的 5 大看屋重點。",
+      "summary": "高雄巨蛋站買房，離捷運站近就一定方便嗎？本文整理巨蛋站 5 個出入口的電梯與電扶梯，估算周邊 18 個社區走到 2 號、5 號出口約幾分鐘，再從過馬路、人行道、社區入口與不同時段，說明捷運宅的 5 大看屋重點。",
       "tag": "選屋",
       "date": "2027-01-02",
       "updated": "2027-01-02",
@@ -15869,7 +15869,7 @@
         "高雄親子住宅",
         "高雄換屋"
       ],
-      "statsBasis": "本文的步行時間以本站收錄社區的門牌位置與巨蛋站出口附近的地圖位置，沿道路路網以每分鐘 70 公尺估算，計算日期 2027-01-02，不含等紅燈與站內移動時間。出入口設備依高雄捷運官方網站，查核日期 2027-01-02。",
+      "statsBasis": "本文的步行時間以本站收錄社區的門牌位置與地圖上的巨蛋站出入口位置，沿道路路網以每分鐘 70 公尺估算，計算日期 2027-01-02，不含等紅燈與站內移動時間。出入口設備依高雄捷運官方網站，查核日期 2027-01-02。",
       "sources": [
         {
           "name": "高雄捷運｜R14 巨蛋站出入口資訊",
@@ -15895,7 +15895,7 @@
         },
         {
           "type": "note",
-          "text": "**巨蛋站 5 個出入口中，官方只在 2 號出入口標示電梯。**本站收錄的瑞豐・巨蛋生活圈 {{瑞豐社區數}} 個社區，估算有 17 個走到 2 號或 5 號出口在 10 分鐘以內。同一個社區走到不同出口，時間可能差 4 分鐘以上，需要電梯的家庭請以 2 號出口計算。"
+          "text": "**巨蛋站 5 個出入口中，官方只在 2 號出入口標示電梯。**本站收錄的瑞豐・巨蛋生活圈 {{瑞豐社區數}} 個社區，估算有 18 個走到 2 號或 5 號出口在 10 分鐘以內。同一個社區走到不同出口，時間可能差 2 到 3 分鐘，需要電梯的家庭請以 2 號出口計算。"
         },
         {
           "type": "h",
@@ -15950,7 +15950,7 @@
         },
         {
           "type": "p",
-          "text": "下表是估算走到 2 號或 5 號出口在 10 分鐘以內的 17 個社區，依較近的出口排序。點社區名稱可以看規格與逐筆實價登錄成交。"
+          "text": "下表是估算走到 2 號或 5 號出口在 10 分鐘以內的 18 個社區，依較近的出口排序。點社區名稱可以看規格與逐筆實價登錄成交。"
         },
         {
           "type": "table",
@@ -15962,32 +15962,27 @@
           "rows": [
             [
               "[時代富豪](../communities/shidai-fuhao.html)",
-              "約 3 分",
-              "約 4 分"
+              "約 2 分",
+              "約 3 分"
             ],
             [
               "[捷運城品](../communities/jieyun-chengpin.html)",
-              "約 3 分",
-              "約 6 分"
+              "約 2 分",
+              "約 5 分"
             ],
             [
               "[和楓](../communities/hefeng.html)",
-              "約 7 分",
+              "約 6 分",
               "約 4 分"
             ],
             [
-              "[博愛香榭](../communities/boai-xiangxie.html)",
-              "約 4 分",
-              "約 8 分"
-            ],
-            [
               "[藝術殿堂](../communities/yishu-diantang.html)",
-              "約 5 分",
+              "約 4 分",
               "約 4 分"
             ],
             [
               "[博愛大廈](../communities/boai-dasha.html)",
-              "約 5 分",
+              "約 4 分",
               "約 5 分"
             ],
             [
@@ -15996,68 +15991,78 @@
               "約 5 分"
             ],
             [
-              "[京城綠翡翠](../communities/jingcheng-lvfeicui.html)",
+              "[博愛香榭](../communities/boai-xiangxie.html)",
               "約 6 分",
-              "約 10 分"
-            ],
-            [
-              "[京城京悅大樓](../communities/jingcheng-jingyue.html)",
-              "約 7 分",
-              "約 11 分"
-            ],
-            [
-              "[巨蛋公園大廈](../communities/judan-gongyuan.html)",
-              "約 12 分",
               "約 8 分"
             ],
             [
-              "[龍揚庭](../communities/longyangting.html)",
-              "約 8 分",
-              "約 12 分"
-            ],
-            [
-              "[長谷2000](../communities/changgu-2000.html)",
-              "約 12 分",
-              "約 9 分"
-            ],
-            [
-              "[巨蛋首席](../communities/judan-shouxi.html)",
-              "約 13 分",
-              "約 9 分"
-            ],
-            [
-              "[時尚京城](../communities/shishang-jingcheng.html)",
-              "約 13 分",
+              "[京城綠翡翠](../communities/jingcheng-lvfeicui.html)",
+              "約 7 分",
               "約 9 分"
             ],
             [
               "[遠見臻品](../communities/yuanjian-zhenpin.html)",
+              "約 8 分",
+              "約 9 分"
+            ],
+            [
+              "[巨蛋公園大廈](../communities/judan-gongyuan.html)",
               "約 10 分",
+              "約 8 分"
+            ],
+            [
+              "[京城京悅大樓](../communities/jingcheng-jingyue.html)",
+              "約 8 分",
+              "約 11 分"
+            ],
+            [
+              "[長谷2000](../communities/changgu-2000.html)",
+              "約 11 分",
+              "約 9 分"
+            ],
+            [
+              "[巨蛋首席](../communities/judan-shouxi.html)",
+              "約 11 分",
+              "約 9 分"
+            ],
+            [
+              "[時尚京城](../communities/shishang-jingcheng.html)",
+              "約 12 分",
+              "約 9 分"
+            ],
+            [
+              "[聯上美學館](../communities/lianshang-meixueguan.html)",
+              "約 9 分",
               "約 10 分"
             ],
             [
               "[京城VPARK](../communities/jingcheng-vpark.html)",
-              "約 13 分",
+              "約 12 分",
               "約 10 分"
             ],
             [
+              "[龍揚庭](../communities/longyangting.html)",
+              "約 10 分",
+              "約 12 分"
+            ],
+            [
               "[京城鉅誕](../communities/jingcheng-judan.html)",
-              "約 14 分",
+              "約 13 分",
               "約 10 分"
             ]
           ]
         },
         {
           "type": "p",
-          "text": "其他社區到較近的 2 號或 5 號出口，估算約 11 到 15 分鐘的有[博愛天下](../communities/boai-tianxia.html)、[聯上美學館](../communities/lianshang-meixueguan.html)、[晶硯](../communities/jingyan.html)、[領市館](../communities/lingshiguan.html)、[悅讀星光](../communities/yuedu-xingguang.html)、[博源新家大廈](../communities/boyuan-xinjia.html)、[太子寶座](../communities/taizi-baozuo.html)、[國泰R13馥建築](../communities/guotai-r13.html)、[棋琴15重奏](../communities/qiqin-15chongzou.html)、[築硯](../communities/zhuyan.html)、[遠見麗景](../communities/yuanjian-lijing.html)、[高雄傑座](../communities/gaoxiong-jiezuo.html)、[生活大師](../communities/shenghuo-dashi.html)；約 16 到 20 分鐘的有[頂好天下大廈](../communities/dinghao-tianxia.html)、[觀山觀海](../communities/guanshan-guanhai.html)、[I-home5](../communities/ihome5.html)、[南屏吾双](../communities/nanping-wushuang.html)、[校園居易](../communities/xiaoyuan-juyi.html)、[麗馥](../communities/lifu.html)、[棋琴文蓮苑](../communities/qiqin-wenlianyuan.html)。其中龍揚庭、博愛天下與國泰R13馥建築的位置，離紅線凹子底站比巨蛋站更近，看屋時兩站都可以走一次。"
+          "text": "其他社區到較近的 2 號或 5 號出口，估算約 11 到 15 分鐘的有[領市館](../communities/lingshiguan.html)、[晶硯](../communities/jingyan.html)、[太子寶座](../communities/taizi-baozuo.html)、[棋琴15重奏](../communities/qiqin-15chongzou.html)、[博愛天下](../communities/boai-tianxia.html)、[築硯](../communities/zhuyan.html)、[悅讀星光](../communities/yuedu-xingguang.html)、[遠見麗景](../communities/yuanjian-lijing.html)、[博源新家大廈](../communities/boyuan-xinjia.html)、[高雄傑座](../communities/gaoxiong-jiezuo.html)、[生活大師](../communities/shenghuo-dashi.html)、[國泰R13馥建築](../communities/guotai-r13.html)、[頂好天下大廈](../communities/dinghao-tianxia.html)；約 16 到 20 分鐘的有[南屏吾双](../communities/nanping-wushuang.html)、[觀山觀海](../communities/guanshan-guanhai.html)、[I-home5](../communities/ihome5.html)、[校園居易](../communities/xiaoyuan-juyi.html)、[麗馥](../communities/lifu.html)、[棋琴文蓮苑](../communities/qiqin-wenlianyuan.html)。其中龍揚庭、博愛天下與國泰R13馥建築的位置，離紅線凹子底站比巨蛋站更近，看屋時兩站都可以走一次。"
         },
         {
           "type": "p",
-          "text": "直線距離和實際走的路也不一樣：捷運城品離 2 號出口直線約 105 公尺，沿道路走估算約 3 分鐘。出口不同，結果也不同，以新莊一路的巨蛋公園大廈來說，走到 5 號出口約 8 分鐘，走到有電梯的 2 號出口約 12 分鐘。推嬰兒車或陪長輩搭電梯的家庭，應該比較的是後面這個數字。"
+          "text": "出口不同，結果就不同。以新莊一路的時尚京城為例，走到 5 號出口約 9 分鐘，走到有電梯的 2 號出口約 12 分鐘。推嬰兒車或陪長輩搭電梯的家庭，應該比較的是後面這個數字。"
         },
         {
           "type": "note",
-          "text": "**步行時間為估算值。**以社區門牌與出口附近的地圖位置，沿道路路網以每分鐘 70 公尺計算，未滿 1 分鐘以 1 分鐘計，不含等紅燈、進出社區與站內移動的時間。出口位置取自地圖資料，可能有 1 至 2 分鐘的誤差，實際時間請以現場步行為準。地圖資料來源：© OpenStreetMap 貢獻者、Overture Maps Foundation。"
+          "text": "**步行時間為估算值。**以社區門牌與地圖上的出入口位置，沿道路路網以每分鐘 70 公尺計算，未滿 1 分鐘以 1 分鐘計，不含等紅燈、進出社區與站內移動的時間。可能有 1 分鐘左右的誤差；2 號出入口的電梯與樓梯口位置也可能不同，實際時間請以現場步行為準。地圖資料來源：© OpenStreetMap 貢獻者、Overture Maps Foundation。"
         },
         {
           "type": "h",
@@ -16171,7 +16176,7 @@
         },
         {
           "q": "巨蛋站走路 5 分鐘內有哪些社區？",
-          "a": "以本站收錄的社區估算，走到 2 號或 5 號出口約 5 分鐘以內的有時代富豪、捷運城品、和楓、博愛香榭、藝術殿堂、博愛大廈、博愛VIP。這是依門牌與道路路網、每分鐘 70 公尺的估算，不含等紅燈時間，實際請以現場步行為準。"
+          "a": "以本站收錄的社區估算，走到 2 號或 5 號出口約 5 分鐘以內的有時代富豪、捷運城品、和楓、藝術殿堂、博愛大廈、博愛VIP。這是依門牌與道路路網、每分鐘 70 公尺的估算，不含等紅燈時間，實際請以現場步行為準。"
         },
         {
           "q": "步行 5 分鐘的捷運宅一定比較值得買嗎？",
