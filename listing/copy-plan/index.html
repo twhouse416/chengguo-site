@@ -43,7 +43,8 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:700;min-height:44px;d
 a{color:var(--ac)}.row a{min-height:44px;display:inline-flex;align-items:center;padding:0 6px}.ck .rm b{color:var(--mut)}.src{font-size:14px;color:var(--mut);margin-top:12px}
 .pl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 88px;gap:8px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.pl .ok{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:15px}.pl .ok label{display:flex;gap:8px;align-items:center;margin:0;min-height:44px}.pl input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--ac);padding:0}.pl button{min-height:40px;padding:4px 12px}
 .opts{display:grid;gap:8px;margin-bottom:16px}.opts button{text-align:left;line-height:1.45;padding:12px 14px;height:auto}.opts button[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);background:var(--soft)}.opts small{display:block;color:var(--mut);font-size:14px}
-.sg label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 12px;margin:0;padding:11px 0;border-top:1px solid var(--line);font-weight:700;align-items:start;cursor:pointer}.sg input{width:22px;min-height:22px;height:22px;margin-top:2px;accent-color:var(--ac);padding:0}.sg small{grid-column:2;font-weight:400;color:var(--mut);font-size:14px}.sg label:not(:has(:checked)) span{font-weight:400;color:var(--mut)}.sg h4{font-size:15px;margin:18px 0 6px}
+.no{margin:12px 0 4px}.sg .no label{display:block;border:0;padding:0 0 6px}.sg .no small{font-size:14px}.sg label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 12px;margin:0;padding:11px 0;border-top:1px solid var(--line);font-weight:700;align-items:start;cursor:pointer}.sg input{width:22px;min-height:22px;height:22px;margin-top:2px;accent-color:var(--ac);padding:0}.sg small{grid-column:2;font-weight:400;color:var(--mut);font-size:14px}.sg label:not(:has(:checked)) span{font-weight:400;color:var(--mut)}.sg h4{font-size:15px;margin:18px 0 6px}
+.sg .no input{width:140px;min-height:44px;height:44px;margin:0;padding:10px 12px}
 </style></head><body>
 <div class="note">澄果團隊同仁專用。文案只存在這台裝置的瀏覽器，不會上傳。刊登前請自己再核對一次。</div>
 <header><a href="https://k7.com.tw/listing/" style="display:inline-block;padding:4px 0">回物件上架工具</a><h1>文案企劃</h1><nav id="nav" aria-label="步驟"></nav></header>
@@ -77,39 +78,107 @@ const near=t=>S.tags.includes(t);
 let DATA=null;const loading=fetch('places.json').then(r=>r.ok?r.json():null).then(d=>{DATA=d?.list||null}).catch(()=>{});
 const nm=x=>String(x||'').normalize('NFKC').replace(/\s/g,'').replace(/臺/g,'台').replace(/[号]/g,'號').toLowerCase();
 const GRP={'小公園':'公園','輕軌':'站','捷運':'站','台鐵':'站'};
-function autofill(c){const e=DATA?.find(x=>(!c.district||x.d===c.district)&&x.n.some(n=>nm(n)===nm(c.community)));S.known=!!e;
+// 全高雄地標：每 100 公尺一格先算好時間（geo/），依案件位置取用。S.loc＝這次怎麼定位的
+const GEO={};let GI=null;const gi=fetch('geo/index.json').then(r=>r.ok?r.json():null).then(d=>{GI=d}).catch(()=>{});
+const geo=async d=>{await gi;const f=GI?.f?.[d];if(!f)return null;return GEO[d]??=await fetch('geo/'+f).then(r=>r.ok?r.json():null).catch(()=>null)};
+const xyOf=(la,ln)=>[(ln-120.29)*111320*Math.cos(22.66*Math.PI/180)/100,(la-22.66)*110740/100];
+const nm2=x=>nm(x).replace(/[（(].*?[)）]/g,'').replace(/(社區|大樓|大廈|華廈)$/,'');
+// 社區名稱對應：先完全相同；再放寬寫法，或從官網標題找，這兩種都要同一條路才算
+function findComm(c){const same=e=>!c.district||e.d===c.district,L=(DATA||[]).filter(same);let e=L.find(x=>x.n.some(n=>nm(n)===nm(c.community)));if(e)return[e,''];
+ const R=L.filter(x=>c.road&&x.r.includes(c.road)),n=nm2(c.community);
+ if(n){e=n.length>1&&R.find(x=>x.n.some(y=>{const t=nm2(y);return t===n||t.length>2&&n.length>2&&(t.includes(n)||n.includes(t))}));return e?[e,'']:[]}
+ const T=nm(c.title);e=R.flatMap(x=>x.n.map(y=>[x,y,nm2(y)])).filter(x=>x[2].length>1&&T.includes(x[2])).sort((a,b)=>b[2].length-a[2].length)[0];return e?[e[0],e[1]]:[]}
+const near2=(G,x,y)=>{let b=null,v=1e9;for(const k of G.c){const d=Math.hypot(k[0]-x,k[1]-y);if(d<v){v=d;b=k}}return[b,v]};
+const roadCells=(G,c)=>{const r=G.r[nm(c.road)];return r?[...new Set(r.filter((_,i)=>i%2))].map(i=>G.c[i]):[]};
+// 回傳 {how, cells}：門牌、社區、官網地圖三種都定位到一格；只有路名時回傳整條路經過的格子
+async function locate(c,e){const G=await geo(c.district);if(!G)return{how:'none',G:null,cells:[]};const R=roadCells(G,c),one=k=>[k];
+ if(S.no&&R.length){const a=G.r[nm(c.road)];let i=0;while(i+2<a.length&&a[i+2]<=S.no)i+=2;return{how:'no',G,cells:one(G.c[a[i+1]])}}
+ if(e?.g){const[k,v]=near2(G,...e.g);if(v<4)return{how:'comm',G,cells:one(k)}}
+ if(c.geo){const[x,y]=xyOf(...c.geo),[k,v]=near2(G,x-.5,y-.5);if(v<4&&(!R.length||R.some(q=>Math.hypot(q[0]-k[0],q[1]-k[1])<6)))return{how:'map',G,cells:one(k)}}
+ return{how:R.length?'road':'none',G,cells:R}}
+function fromCells(L){if(!L.cells.length)return[];const M=new Map(),n=L.cells.length;for(const k of L.cells)for(let i=2;i<k.length;i+=2){const a=M.get(k[i])||[];a.push(k[i+1]);M.set(k[i],a)}
+ const out=[];for(const[a,t]of M){const[n0,k]=L.G.p[a>>1],car=a&1,mx=Math.max(...t),mn=Math.min(...t),w=(GI.w[k]||5)*(car?.6:1);
+  if(n===1)out.push({n:n0,k,m:car?'開車':'走路',t:String(mx),est:true,s:w*(1-mx/20)});
+  // 整條路：大部分路段都在範圍內才算；前後差 3 分鐘以內寫最久的時間，差太多就只寫「鄰近」
+  else if(t.length/n>=(car?.8:.6)){if(mx-mn<=3&&t.length===n)out.push({n:n0,k,m:car?'開車':'走路',t:String(mx),est:true,s:w*(1-mx/20)});else if(!car)out.push({n:n0,k,m:'鄰近',t:'',est:false,s:w*.55*t.length/n})}}
+ // 整條路都開車到得了的大地標：寫最久的時間
+ if(n>1){const by={};for(const[a,t]of M){const q=by[a>>1]??={c:0,x:0};q.c+=t.length;if(a&1)q.x=Math.max(q.x,...t)}
+  for(const i in by){const q=by[i],[n0,k]=L.G.p[i];if(q.x&&q.x<=12&&q.c>=n&&!out.some(p=>p.n===n0))out.push({n:n0,k,m:'開車',t:String(q.x),est:true,s:(GI.w[k]||5)*.6*(1-q.x/20)})}}
+ return out.map(p=>({...p,s:p.s*7,ok:false,src:'地圖估算'}))}
+async function autofill(c){const[e,by]=findComm(c);S.known=!!e;if(by&&!c.community)c.community=by;
+ const loc=await locate(c,e);S.loc={how:loc.how,by:by||''};
  const facts=[];if(hasCar(c))facts.push([`${/平面/.test(c.parking)?c.parking+'車位':'附車位'}，開車回家直接停，不用繞路找位子`,'官網物件頁']);
  if(c.age!==''&&+c.age<1)facts.push([`屋齡 ${c.age} 年，新完工，現在就能進屋看`,'官網物件頁']);else if(c.age!==''&&+c.age<=5)facts.push([`屋齡 ${c.age} 年，屋齡新`,'官網物件頁']);
- if(e){for(const f of e.f)facts.push([f,'k7 社區頁']);c.builder=c.builder||e.b;c.house=c.house||(e.h?String(e.h):'');
-  const small=rooms(c)<3,used=new Set();let n=0;
-  let L=e.p.map(([n,m,t,s,k])=>({n,m,t:String(t),s,k,est:m==='走路',ok:false,src:m==='第一排'?'k7 社區頁':'地圖估算'}));
-  // 官網標題有寫正面公園，就把 3 分鐘內最近的公園改成「正對」
-  if(/(正面|正對|面)公園/.test(c.title)&&!L.some(p=>p.m==='第一排')){const p=L.filter(p=>/公園/.test(p.k)&&+p.t<=3).sort((a,b)=>a.t-b.t)[0];if(p)Object.assign(p,{m:'正對',t:'',est:false,s:99,src:'官網標題'})}
-  L.sort((a,b)=>b.s-a.s);for(const p of L){const g=GRP[p.k]||p.k;if(n>=4||used.has(g)||small&&g==='學校')continue;p.ok=true;used.add(g);n++}
-  if(!c.auto)c.places=[...L,...(c.places||[]).filter(p=>p.ok&&!L.some(x=>x.n===p.n))];c.auto=true}
- c.places??=[];S.facts=facts.map(([t,src])=>({t,src,on:true}))}
+ if(e){for(const f of e.f)facts.push([f,'k7 社區頁']);c.builder=c.builder||e.b;c.house=c.house||(e.h?String(e.h):'')}
+ let L=S.no?[]:(e?.p||[]).map(([n,m,t,s,k])=>({n,m,t:String(t),s,k,est:m==='走路',ok:false,src:m==='第一排'?'k7 社區頁':'地圖估算'}));
+ for(const p of fromCells(loc))if(!L.some(x=>x.n===p.n))L.push(p);
+ // 官網標題或特色有提到的地點排前面
+ const T=nm(c.title+(c.feat||'')).replace(/内/g,'內');for(const p of L){const q=p.n.replace(/^(捷運|輕軌|台鐵|市圖|市立|高雄市立)|站$|公園$/g,'');if(q.length>1&&T.includes(q)){p.s+=25;p.src+='，官網也有提到'}}
+ // 官網標題有寫正面公園，就把 3 分鐘內最近的公園改成「正對」
+ if(/(正面|正對|面)公園/.test(c.title)&&!L.some(p=>p.m==='第一排')){const p=L.filter(p=>/公園/.test(p.k)&&p.t&&+p.t<=3&&p.m==='走路').sort((a,b)=>a.t-b.t)[0];if(p)Object.assign(p,{m:'正對',t:'',est:false,s:99,src:'官網標題'})}
+ L.sort((a,b)=>b.s-a.s);const small=rooms(c)<3,used=new Set(),old=c.places||[],keep1=c.auto===3&&!S.relo&&old.some(p=>p.ok);
+ if(!keep1){let n=0;const take=(p,g)=>{p.ok=true;used.add(g);n++};
+  for(const p of L){const g=GRP[p.k]||p.k;if(n>=4||p.m==='開車'||used.has(g)||small&&g==='學校')continue;take(p,g)}
+  for(const p of L){const g=GRP[p.k]||p.k;if(n>=3||p.m!=='開車'||used.has(g))continue;take(p,g)}}
+ else for(const p of L){const o=old.find(x=>x.n===p.n);if(o)Object.assign(p,o)}
+ // 同仁自己加的或改過的留著，系統估算的換新
+ const mine=old.filter(p=>p.src==='自己填的'||!p.src);c.places=[...mine,...L.filter(p=>!mine.some(x=>x.n===p.n))];c.auto=3;S.relo=false;
+ S.facts=facts.map(([t,src])=>({t,src,on:true}))}
 // 已選用的地點，依吸引力排序。s＝吸引力分數，k＝種類，est＝估算時間（文案會寫「約」）
-const MODES=['下樓就是','第一排','正對','走路','開車'],TOP=['下樓就是','第一排','正對'];
-const LIKE={'近公園':['公園','小公園','河岸'],'近學校':['學校'],'近公車站':['捷運','輕軌','台鐵'],'近醫療機構':['醫院'],'近傳統市場':['市場','超市'],'近量販店':['超市','商圈','超商'],'近圖書館':['圖書館'],'近運動中心':['公園'],'近國道道路':[]};
-const spots=()=>{const a=S.ang&&S.c?cur():null,w=p=>(p.s??60)*(a?.like?.some(t=>LIKE[t]?.includes(p.k))?1.5:1);
- return(S.c.places||[]).filter(p=>p.ok&&p.n.trim()&&(TOP.includes(p.m)||+p.t>0)).map(p=>({...p,n:p.n.trim()})).sort((a,b)=>{const x=TOP.indexOf(a.m),y=TOP.indexOf(b.m);return(x<0?9:x)-(y<0?9:y)||(a.m==='開車')-(b.m==='開車')||w(b)-w(a)||a.t-b.t})};
-const say=p=>p.m==='下樓就是'?'下樓就是'+p.n:p.m==='正對'?'正對'+p.n:p.m==='第一排'?p.n+'第一排':`${p.m}${p.est?'約':''}${+p.t}分鐘到${p.n}`;
+const MODES=['下樓就是','第一排','正對','走路','開車','鄰近'],TOP=['下樓就是','第一排','正對'];
+const valid=p=>!!p.n.trim()&&(TOP.includes(p.m)||p.m==='鄰近'||+p.t>0);
+const LIKE={'近公園':['公園','小公園','河岸'],'近學校':['學校','大學'],'近公車站':['高鐵','捷運','輕軌','台鐵'],'近醫療機構':['醫院'],'近傳統市場':['市場','超市'],'近量販店':['超市','商圈','地標','超商'],'近圖書館':['圖書館'],'近運動中心':['公園'],'近國道道路':[]};
+const spots=()=>{const a=S.ang&&S.c?cur():null,w=p=>(p.s??60)*(a?.like?.includes(p.k)?1.8:1);
+ return(S.c.places||[]).filter(p=>p.ok&&valid(p)).map(p=>({...p,n:p.n.trim()})).sort((a,b)=>{const x=TOP.indexOf(a.m),y=TOP.indexOf(b.m);return(x<0?9:x)-(y<0?9:y)||(a.m==='開車')-(b.m==='開車')||w(b)-w(a)||a.t-b.t})};
+const say=p=>p.m==='鄰近'?'鄰近'+p.n:p.m==='下樓就是'?'下樓就是'+p.n:p.m==='正對'?'正對'+p.n:p.m==='第一排'?p.n+'第一排':`${p.m}${p.est?'約':''}${+p.t}分鐘到${p.n}`;
 const gain=p=>{const n=p.n,far=p.m==='開車'||p.m==='走路'&&+p.t>15;if(far)return'';return/公園|綠地|園道|步道/.test(n)?'，想散步、運動，出門就能去':/市場|全聯|超市|量販|家樂福|好市多|超商|7-11|全家/.test(n)?'，臨時缺什麼，走過去就買得到':/站$|輕軌|捷運|車站/.test(n)?'，出門不一定要開車':/國小|國中|學校|幼兒園/.test(n)?'，接送省下不少時間':/醫院|診所/.test(n)?'，看診拿藥都方便':''};
-// 主打方向：依案件資料挑出適合的，只使用資料裡有的事實
+// 主打方向：依案件資料和已選用的地點挑出適合的，只使用資料裡有的事實。g＝類別（每類先取最合適的一個），sc＝符合程度
+const N=x=>{const m=String(x??'').replace(/,/g,'').match(/\d+(\.\d+)?/);return m?+m[0]:0};
+const at=(L,max=15,car)=>(S.c.places||[]).filter(p=>p.ok&&valid(p)&&L.includes(p.k)&&(p.m!=='開車'||car)&&(!p.t||+p.t<=max)).sort((a,b)=>(a.m==='開車')-(b.m==='開車')||(+a.t||4)-(+b.t||4))[0];
+const nmOf=(L,m,car)=>at(L,m,car)?.n.trim()||'',how=(L,m,car)=>{const p=at(L,m,car);return p?say({...p,n:p.n.trim()}):''};
+const PR=c=>N(c.price),AG=c=>c.age===''||c.age==null?null:+c.age,NET=c=>N(c.ping)-N(c.carPing),INN=c=>N(c.balcony)||N(c.main),RATE=c=>INN(c)&&NET(c)>0?INN(c)/NET(c):0,flat=c=>hasCar(c)&&/平面/.test(c.parking),lift=c=>/大樓|華廈/.test(c.type),house=c=>/透天|別墅/.test(c.type),shop=c=>/店/.test((c.use||'')+c.type)&&!/住宅|住家/.test(c.use||''),FL=c=>{const m=String(c.floor||'').match(/(\d+)\s*[樓F]?\s*\/\s*(\d+)/);return m&&+m[1]>=10&&+m[1]/+m[2]>=.5};
+const RAIL=['捷運','輕軌','台鐵'],GREEN=['公園','小公園','河岸'],BUY=['超市','市場'],near1=(L,c)=>{const p=at(L);return!p?0:p.m==='鄰近'?2:Math.max(1,6-(+p.t||1)/3)};
 const LIB=[
-{k:'兩人生活',b:'兩個人住剛剛好',s:()=>'兩人住剛好',ok:c=>rooms(c)&&rooms(c)<=2&&hasCar(c),who:'新婚或雙薪、暫時不需要 3 房的兩人家庭',why:'房數剛好，又有車位，可以主打生活品質。',like:['近公園','近運動中心','近量販店'],hook:c=>`${roomTx(c)}加車位，兩個人住剛剛好`,p:c=>`一間當臥室，一間可以當書房或客房，兩個人都有自己的空間。`},
-{k:'大屋換小宅',b:'住得剛好又輕鬆',s:()=>'好整理',ok:c=>rooms(c)&&rooms(c)<=2,who:'孩子已離家、想住得輕鬆的屋主',why:'這群買方在意的是好整理、生活方便，和年輕客群的看點不同。',like:['近公園','近醫療機構','近傳統市場','近公車站'],hook:()=>'空間剛剛好，日子更輕鬆',p:c=>`孩子各自成家後，不需要再整理用不到的房間。${roomTx(c)}的空間好整理，也能留一間給回家的孩子。`},
-{k:'想住新房子',b:'不用等預售，現在就能看',s:c=>+c.age<1?'新完工':'屋齡新',ok:c=>c.age!==''&&+c.age<=5,who:'想買新房子、又不想等預售完工的買方',why:'屋齡新，而且現在就能進屋看，和預售屋有明確差別。',like:['近國道道路','近學校'],hook:c=>(+c.age<1?'新完工的房子':'屋齡新')+'，現在就能看',p:c=>`想住新房子，又不想等預售慢慢蓋。這間屋齡 ${c.age} 年，採光、格局和公設都能親自走一遍再決定。`},
-{k:'小家庭換大',b:'孩子有自己的房間了',s:()=>'適合小家庭',ok:c=>rooms(c)>=3,who:'孩子快上學、現在房間不夠用的家庭',why:'房數是這個客群的基本需求，先講生活畫面，再講坪數。',like:['近學校','近公園','近圖書館'],hook:()=>'孩子有房間，爸媽也有自己的空間',p:c=>`孩子長大了，家也該跟著換大一點。${c.layout}的格局，一家人住在一起，也保有各自的空間。`},
-{k:'換屋要車位',b:'下班不用再找車位',s:()=>'換屋一次到位',ok:c=>rooms(c)>=3&&hasCar(c),who:'有開車、不想再找停車位的換屋族',why:'房數和車位能一次滿足，適合放在標題最前面。',like:['近國道道路','近量販店'],hook:c=>`${roomTx(c)}加車位，換屋一次到位`,p:c=>`換屋最在意的房數和車位，這間一次滿足，下班回家不用再繞路找停車位。`},
-{k:'和長輩同住',b:'爸媽一起住也不擠',s:()=>'適合兩代同住',ok:c=>rooms(c)>=3&&baths(c)>=2&&/大樓|華廈/.test(c.type),who:'想接爸媽一起住的家庭',why:'房數和衛浴數足夠，也不用爬樓梯。',like:['近醫療機構','近公園','近傳統市場'],hook:c=>`${roomTx(c)}${baths(c)}衛，和爸媽同住更方便`,p:c=>`想接爸媽一起住，房間和衛浴都要夠用。${c.layout}的格局，讓兩代人住在一起也不擁擠。`},
-{k:'首購成家',b:'第一個家，從這裡開始',s:()=>'首購成家',ok:c=>rooms(c)<=2&&rooms(c)&&!hasCar(c),who:'第一次買房的單身或新婚族',why:'總價和房數清楚，適合直接講預算。',like:['近公車站','近傳統市場'],hook:c=>`第一個家，從${roomTx(c)}開始`,p:c=>`第一次買房，不一定要一步到位。${c.layout}，先擁有自己的家。`},
-{k:'直接講特色',b:'條件一次看清楚',s:()=>'歡迎看屋',ok:()=>true,who:'正在這一區找房子的買方',why:'客群還不明確時，先把地點和條件講清楚。',like:[],hook:c=>`想住${c.district}，可以來看這間`,p:c=>`在${c.district}找房子，這間${c.type}的條件一次整理給您。`}];
-const angles=()=>{const c=S.c,used=DB.saved.filter(x=>x.cid===c.id).map(x=>x.ang),sc=a=>a.like.filter(near).length-(used.includes(a.k)?9:0);
- let L=LIB.filter(a=>a.ok(c));if(L.length>3)L=L.filter(a=>a.k!=='直接講特色');return L.map(a=>({...a,used:used.includes(a.k),sc:sc(a)})).sort((a,b)=>b.sc-a.sc).slice(0,4)};
-const cur=()=>S.ang==='自訂方向'?{k:'自訂方向',b:S.own.hook.trim(),s:()=>S.own.hook.trim(),who:S.own.who,hook:()=>S.own.hook.trim(),p:c=>`${c.community||c.district}的${roomTx(c)||c.type}，條件整理如下，歡迎比較。`}:LIB.find(a=>a.k===S.ang);
+{k:'小資入手',g:'價格',b:'總價好入手',ok:c=>PR(c)&&PR(c)<=850&&!shop(c),sc:c=>5+(850-PR(c))/80,who:c=>`預算在 ${c.price} 萬上下、想先擁有房子的單身或新婚族`,why:c=>`總價 ${c.price} 萬，先講預算，買方馬上知道買不買得起。`,like:['捷運','輕軌','超市'],hook:c=>`總價 ${c.price} 萬，先擁有自己的家`,p:c=>`第一次買房，不一定要一步到位。${c.price} 萬${c.layout?`、${c.layout}`:''}，先住進自己的房子，往後再慢慢換。`},
+{k:'首購成家',g:'價格',b:'第一個家，從這裡開始',ok:c=>rooms(c)>=2&&rooms(c)<=3&&PR(c)&&PR(c)<=1500&&!shop(c),sc:c=>4+(rooms(c)===2?1:0)+(1500-PR(c))/400,who:c=>`第一次買房、需要 ${rooms(c)} 個房間的新婚或小家庭`,why:c=>`${c.price} 萬買到 ${roomTx(c)}${hasCar(c)?'還有車位':''}，條件清楚，首購買方容易比較。`,like:['捷運','輕軌','超市'],hook:c=>`第一個家，從${roomTx(c)}開始`,p:c=>`第一次買房，最在意預算和空間夠不夠。${c.layout}，兩個人住剛好，將來多一位成員也有準備。`},
+{k:'單身自己住',g:'價格',b:'一個人住，自在就好',ok:c=>rooms(c)===1||/套房/.test(c.type),sc:()=>6,who:()=>'想搬出來、不想再付房租的單身上班族',why:c=>`${roomTx(c)||'套房'}好整理，適合重視生活機能和通勤的單身買方。`,like:['捷運','輕軌','超商','商圈'],hook:()=>'一個人的家，剛剛好就好',p:()=>'不用很大，但每個角落都是自己的。空間好整理，下班回家就能好好休息。'},
+{k:'兩人生活',g:'家庭',b:'兩個人住剛剛好',ok:c=>rooms(c)===2,sc:c=>4+(hasCar(c)?1.5:0)+(AG(c)!==null&&AG(c)<=10?.5:0),who:()=>'新婚或雙薪、暫時不需要 3 房的兩人家庭',why:c=>hasCar(c)?`${roomTx(c)}又有車位，可以主打兩個人的生活品質。`:`${roomTx(c)}剛好夠用，可以主打附近的生活機能。`,like:['公園','運動中心','商圈'],hook:c=>`${roomTx(c)}${hasCar(c)?'加車位':''}，兩個人住剛剛好`,p:()=>'一間當臥室，一間可以當書房或客房，兩個人都有自己的空間。'},
+{k:'大屋換小宅',g:'家庭',b:'住得剛好又輕鬆',ok:c=>rooms(c)&&rooms(c)<=2&&lift(c),sc:c=>3+(at(['醫院'],15,1)?1.2:0)+(at(BUY)?1:0)+(at(GREEN)?.8:0),who:()=>'孩子已離家、想住得輕鬆的屋主',why:c=>`${roomTx(c)}好整理${at(BUY)?`，買菜有${nmOf(BUY)}`:''}${at(GREEN)?`，散步有${nmOf(GREEN)}`:''}，符合退休後的生活。`,like:['公園','醫院','市場'],hook:()=>'空間剛剛好，日子更輕鬆',p:c=>`孩子各自成家後，不需要再整理用不到的房間。${roomTx(c)}的空間好整理，也能留一間給回家的孩子。`},
+{k:'小家庭換大',g:'家庭',b:'孩子有自己的房間了',ok:c=>rooms(c)===3,sc:c=>5+(at(['學校'])?1:0),who:()=>'孩子快上學、現在房間不夠用的家庭',why:c=>`${c.layout}，房數是這群買方的第一個條件，先講生活畫面，再講坪數。`,like:['學校','公園','圖書館'],hook:()=>'孩子有房間，爸媽也有自己的空間',p:c=>`孩子長大了，家也該跟著換大一點。${c.layout}的格局，一家人住在一起，也保有各自的空間。`},
+{k:'和長輩同住',g:'家庭',b:'爸媽一起住也不擠',ok:c=>rooms(c)>=3&&baths(c)>=2&&lift(c),sc:c=>4+(at(['醫院'],15,1)?1:0)+(at(GREEN)?.8:0),who:()=>'想接爸媽一起住的家庭',why:c=>`${baths(c)} 套衛浴、有電梯不用爬樓梯${at(['醫院'],15,1)?`，看診有${nmOf(['醫院'],15,1)}`:''}。`,like:['醫院','公園','市場'],hook:c=>`${roomTx(c)}${baths(c)}衛，和爸媽同住更方便`,p:c=>`想接爸媽一起住，房間和衛浴都要夠用。${c.layout}的格局，讓兩代人住在一起也不擁擠。`},
+{k:'三代同堂',g:'家庭',b:'一家三代，住在一起',ok:c=>rooms(c)>=4,sc:c=>6.5+(house(c)?1:0),who:()=>'三代同堂，或孩子有兩個以上的大家庭',why:c=>`${roomTx(c)}適合人口多的家庭，需要房間數的買方會優先看。`,like:['學校','醫院','公園'],hook:c=>`${roomTx(c)}，全家人都有自己的房間`,p:c=>`爺爺奶奶、爸媽和孩子，一家人想住在一起，房間數就是關鍵。${c.layout}，每個人都有自己的空間，吃飯時又能聚在一起。`},
+{k:'在家工作',g:'空間',b:'多一間，當自己的書房',ok:c=>rooms(c)>=2&&!shop(c)&&(rooms(c)===3||/\+\s*\d/.test(c.layout+c.title)),sc:c=>/\+\s*\d/.test(c.layout+c.title)?4.5:2.6,who:()=>'需要在家工作，或想要獨立書房的人',why:c=>`${roomTx(c)}可以留一間當書房，這群人在意的是安靜和獨立空間。`,like:['圖書館','公園','超商'],hook:()=>'關上門就能工作，打開門就是家',p:()=>'在家工作，最怕沒有自己的角落。留一間當書房，工作和生活就能分開。'},
+{k:'每天通勤',g:'交通',b:'搭車上班更輕鬆',ok:()=>!!at(RAIL),sc:c=>3+near1(RAIL),who:()=>`每天搭${at(RAIL).k}上班、上課的人`,why:()=>`${how(RAIL)}，通勤族會先用車站找房子。`,like:RAIL,hook:()=>`每天出門，從${nmOf(RAIL)}出發`,p:()=>`通勤的時間省下來，就是自己的時間。搭車有${nmOf(RAIL)}，不用每天塞在路上找停車位。`},
+{k:'常搭高鐵',g:'交通',b:'南來北往更方便',ok:()=>!!at(['高鐵'],10,1),sc:()=>4+(at(['高鐵'])?3:1),who:()=>'常往返台北、台中的商務族，或假日才回高雄的人',why:()=>`${how(['高鐵'],10,1)}，這群買方很在意到高鐵站的時間。`,like:['高鐵','捷運'],hook:()=>'南來北往，回家不用再轉好幾趟車',p:()=>'常搭高鐵的人，最在意下車之後要多久才能到家。這間離高鐵左營站不遠，出差或回家都省時間。'},
+{k:'換屋要車位',g:'交通',b:'下班不用再找車位',ok:c=>rooms(c)>=3&&hasCar(c),sc:c=>3.6+(flat(c)?1.2:0),who:()=>'有開車、不想再找停車位的換屋族',why:c=>`${roomTx(c)}加${flat(c)?'平面':''}車位，換屋族最常設定的兩個條件都有。`,like:['商圈','超市'],hook:c=>`${roomTx(c)}加車位，換屋一次到位`,p:()=>'換屋最在意的房數和車位，這間一次滿足，下班回家不用再繞路找停車位。'},
+{k:'開車族',g:'交通',b:'平面車位，好停好開',ok:c=>flat(c)&&rooms(c)<3,sc:c=>3.4+(S.tags.includes('近國道道路')?1.5:0),who:()=>'每天開車、受不了機械車位的人',why:c=>`車位是${c.parking.replace(/\*\d+/,'')}${S.tags.includes('近國道道路')?'，官網也標示近國道':''}，可以把停車方便放在前面。`,like:['商圈','園區'],hook:()=>'平面車位，回家停車不用等',p:()=>'開車的人都知道，好停的車位每天都省時間。平面車位直接停，買菜、載小孩都方便。'},
+{k:'天天散步',g:'生活',b:'出門就能去公園走走',ok:()=>!!at(GREEN,8),sc:()=>3.4+near1(GREEN)*.9+(TOP.includes(at(GREEN,8).m)?3:0),who:()=>'喜歡散步、運動，或家裡有小小孩、長輩的人',why:()=>`${how(GREEN,8)}，可以主打每天用得到的綠地。`,like:GREEN,hook:()=>`吃飽飯，就去${nmOf(GREEN,8)}走一圈`,p:()=>`早上運動、傍晚散步，不用特地開車出門。${nmOf(GREEN,8)}就在生活圈裡，大人小孩都有地方活動。`},
+{k:'買菜採買方便',g:'生活',b:'缺什麼，走路就買得到',ok:()=>!!at(BUY,8),sc:()=>2.6+near1(BUY)*.8,who:()=>'平常自己下廚、重視採買方便的家庭',why:()=>`${how(BUY,8)}，下廚的人看了最有感。`,like:['市場','超市','超商'],hook:()=>`下班順路去${nmOf(BUY,8)}，晚餐就有了`,p:()=>`煮到一半發現少一樣，走出去就買得到。平常採買有${nmOf(BUY,8)}，不用一次囤很多。`},
+{k:'逛街吃飯',g:'生活',b:'逛街吃飯，走路就到',ok:()=>!!at(['商圈'],12),sc:()=>4+near1(['商圈']),who:()=>'喜歡熱鬧、常外食或逛街的年輕買方',why:()=>`${how(['商圈'],12)}，是大家都知道的地方，標題一看就懂位置。`,like:['商圈','捷運','輕軌'],hook:()=>`想吃什麼，走去${nmOf(['商圈'],12)}就好`,p:()=>`下班不想煮，週末想出門走走，${nmOf(['商圈'],12)}就在附近，不用為了吃飯找停車位。`},
+{k:'接送上學',g:'家庭',b:'孩子上學，走路就到',ok:c=>!!at(['學校'],8)&&rooms(c)>=2,sc:c=>2.8+near1(['學校'])*.6+(rooms(c)>=3?1:0),who:()=>'孩子正在念小學、國中的家庭',why:()=>`${how(['學校'],8)}。這裡只寫距離，學區要另外查證。`,like:['學校','圖書館','公園'],hook:()=>'早上不用趕，陪孩子走路上學',p:()=>`每天接送，路程越短越輕鬆。${nmOf(['學校'],8)}就在附近，早上可以多睡一會兒。`},
+{k:'在醫院上班',g:'客群',b:'輪班回家，路程短一點',ok:()=>!!at(['醫院'],12),sc:()=>3.4+near1(['醫院'])*.7,who:()=>`在${nmOf(['醫院'],12)}上班的醫護人員，或需要定期回診的家庭`,why:()=>`${how(['醫院'],12)}，客群明確，可以直接點名。`,like:['醫院','超商','超市'],hook:()=>`在${nmOf(['醫院'],12)}上班，下班很快就到家`,p:()=>`輪班的人最需要離工作近一點的家。從${nmOf(['醫院'],12)}回來不用花太多時間，多一點時間休息。`},
+{k:'在園區上班',g:'客群',b:'上班近一點，回家早一點',ok:()=>!!at(['園區'],10,1),sc:()=>5,who:()=>`在${nmOf(['園區'],10,1)}上班的工程師和雙薪家庭`,why:()=>`${how(['園區'],10,1)}，可以直接對園區的人說話。`,like:['園區','捷運','超市'],hook:()=>`在${nmOf(['園區'],10,1)}上班，住近一點`,p:()=>'上班通勤每天來回，省下的時間一年累積起來很可觀。住得離公司近一點，下班後的時間才是自己的。'},
+{k:'大學旁',g:'客群',b:'學校就在生活圈',ok:()=>!!at(['大學'],10),sc:()=>3+near1(['大學'])*.6,who:()=>`在${nmOf(['大學'],10)}教書、上班，或幫孩子準備住處的人`,why:()=>`${how(['大學'],10)}，教職員和家長是固定會找房子的客群。`,like:['大學','超商','捷運'],hook:()=>`${nmOf(['大學'],10)}就在附近`,p:()=>`在${nmOf(['大學'],10)}上班或上課，走路就能到，校園周邊吃飯、採買也方便。`},
+{k:'看展聽音樂',g:'生活',b:'週末不用跑遠',ok:()=>!!at(['藝文','圖書館'],14),sc:()=>3+near1(['藝文','圖書館'])*(at(['藝文'],14)?1:.5),who:()=>'喜歡看展、看書，重視生活品味的人',why:()=>`${how(['藝文','圖書館'],14)}，和一般生活機能的寫法不同，容易讓人記住。`,like:['藝文','圖書館','公園'],hook:()=>`週末想出門，走去${nmOf(['藝文','圖書館'],14)}`,p:()=>`不用特地安排行程，想走走的時候就有地方去。${nmOf(['藝文','圖書館'],14)}就在附近，週末過得更有意思。`},
+{k:'下班運動',g:'生活',b:'下班就去動一動',ok:()=>!!at(['運動中心'],10),sc:()=>3.2+near1(['運動中心'])*.6,who:()=>'有運動習慣、常去運動中心的人',why:()=>`${how(['運動中心'],10)}，對有運動習慣的人很有吸引力。`,like:['運動中心','公園'],hook:()=>`下班去${nmOf(['運動中心'],10)}，運動不再找藉口`,p:()=>`健身房太遠，最後都沒有去。${nmOf(['運動中心'],10)}就在附近，運動可以變成每天的習慣。`},
+{k:'想住新房子',g:'屋況',b:'不用等預售，現在就能看',ok:c=>AG(c)!==null&&AG(c)<=5,sc:c=>AG(c)<1?5.6:5-AG(c)*.4,who:()=>'想買新房子、又不想等預售完工的買方',why:c=>`屋齡 ${c.age} 年，而且現在就能進屋看，和預售屋有明確差別。`,like:['商圈','學校'],hook:c=>(AG(c)<1?'新完工的房子':'屋齡新')+'，現在就能看',p:c=>`想住新房子，又不想等預售慢慢蓋。這間屋齡 ${c.age} 年，採光、格局和公設都能親自走一遍再決定。`},
+{k:'屋齡剛剛好',g:'屋況',b:'看得到的房子，更安心',ok:c=>AG(c)>5&&AG(c)<=18,sc:()=>3,who:()=>'比較過預售和新成屋，想看到實際屋況再決定的人',why:c=>`屋齡 ${c.age} 年，社區管理和鄰居狀況都看得到，可以請買方到現場比較。`,like:['公園','超市'],hook:c=>`屋齡 ${c.age} 年，社區好不好，走一趟就知道`,p:c=>`買房子最怕想像和實際不一樣。這間屋齡 ${c.age} 年，公設、管理和周邊環境，都能親眼看過再決定。`},
+{k:'照喜好裝修',g:'屋況',b:'照自己的喜好打造',ok:c=>AG(c)>=20&&!shop(c),sc:c=>3+(AG(c)>=30?1:0)+(RATE(c)>.75?.8:0),who:()=>'想自己設計、重新裝修的買方',why:c=>`屋齡 ${c.age} 年，與其避談屋齡，不如直接對想裝修的人說。`,like:['捷運','市場','公園'],hook:()=>'把老房子，變成自己喜歡的樣子',p:c=>`不想住千篇一律的裝潢，就從頭打造自己的家。屋齡 ${c.age} 年，格局和風格都可以照自己的生活重新規劃。`},
+{k:'重視室內坪數',g:'空間',b:'坪數花在每天用得到的地方',ok:c=>RATE(c)>=.68&&!house(c)&&!shop(c),sc:c=>3+(RATE(c)-.68)*14,who:()=>'在意室內空間、會仔細算坪數的買方',why:c=>`${c.balcony?'主建物加陽台':'主建物'} ${c.balcony||c.main} 坪，扣掉車位後室內佔的比例約 ${Math.round(RATE(c)*100)}%（這個比例不會寫進文案）。`,like:['公園','市場'],hook:c=>`${c.balcony?'主建物加陽台':'主建物'} ${c.balcony||c.main} 坪，空間用得到`,p:c=>`看坪數，更要看室內用得到多少。這間${c.balcony?'主建物加陽台':'主建物'} ${c.balcony||c.main} 坪，家具怎麼擺，帶著尺寸來看最清楚。`},
+{k:'要大空間',g:'空間',b:'空間夠大，生活不將就',ok:c=>NET(c)>=55&&!house(c)&&!shop(c),sc:c=>5+(NET(c)-55)/20,who:()=>'住膩小坪數、想一次換到大空間的家庭',why:c=>`建坪 ${c.ping} 坪，可以主打客餐廳寬敞，和一般坪數區隔。`,like:['公園','地標','商圈'],hook:c=>`建坪 ${c.ping} 坪，客廳餐廳都能放大`,p:()=>'朋友來了坐得下，孩子在家跑得開。空間夠大，每個人都不用遷就。'},
+{k:'喜歡住高樓層',g:'空間',b:'住高一點，安靜一點',ok:c=>!!FL(c),sc:()=>3.8,who:()=>'喜歡高樓層的買方',why:()=>'官網樓層屬於高樓層。視野和採光請現場確認後，再加到帶看優點。',like:['公園','河岸'],hook:()=>'喜歡住高樓層的，可以來看看',p:()=>'每天回到高樓層的家，和路面隔開一段距離。視野和採光，歡迎白天、晚上各來看一次。'},
+{k:'講究座向',g:'空間',b:'坐北朝南的家',ok:c=>/北朝南|坐北|座北/.test(c.facing||''),sc:()=>3.9,who:()=>'看房會先問座向的買方',why:()=>'官網標示座北朝南，是很多買方會指定的座向。',like:['公園'],hook:()=>'坐北朝南，很多人指定要找',p:()=>'看房子，有人先看格局，有人先問座向。這間坐北朝南，喜歡這個座向的買方可以優先安排時間。'},
+{k:'有毛小孩',g:'客群',b:'毛小孩也有家',ok:c=>/可養寵物/.test((c.life||[]).join()),sc:()=>4.4,who:()=>'有養狗、養貓的家庭',why:c=>`官網標示可養寵物${at(GREEN)?`，附近又有${nmOf(GREEN)}可以散步`:''}。`,like:GREEN,hook:()=>'帶著毛小孩，一起搬進來',p:()=>'找房子時，有養寵物的人常常第一關就被刷掉。這裡可以養寵物，毛小孩也能一起住進來。'},
+{k:'透天自己住',g:'類型',b:'有天有地，自己作主',ok:c=>house(c)&&!shop(c),sc:()=>8,who:()=>'不想住大樓、想要獨立空間的家庭',why:()=>'透天的買方和大樓不同，重點是獨立、停車和使用彈性。',like:['學校','市場','公園'],hook:()=>'有天有地，全家住得自在',p:c=>`不用等電梯，也不用和很多人共用大廳。${c.layout?c.layout+'的空間，':''}每一層都能照家人的需要安排。`},
+{k:'自己開店',g:'類型',b:'想開店，先看位置',ok:c=>shop(c),sc:()=>9,who:()=>'想自己開店，不想再租店面的老闆',why:c=>`官網用途是${c.use||c.type}，主打位置和人潮來源，營業項目請買方自己查證。`,like:['商圈','捷運','學校'],hook:()=>'想開店的老闆，先來看位置',p:c=>`開店最重要的就是位置。這間在${c.district}${c.road}，歡迎平日、假日各來一趟，親自看看附近的人潮。`},
+{k:'長期持有店面',g:'價格',b:'多一個店面選擇',ok:c=>shop(c)&&!!N(c.price),sc:()=>7,who:()=>'想買店面長期持有，自用或出租都考慮的買方',why:c=>`總價 ${c.price} 萬，先把價格、坪數和路段講清楚。租金和報酬率沒有資料，文案不會寫。`,like:['商圈','捷運','市場'],hook:c=>`${c.district}店面，總價 ${c.price} 萬`,p:c=>`找店面，先看路段、坪數和總價。這間在${c.district}${c.road}，自己使用或長期持有，都可以先來看現場。`},
+{k:'公司工作室',g:'空間',b:'有門面的工作空間',ok:c=>shop(c)&&!!N(c.ping),sc:()=>6,who:()=>'需要門面和接待空間的公司或工作室',why:c=>`建坪 ${c.ping} 坪，除了開店，也能找需要門面的公司，買方範圍更大。`,like:['捷運','輕軌','園區'],hook:c=>`建坪 ${c.ping} 坪，公司門面來這裡看`,p:c=>`客戶上門，需要一個好找的地方。這間建坪 ${c.ping} 坪，位置在${c.district}${c.road}，空間怎麼安排，歡迎帶著需求到現場看。`},
+{k:'直接講特色',g:'其他',b:'條件一次看清楚',ok:()=>true,sc:()=>.5,who:c=>`正在${c.district}找房子的買方`,why:()=>'客群還不明確時，先把地點和條件講清楚。',like:[],hook:c=>`想住${c.district}，可以來看這間`,p:c=>`在${c.district}找房子，這間${c.type}的條件一次整理給您。`}];
+const angles=()=>{const c=S.c,used=DB.saved.filter(x=>x.cid===c.id).map(x=>x.ang),L=LIB.filter(a=>a.ok(c)).map(a=>({...a,used:used.includes(a.k),v:a.sc(c)+(a.like||[]).filter(k=>Object.keys(LIKE).some(t=>near(t)&&LIKE[t].includes(k))).length*.2-(used.includes(a.k)?20:0)})).sort((a,b)=>b.v-a.v);
+ const g=new Set(),A=[],B=[];for(const a of L)(g.has(a.g)||a.g==='其他'?B:(g.add(a.g),A)).push(a);return[...A,...B]};
+const cur=()=>S.ang==='自訂方向'?{k:'自訂方向',b:S.own.hook.trim(),who:()=>S.own.who,hook:()=>S.own.hook.trim(),p:c=>`${c.community||c.district}的${roomTx(c)||c.type}，條件整理如下，歡迎比較。`}:LIB.find(a=>a.k===S.ang);
 const foot0=()=>{const m=me(),l=[m.name&&'聯絡人：'+m.name,m.phone&&'電話：'+m.phone,m.line&&'LINE：'+m.line,m.lic&&'營業員證號：'+m.lic].filter(Boolean).join('｜');return['——————',CO[0],l,...CO.slice(1)].filter(Boolean).join('\n')};
-const cut=b=>{const i=b.indexOf('——————');return(i<0?b:b.slice(0,i)).trimEnd()},wf=b=>cut(b)+'\n\n'+foot0();
+const cut=b=>{const i=b.indexOf('——————');return(i<0?b:b.slice(0,i)).trimEnd()},wf=b=>cut(b).replace(/\n{3,}/g,'\n\n')+'\n\n'+foot0();
 function titles(){const c=S.c,a=cur(),sp=spots().map(say),rt=roomTx(c),car=hasCar(c)?(/平面/.test(c.parking)?'平面車位':'車位'):'',co=c.community||c.road,rc=rt+car,
  nw=c.age!==''&&+c.age<1&&a.k!=='想住新房子'?'新完工':'',tg=S.tags.slice(0,2).join('、'),pr=has()[0]||'',
  fit=(L,n)=>L.filter(Boolean).map(x=>x.trim()).find(x=>[...x].length<=n)||[...L.filter(Boolean).pop()].slice(0,n).join('');
@@ -134,7 +203,7 @@ function check(i){const c=S.c,d=S.docs[i],body=d.t+'\n'+cut(d.b),all=d.t+'\n'+d.
  const wrong=[...new Set(num(body).filter(n=>!ok.has(n)))],ban=BAN.filter(w=>all.includes(w)),r=[];
  r.push([!wrong.length,'數字與案件資料一致',wrong.length?'找不到依據：'+wrong.join('、'):'']);
  // 每一句距離都要對得上已確認的地點
- const sp=spots(),miss=[];for(const q of body.split(/[，。！!｜\n、；]/)){const m=q.match(/(走路|步行|開車)\D{0,3}(\d+)\s*分/);if(m){const k=m[1]==='步行'?'走路':m[1];if(!sp.some(p=>p.m===k&&+p.t===+m[2]&&q.includes(p.n)))miss.push(q.trim())}else if(/下樓就|樓下就/.test(q)&&!sp.some(p=>p.m==='下樓就是'&&q.includes(p.n)))miss.push(q.trim());else if(/正對/.test(q)&&!sp.some(p=>p.m==='正對'&&q.includes(p.n)))miss.push(q.trim());else if(/第一排/.test(q)&&!sp.some(p=>p.m==='第一排'&&q.includes(p.n)))miss.push(q.trim())}
+ const sp=spots(),miss=[];for(const q of body.split(/[，。！!｜\n、；]/)){const m=q.match(/(走路|步行|開車)\D{0,3}(\d+)\s*分/);if(m){const k=m[1]==='步行'?'走路':m[1];if(!sp.some(p=>p.m===k&&+p.t===+m[2]&&q.includes(p.n)))miss.push(q.trim())}else if(/下樓就|樓下就/.test(q)&&!sp.some(p=>p.m==='下樓就是'&&q.includes(p.n)))miss.push(q.trim());else if(/正對/.test(q)&&!sp.some(p=>p.m==='正對'&&q.includes(p.n)))miss.push(q.trim());else if(/鄰近/.test(q)&&!sp.some(p=>p.m==='鄰近'&&q.includes(p.n)))miss.push(q.trim());else if(/第一排/.test(q)&&!sp.some(p=>p.m==='第一排'&&q.includes(p.n)))miss.push(q.trim())}
  r.push([!miss.length,'距離和地點都有依據',miss.length?'沒有對應到選用的地點：'+[...new Set(miss)].join('；'):'']);
  r.push([!ban.length,'沒有誇大用語',ban.length?'請改掉：'+ban.join('、'):'']);
  r.push([all.includes('澄果資產有限公司')&&all.includes('加盟店'),'有註明經紀業名稱與加盟店','']);
@@ -162,7 +231,7 @@ ${FIELDS.filter(f=>c[f[0]]).map(f=>f[1]+'：'+c[f[0]]).join('\n')}
 現場特色：${has().join('、')||'無'}
 
 ${SEP}主打方向${SEP}
-目標客群：${a.who}
+目標客群：${a.who(c)}
 主打的一句話：${a.hook(c)}
 
 ${SEP}目前草稿${SEP}
@@ -188,12 +257,12 @@ function parse(text){const L=text.split(/[\n\t]/).map(s=>s.trim()).filter(Boolea
  const ad=af('地址').replace(/\s*查看地圖.*/,''),r=ad.replace(/^.{2}[市縣]/,''),dm=r.match(/^(.{1,3}?區)/)||r.match(/^(.{1,3}?[鄉鎮市])/),di=dm?dm[1]:'',rd=(r.slice(di.length).match(/^.*?(路|街|大道)([一二三四五六七八九十]段)?/)||[''])[0],bp=af('建坪',D),fi=L.indexOf('吸睛特色'),tags=[];
  if(fi>=0)for(let i=fi+1;i<L.length&&!/^(地圖|預約看屋|實價登錄|聯絡時間)/.test(L[i]);i++)if(/^近[^\s，、。.0-9]{1,6}$/.test(L[i])&&L[i]!=='近明顯設施')tags.push(L[i]);
  const ti=L.findIndex(x=>x.includes('('+id+')'));
- return{id,title:(L[ti]||'').replace('('+id+')','').trim(),community:v(af('社區',D)),district:di,road:rd,type:v(af('類型',D)),layout:v(af('格局',D)),price:L[pi].replace(/\s*萬/,''),ping:n(bp),carPing:(bp.match(/含車位\s*([\d.]+)/)||['',''])[1],main:n(af('*主建物',D)),balcony:n(af('*主+陽',D)),age:n(af('屋齡',D)),parking:v(af('車位',D).replace(/\*\d+|\s*車位管理費.*/g,'').trim()),fee:v(af('管理費',D).replace(/\(.*?\)/g,'').trim()),tags,places:[]}}
+ return{id,title:(L[ti]||'').replace('('+id+')','').trim(),community:v(af('社區',D)),district:di,road:rd,type:v(af('類型',D)),layout:v(af('格局',D)),price:L[pi].replace(/\s*萬/,''),ping:n(bp),carPing:(bp.match(/含車位\s*([\d.]+)/)||['',''])[1],main:n(af('*主建物',D)),balcony:n(af('*主+陽',D)),age:n(af('屋齡',D)),parking:v(af('車位',D).replace(/\*\d+|\s*車位管理費.*/g,'').trim()),fee:v(af('管理費',D).replace(/\(.*?\)/g,'').trim()),floor:v(af('樓層',D)),facing:v(af('座向',D)),use:v(af('用途',D)),life:L.filter(x=>x==='可養寵物').slice(0,1),feat:fi>=0?L.slice(fi+1).join(' ').split(/地圖周邊|地圖週邊|預約看屋|實價登錄/)[0].slice(0,1500):'',tags,places:[]}}
 // 和「澄果上架」擴充功能溝通：沒有安裝回 null，版本太舊回 {error:'unknown'}
 const ext=m=>new Promise(r=>{if(!window.chrome?.runtime?.sendMessage)return r(null);try{chrome.runtime.sendMessage(EXT_ID,m,x=>r(chrome.runtime.lastError||!x?null:x))}catch{r(null)}});
 // 上架工具讀到的官網資料，轉成這裡的案件格式；之前核對過的地點保留
 const fromSite=s=>{const old=DB.cases.find(c=>c.id===s.caseNo),n=x=>(String(x).replace(/,/g,'').match(/\d+(\.\d+)?/)||[''])[0],dash=x=>/^-/.test(x)?'':x;
- return{id:s.caseNo,title:s.title.replace(/\s*\([A-Z]{2}\d+\)/,''),community:s.community,district:s.district,road:s.road,type:s.type,layout:s.layout,price:Number(s.price).toLocaleString('en-US'),ping:n(s.areaTotal),carPing:(s.areaTotal.match(/含車位\s*([\d.]+)/)||['',''])[1],main:s.areaMain,balcony:s.areaMainBalcony,age:s.age,parking:dash(s.parking.replace(/\*\d+/g,'').trim()),fee:dash(s.fee),tags:[...new Set([...(s.life||[]),...(s.tags||[])])].filter(t=>/^近[^\s，、。.0-9]{1,6}$/.test(t)&&t!=='近明顯設施'),places:old?.places||[],auto:old?.auto,builder:old?.builder,house:old?.house}};
+ return{id:s.caseNo,title:s.title.replace(/\s*\([A-Z]{2}\d+\)/,''),community:s.community,district:s.district,road:s.road,type:s.type,layout:s.layout,price:Number(s.price).toLocaleString('en-US'),ping:n(s.areaTotal),carPing:(s.areaTotal.match(/含車位\s*([\d.]+)/)||['',''])[1],main:s.areaMain,balcony:s.areaMainBalcony,age:s.age,parking:dash(s.parking.replace(/\*\d+/g,'').trim()),fee:dash(s.fee),tags:[...new Set([...(s.life||[]),...(s.tags||[])])].filter(t=>/^近[^\s，、。.0-9]{1,6}$/.test(t)&&t!=='近明顯設施'),floor:dash(s.floor||''),facing:dash(s.facing||''),use:dash(s.use||''),life:s.life||[],feat:String(s.feature||'').slice(0,1500),geo:Array.isArray(s.geo)&&s.geo.length===2?s.geo:old?.geo,places:old?.places||[],auto:old?.auto,builder:old?.builder,house:old?.house}};
 async function fromExt(id){const r=await ext({type:'planSite'}),s=r?.site;let c=s&&s.price&&(!id||s.caseNo===id)?fromSite(s):null;
  if(c){DB.cases=[c,...DB.cases.filter(x=>x.id!==c.id)];keep()}else c=id&&all().find(x=>x.id===id);
  if(!c)return toast(id?'沒有收到這筆案件的資料，請貼上官網物件頁的內容':/forbidden|unknown/.test(r?.error)?'請先把「澄果上架」更新到 2.15.0':r?.error||'上架工具還沒有讀取過官網物件');
@@ -213,24 +282,30 @@ const foot=(n,d)=>`<div class="foot"><button data-go="${S.step-1}">上一步</bu
 const hints=c=>{const has=x=>(c.places||[]).some(p=>p.n.includes(x.replace('輕軌',''))||x.includes(p.n)),a=String(c.title||'').split(/\s+/).slice(1).map(x=>x.replace('内','內')).filter(x=>x.length>1),b=S.known?[]:(DATA||[]).filter(e=>e.d===c.district&&e.r.includes(c.road)).flatMap(e=>e.p.slice(0,4).map(p=>p[0]));return[...new Set([...a,...b])].filter(x=>!has(x)).slice(0,8)};
 const mapUrl=p=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent('高雄市'+S.c.district+S.c.road+' '+S.c.community)+'&destination='+encodeURIComponent(p.n)+'&travelmode='+(p.m==='開車'?'driving':'walking');
 const placeHtml=()=>(S.c.places||[]).map((p,i)=>`<div class="pl"><input id="p_n${i}" data-pn="${i}" value="${esc(p.n)}" placeholder="地點名稱" aria-label="地點名稱"><select id="p_m${i}" data-pm="${i}" aria-label="怎麼到">${MODES.map(m=>`<option ${p.m===m?'selected':''}>${m}</option>`).join('')}</select>${p.m==='走路'||p.m==='開車'?`<input id="p_t${i}" data-pt="${i}" inputmode="numeric" value="${esc(p.t)}" placeholder="分鐘" aria-label="分鐘數">`:'<span></span>'}<div class="ok"><label><input type="checkbox" id="p_k${i}" data-pk="${i}" ${p.ok?'checked':''}>寫進文案</label><a data-map="${i}" href="${esc(mapUrl(p))}" target="_blank" rel="noopener">用地圖查時間</a><button data-pd="${i}">刪除</button></div></div>`).join('');
+const locHtml=()=>{const c=S.c,h=S.loc?.how,co=esc(c.community),rd=esc(c.district+c.road),ask=(b,t)=>`<div class="no"><label for="no">${t}</label><div class="row"><input id="no" inputmode="numeric" value="${S.no||''}" placeholder="例如 123" style="max-width:140px"><button id="noGo" ${b?'class="pri"':''}>算走路時間</button></div><small class="mut">只用來定位，不會存檔，也不會寫進文案。</small></div>`;
+ return h==='no'?`<p class="mut">已依你輸入的門牌，找出附近地標並估算時間。</p>${ask(0,'改門牌號碼')}`
+ :S.known?`<p class="mut">${S.loc?.by?`官網沒有填社區，依標題判斷是「${co}」，不對的話請到最下面「核對案件資料」修改。`:`已對應到收錄的社區「${co}」。`}</p>`
+ :h==='map'?`<p class="mut">已依官網地圖的位置，找出附近地標並估算時間。</p>${ask(0,'位置不準？輸入門牌號碼')}`
+ :h==='road'?`<p class="mut">已依「${rd}」找出附近地標。這條路比較長，不同門牌走路時間不同，先寫「鄰近」。</p>${ask(1,'輸入門牌號碼，就能算出走路幾分鐘')}`
+ :`<p class="mut">找不到「${rd||'這個地址'}」的位置，已先帶入官網的資料。請到最下面「核對案件資料」確認行政區和路名。</p>`};
 const V=[
 ()=>head('這次要寫哪一間？','選一筆案件，或貼上官網物件頁的內容加入新案件。')+`<div class="grid">${all().map(c=>{const u=DB.saved.filter(x=>x.cid===c.id);return`<button class="card" data-case="${esc(c.id)}" aria-pressed="${S.c?.id===c.id}"><span class="tag">${u.length?'已存 '+u.length+' 份文案':'還沒寫過'}</span><h3>${esc(c.community||c.title)}</h3><span class="price">${esc(c.price)} 萬</span><span>${esc([c.district,c.type,c.layout].filter(Boolean).join('・'))}</span><span class="mut">建坪 ${esc(c.ping)} 坪・屋齡 ${esc(c.age)} 年・${esc(c.parking||'無車位')}</span><span class="mut">官網編號 ${esc(c.id)}</span></button>`}).join('')}
 <div class="card"><h3>加入另一筆案件</h3><p class="mut">打開台灣房屋官網的物件頁，按 Ctrl+A 全選、Ctrl+C 複製，貼到這裡。</p><textarea id="paste" rows="3" aria-label="貼上官網物件頁內容" style="margin-top:12px"></textarea><div class="row"><button class="pri" id="read">讀取案件</button>${EXT?'<button id="fromExt">帶入上架工具剛讀取的案件</button>':''}</div></div></div>`,
 ()=>{const c=S.c,T=[...new Set([...(c.tags||[]),...S.tags])],row=(at,on,t,src)=>`<label><input type="checkbox" ${at} ${on?'checked':''}><span>${esc(t)}</span><small>${esc(src)}</small></label>`,
- PL=c.places.map((p,i)=>[p,i]).filter(([p])=>p.n.trim()&&(TOP.includes(p.m)||+p.t>0)),on=PL.filter(x=>x[0].ok),off=PL.filter(x=>!x[0].ok),pr=([p,i])=>row(`data-sp="${i}" id="sp${i}"`,p.ok,say(p),p.src==='地圖估算'?'地圖估算，請看一下是否合理':p.src||'自己填的');
- return head('先看系統找好的優勢','不要的取消勾選就好，其他都可以跳過。')+`<div class="card sg">${S.known?`<p class="mut">已對應到收錄的社區「${esc(c.community)}」。</p>`:`<p class="mut">「${esc(c.community||'這個社區')}」還沒有收錄，周邊地點要從下面加入。已先帶入官網的資料。</p>`}
+ PL=c.places.map((p,i)=>[p,i]).filter(([p])=>valid(p)),on=PL.filter(x=>x[0].ok),off=PL.filter(x=>!x[0].ok),pr=([p,i])=>row(`data-sp="${i}" id="sp${i}"`,p.ok,say(p),p.src?.startsWith('地圖估算')?p.src+(p.m==='鄰近'?'':'，請看一下是否合理'):p.src||'自己填的');
+ return head('先看系統找好的優勢','不要的取消勾選就好，其他都可以跳過。')+`<div class="card sg">${locHtml()}
 ${S.shown?.length?`<h4>周邊地點</h4>${S.shown.map(i=>pr([c.places[i],i])).join('')}`:''}
 ${S.facts.length?`<h4>社區與房屋條件</h4>${S.facts.map((f,i)=>row(`data-fa="${i}" id="fa${i}"`,f.on,f.t,f.src)).join('')}`:''}
 ${(m=>m.length?`<details><summary>還有 ${m.length} 個附近地點可以選</summary>${m.map(pr).join('')}</details>`:'')(PL.filter(x=>!S.shown.includes(x[1])))}</div>
 <div class="card" style="margin-top:16px"><span class="lb">帶看時發現的優點，點一下就加入（可跳過）</span><div class="chips">${SEEN.map(p=>`<button data-pro="${p}" aria-pressed="${S.pros.includes(p)}">${p}</button>`).join('')}</div></div>
-<details class="card" id="dpl" ${S.known&&!S.openPl?'':'open'}><summary>自己加地點，或修改分鐘數</summary><p class="mut">例如下樓就是超商、走路 5 分鐘到輕軌站。</p><div id="places" style="margin-top:12px">${placeHtml()}</div><div class="row"><button data-add="">＋ 新增地點</button>${hints(c).map(h=>`<button data-add="${esc(h)}">＋ ${esc(h)}</button>`).join('')}</div></details>
+<details class="card" id="dpl" ${c.places.length&&!S.openPl?'':'open'}><summary>自己加地點，或修改分鐘數</summary><p class="mut">例如下樓就是超商、走路 5 分鐘到輕軌站。</p><div id="places" style="margin-top:12px">${placeHtml()}</div><div class="row"><button data-add="">＋ 新增地點</button>${hints(c).map(h=>`<button data-add="${esc(h)}">＋ ${esc(h)}</button>`).join('')}</div></details>
 <details class="card"><summary>其他補充與內部備註</summary><div class="q"><label for="other">其他優點（一行一個，會寫進文案）</label><textarea id="other" rows="2" placeholder="例如：客廳正面看公園">${esc(S.other)}</textarea></div>
 ${T.length?`<div class="q"><span class="lb">官網標示的生活機能（不想寫的取消）</span><div class="chips">${T.map(p=>`<button data-tag="${esc(p)}" aria-pressed="${S.tags.includes(p)}">${esc(p)}</button>`).join('')}</div></div>`:''}
 <div class="q"><label for="conc">買方最可能在意什麼？（只供內部參考）</label><select id="conc"><option value="">還不確定</option>${Object.keys(CONC).map(k=>`<option ${S.conc===k?'selected':''}>${k}</option>`).join('')}</select></div>
 <div class="q"><label for="why">屋主為什麼賣？（只供內部參考，不會寫進文案，也不會存檔）</label><input id="why" value="${esc(S.why)}" placeholder="例如：換屋"></div></details>
 <details class="card"><summary>核對案件資料</summary><p class="mut" style="margin-bottom:12px">官網標題：${esc(c.title)}。文案只會使用下面的數字，有錯直接改。</p><div class="fields">${FIELDS.map(([k,l])=>`<label for="f_${k}">${l}<input id="f_${k}" data-f="${k}" value="${esc(c[k])}"></label>`).join('')}</div></details>`+foot('都看過了，下一步')},
-()=>{const c=S.c,L=angles();return head('這間要賣給誰？','選一個方向，各平台文案都會照這個方向寫。')+`<div class="grid">${L.map((a,i)=>`<button class="card" data-ang="${a.k}" aria-pressed="${S.ang===a.k}">${a.used?'<span class="tag w">已經用過</span>':i===0&&a.sc>0?'<span class="tag">最符合這間的條件</span>':''}<h3>${a.k}</h3><span>「${esc(a.hook(c))}」</span><span class="mut">目標客群：${a.who}</span><span class="mut">理由：${a.why}</span></button>`).join('')}
-<div class="card"><h3>自己想一個方向</h3><div class="q" style="margin:10px 0"><label for="who">目標客群</label><input id="who" value="${esc(S.own.who)}" placeholder="例如：在附近上班的醫護人員"></div><label for="hook">主打的一句話</label><input id="hook" value="${esc(S.own.hook)}" placeholder="例如：下班散步就到家"><div class="row"><button id="useOwn" aria-pressed="${S.ang==='自訂方向'}">${S.ang==='自訂方向'?'✓ 已選用':'用這個方向'}</button></div></div></div>`+foot('產生各平台文案',!S.ang)},
+()=>{const c=S.c,L=angles();return head('這間要賣給誰？','依這間的價格、格局、屋齡和附近地標排序，選一個，各平台文案都會照這個方向寫。')+`<div class="grid">${L.slice(0,S.more||L.findIndex(a=>a.k===S.ang)>5?99:6).map((a,i)=>`<button class="card" data-ang="${a.k}" aria-pressed="${S.ang===a.k}">${a.used?'<span class="tag w">已經用過</span>':i===0?'<span class="tag">最符合這間的條件</span>':`<span class="tag">${a.g}</span>`}<h3>${a.k}</h3><span>「${esc(a.hook(c))}」</span><span class="mut">目標客群：${esc(a.who(S.c))}</span><span class="mut">理由：${esc(a.why(S.c))}</span></button>`).join('')}
+<div class="card"><h3>自己想一個方向</h3><div class="q" style="margin:10px 0"><label for="who">目標客群</label><input id="who" value="${esc(S.own.who)}" placeholder="例如：在附近上班的醫護人員"></div><label for="hook">主打的一句話</label><input id="hook" value="${esc(S.own.hook)}" placeholder="例如：下班散步就到家"><div class="row"><button id="useOwn" aria-pressed="${S.ang==='自訂方向'}">${S.ang==='自訂方向'?'✓ 已選用':'用這個方向'}</button></div></div></div>${L.length>6&&!S.more&&L.findIndex(a=>a.k===S.ang)<=5?`<div class="row" style="justify-content:center"><button id="more">再看 ${L.length-6} 個方向</button></div>`:''}`+foot('產生各平台文案',!S.ang)},
 ()=>{const d=S.docs[S.tab],m=me();return head('檢查並修改文案',`主打方向：${S.ang}。可以直接改字，系統會同步檢查。`)+`<div class="tabs" role="tablist">${PF.map((p,i)=>`<button role="tab" data-tab="${i}" aria-selected="${S.tab===i}">${p}</button>`).join('')}</div><div class="two"><div><div class="card">${d.opts?`<span class="lb">${S.tab<3?'選一個標題':'選一個開頭'}</span><div class="opts">${d.opts.map((o,i)=>`<button data-opt="${i}" aria-pressed="${(d.sel||0)===i}"><small>${i?'生活好處優先':'地點優勢優先'}</small>${esc(o)}</button>`).join('')}</div>${spots().length?'':'<p class="mut" style="margin-bottom:16px">還沒有選用任何地點。回到「確認優勢」加一兩個，標題會更有吸引力。</p>'}`:''}${S.tab<3?`<div class="q"><label for="title">標題（可再修改）<span class="count" id="tc"></span></label><input id="title" value="${esc(d.t)}"></div>`:''}<label for="body">${S.tab<3?'說明':'內容'}<span class="count" id="bc"></span></label><textarea id="body">${esc(d.b)}</textarea><div class="row"><button class="pri" id="copy">複製這份文案</button><button id="reset">還原這份</button></div></div>
 <details class="card"><summary>用 AI 潤稿（選用）</summary><p class="mut">用你自己的 AI 帳號，這個頁面不會自動送出資料。先複製指令，貼給 AI，再把整段回覆貼回來。</p><div class="row"><button id="aiCopy">複製指令</button><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a><a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div><textarea id="ai" rows="4" aria-label="貼上 AI 的回覆" placeholder="把 AI 的回覆貼在這裡" style="margin-top:12px">${esc(S.ai)}</textarea><div class="row"><button id="aiUse">套用回覆</button></div></details></div>
 <div class="stack"><div class="card"><h3>刊登前檢查</h3><ul class="ck" id="ck"></ul></div><details class="card" style="margin-top:16px" ${m.name&&m.lic?'':'open'}><summary>聯絡資料與經紀業</summary><p class="mut" id="who0" style="margin-bottom:12px">${esc(EXTMSG)}</p><div class="fields">${[['name','姓名'],['phone','電話'],['line','LINE ID（選填）'],['lic','營業員證號']].map(([k,l])=>`<label for="m_${k}">${l}<input id="m_${k}" data-me="${k}" ${EXT?'readonly':''} value="${esc(m[k])}"></label>`).join('')}</div><dl><dt>經紀業</dt><dd>${esc(CO[0])}</dd><dt>經紀人</dt><dd>${esc(CO[3].replace('經紀人：',''))}</dd></dl><p class="src">經紀業資料全團隊相同，會自動加在每份文案結尾。</p></details>${S.conc||S.why?`<div class="card"><h3>內部備註</h3><p class="mut">不會出現在文案裡</p><dl>${S.conc?`<dt>買方疑慮</dt><dd>${S.conc}。${CONC[S.conc]}</dd>`:''}${S.why?`<dt>賣屋原因</dt><dd>${esc(S.why)}</dd>`:''}</dl></div>`:''}</div></div>`+foot('存檔')},
@@ -241,7 +316,7 @@ function draw(top){$('nav').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" c
 function go(n){$('toast').textContent='';S.step=n;S.max=Math.max(S.max,n);draw(1)}
 const refocus=q=>document.querySelector(q)?.focus(),flip=(a,x)=>a.includes(x)?a.filter(y=>y!==x):[...a,x];
 const listed=()=>S.c.places.map((p,i)=>[p,i]).filter(([p])=>p.ok).map(x=>x[1]);
-const pick=async c=>{await loading;Object.assign(S,{c:structuredClone({places:[],...c}),pros:[],tags:[...(c.tags||[])],other:'',conc:'',why:'',ang:'',own:{who:'',hook:''},tab:0,docs:{},ai:'',max:1,openPl:false});autofill(S.c);S.shown=listed();go(1)};
+const pick=async c=>{await loading;Object.assign(S,{c:structuredClone({places:[],...c}),pros:[],tags:[...(c.tags||[])],other:'',conc:'',why:'',ang:'',own:{who:'',hook:''},tab:0,docs:{},ai:'',max:1,openPl:false,no:0,more:false,relo:false});await autofill(S.c);S.shown=listed();go(1)};
 async function clip(t,el){try{await navigator.clipboard.writeText(t);toast('已複製')}catch{if(el)el.select();toast('瀏覽器不允許自動複製，請選取內容後按 Ctrl+C')}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.go!==undefined)return go(+d.go);
@@ -257,6 +332,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  case'read':{const c=parse($('paste').value);if(!c)return toast('讀不到物件編號或售價，請確認是整頁複製');DB.cases=[c,...DB.cases.filter(x=>x.id!==c.id)];keep();return pick(c)}
  case'fromExt':return fromExt();
  case'list':b.disabled=true;b.textContent='正在打開確認頁…';return ext({type:'planOpen',caseNo:S.c.id}).then(r=>{if(!r?.ok)toast(r?.error||'沒有連到上架工具，請重新整理這一頁再試');b.disabled=false;b.textContent='開始上架'});
+ case'more':S.more=true;draw();return;
+ case'noGo':{const v=N($('no').value);if(!v)return toast('請輸入門牌號碼，例如 123');S.no=v;S.relo=true;S.max=1;b.disabled=true;return autofill(S.c).then(()=>{S.shown=listed();draw();toast('已重新估算，請看下面的地點')})}
  case'useOwn':if(!S.own.hook.trim())return toast('請先填主打的一句話');S.ang='自訂方向';S.max=2;draw();return refocus('#useOwn');
  case'copy':{const x=S.docs[S.tab];return clip((x.t?x.t+'\n\n':'')+x.b,$('body'))}
  case'reset':{const k=S.docs;make();S.docs={...k,[S.tab]:S.docs[S.tab]};return draw()}
@@ -267,6 +344,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(S.step===3){const i=PF.findIndex((_,i)=>bad(i));if(i>=0){S.tab=i;draw();return toast(`${PF[i]} 還有要修改的地方，改好才能存檔`)}
    const n=new Date(),p=x=>String(x).padStart(2,'0');DB.saved.unshift({id:+n,cid:S.c.id,ang:S.ang,own:S.own,other:S.other,at:`${n.getFullYear()}/${p(n.getMonth()+1)}/${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}`,docs:structuredClone(S.docs)});DB.cases=[S.c,...DB.cases.filter(x=>x.id!==S.c.id)];const ok=keep();go(4);sync();if(!ok)toast('瀏覽器不允許存檔，關閉頁面後紀錄會消失，請先複製文案');return}
   return go(S.step+1)}});
+document.addEventListener('change',e=>{if(['community','district','road'].includes(e.target.dataset.f)&&S.step===1){S.no=0;S.relo=true;autofill(S.c).then(()=>{S.shown=listed();draw();toast('已依新的位置重新找附近地標')})}});
 document.addEventListener('input',e=>{const t=e.target,i=t.id,v=t.value,ds=t.dataset;if(ds.sp!==undefined){S.c.places[ds.sp].ok=t.checked;S.max=1;const k=$('p_k'+ds.sp);if(k)k.checked=t.checked;return}if(ds.fa!==undefined){S.facts[ds.fa].on=t.checked;S.max=1;return}
  const pi=ds.pn??ds.pt??ds.pm??ds.pk;
  if(pi!==undefined){const p=S.c.places[pi];S.max=1;S.openPl=true;if(ds.pk!==undefined){p.ok=t.checked;const k=$('sp'+pi);if(k)k.checked=t.checked}else{p.est=false;p.src='自己填的';if(ds.pn!==undefined)p.n=v;if(ds.pt!==undefined)p.t=v.replace(/\D/g,'');if(ds.pm!==undefined)p.m=v;p.ok=false;if(ds.pm!==undefined){draw();return refocus('#p_m'+pi)}$('p_k'+pi).checked=false;document.querySelector(`[data-map="${pi}"]`).href=mapUrl(p)}return}
@@ -276,7 +354,7 @@ document.addEventListener('input',e=>{const t=e.target,i=t.id,v=t.value,ds=t.dat
 function loadMe(){const no=()=>{EXTMSG='沒有讀到上架工具的登記資料。請用電腦版 Chrome 開啟，並把「澄果上架」更新到 2.15.0；手機請自己填，填一次就會記住。';done()},done=()=>{if(S.step===0&&!$('paste').value)draw();if(S.step!==3)return;for(const k in S.docs)S.docs[k].b=wf(S.docs[k].b);draw()};
  if(!window.chrome?.runtime?.sendMessage)return no();
  try{chrome.runtime.sendMessage(EXT_ID,{type:'profile'},r=>{if(chrome.runtime.lastError||!r||/^(forbidden|unknown)$/.test(r.error))return no();if(r.ok){EXT=r.profile;EXTMSG='已從上架工具帶入你的登記資料。要修改請洽管理者。'}else EXTMSG=r.error+' 也可以先自己填。';done()})}catch{no()}}
-const start=d=>{if(d&&d.step!==undefined){S={...S,...d};if(S.c){S.c.places??=[];S.shown??=listed();if(!S.c.auto&&S.step<3)loading.then(()=>{autofill(S.c);S.shown=listed();draw()})}}draw()};
+const start=d=>{if(d&&d.step!==undefined){S={...S,...d};if(S.c){S.c.places??=[];S.shown??=listed();if(S.c.auto!==3&&S.step<3)loading.then(()=>autofill(S.c)).then(()=>{S.shown=listed();draw()})}}draw()};
 const jump=()=>{const id=(location.hash.match(/^#([A-Z]{2}\d{6,})$/)||[])[1];if(id){history.replaceState(null,'',location.pathname);fromExt(id)}};
 const boot=()=>{const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);jump();addEventListener('hashchange',jump)};
 // 正式網站上，只有管理者啟用過的帳號才能使用；由「澄果上架」依 Chrome 登入帳號查名單
