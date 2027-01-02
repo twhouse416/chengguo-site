@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <rect width="1200" height="800" fill="#F4F4F2"/>
+  <text x="120" y="110" font-family="'Noto Sans TC',sans-serif" font-size="24" fill="#737A83">高雄捷運紅線 R14 巨蛋站</text>
+  <text x="120" y="190" font-family="'Noto Sans TC',sans-serif" font-size="56" font-weight="900" fill="#16191D">巨蛋站捷運宅，走到<tspan fill="#FD7305">電梯出口</tspan>幾分鐘？</text>
+  <path d="M120 236 H1080" stroke="#DEDCD7" stroke-width="2"/>
+  <g font-family="'Noto Sans TC',sans-serif" font-size="28" fill="#16191D">
+    <text x="120" y="300">時代富豪</text><rect x="360" y="270" width="210" height="40" fill="#FD7305"/><text x="586" y="300">約 3 分鐘</text>
+    <text x="120" y="358">捷運城品</text><rect x="360" y="328" width="210" height="40" fill="#FD7305"/><text x="586" y="358">約 3 分鐘</text>
+    <text x="120" y="416">博愛香榭</text><rect x="360" y="386" width="280" height="40" fill="#FD7305"/><text x="656" y="416">約 4 分鐘</text>
+    <text x="120" y="474">京城綠翡翠</text><rect x="360" y="444" width="420" height="40" fill="#FD7305"/><text x="796" y="474">約 6 分鐘</text>
+    <text x="120" y="532">京城京悅大樓</text><rect x="360" y="502" width="490" height="40" fill="#FD7305"/><text x="866" y="532">約 7 分鐘</text>
+    <text x="120" y="590">龍揚庭</text><rect x="360" y="560" width="560" height="40" fill="#FD7305"/><text x="936" y="590">約 8 分鐘</text>
+  </g>
+  <path d="M120 630 H1080" stroke="#DEDCD7" stroke-width="2"/>
+  <text x="120" y="680" font-family="'Noto Sans TC',sans-serif" font-size="26" fill="#4A5058">社區門牌到 2 號出口的估算步行時間，不含等紅燈</text>
+  <text x="120" y="725" font-family="'Noto Sans TC',sans-serif" font-size="22" fill="#737A83">台灣房屋 澄果團隊　k7.com.tw</text>
+</svg>
