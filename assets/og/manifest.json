@@ -250,5 +250,11 @@
     "svgHash": "a1dfda724117d574",
     "width": 1200,
     "height": 630
+  },
+  "kaohsiung-r14-mrt-walking-distance": {
+    "svg": "assets/articles/cover-r14-walking.svg",
+    "svgHash": "8a26e04d070e9840",
+    "width": 1200,
+    "height": 630
   }
 }
