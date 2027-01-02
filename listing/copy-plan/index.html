@@ -48,7 +48,7 @@ a{color:var(--ac)}.row a{min-height:44px;display:inline-flex;align-items:center;
 </style></head><body>
 <div class="note">澄果團隊同仁專用。文案只存在這台裝置的瀏覽器，不會上傳。刊登前請自己再核對一次。</div>
 <header><a href="https://k7.com.tw/listing/" style="display:inline-block;padding:4px 0">回物件上架工具</a><h1>文案企劃</h1><nav id="nav" aria-label="步驟"></nav></header>
-<main id="main"><div id="app"></div></main><footer class="mut" style="max-width:1080px;margin:auto;padding:0 16px 32px;font-size:13px">周邊地點與路網：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>、Overture Maps Foundation（2026 年 12 月）。步行時間為估算，每分鐘以 70 公尺計。</footer><div id="toast" role="status"></div>
+<main id="main"><div id="app"></div></main><footer class="mut" style="max-width:1080px;margin:auto;padding:0 16px 32px;font-size:13px">周邊地點與路網：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>、Overture Maps Foundation（2026 年 12 月），大地標於 2027 年 1 月 2 日核對。步行時間為估算，每分鐘以 70 公尺計。</footer><div id="toast" role="status"></div>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const STEPS=['選案件','確認優勢','主打方向','平台文案','存檔'];
@@ -116,13 +116,13 @@ async function autofill(c){const[e,by]=findComm(c);S.known=!!e;if(by&&!c.communi
  const T=nm(c.title+(c.feat||'')).replace(/内/g,'內');for(const p of L){const q=p.n.replace(/^(捷運|輕軌|台鐵|市圖|市立|高雄市立)|站$|公園$/g,'');if(q.length>1&&T.includes(q)){p.s+=25;p.src+='，官網也有提到'}}
  // 官網標題有寫正面公園，就把 3 分鐘內最近的公園改成「正對」
  if(/(正面|正對|面)公園/.test(c.title)&&!L.some(p=>p.m==='第一排')){const p=L.filter(p=>/公園/.test(p.k)&&p.t&&+p.t<=3&&p.m==='走路').sort((a,b)=>a.t-b.t)[0];if(p)Object.assign(p,{m:'正對',t:'',est:false,s:99,src:'官網標題'})}
- L.sort((a,b)=>b.s-a.s);const small=rooms(c)<3,used=new Set(),old=c.places||[],keep1=c.auto===3&&!S.relo&&old.some(p=>p.ok);
+ L.sort((a,b)=>b.s-a.s);const small=rooms(c)<3,used=new Set(),old=c.places||[],keep1=c.auto===4&&!S.relo&&old.some(p=>p.ok);
  if(!keep1){let n=0;const take=(p,g)=>{p.ok=true;used.add(g);n++};
   for(const p of L){const g=GRP[p.k]||p.k;if(n>=4||p.m==='開車'||used.has(g)||small&&g==='學校')continue;take(p,g)}
   for(const p of L){const g=GRP[p.k]||p.k;if(n>=3||p.m!=='開車'||used.has(g))continue;take(p,g)}}
  else for(const p of L){const o=old.find(x=>x.n===p.n);if(o)Object.assign(p,o)}
  // 同仁自己加的或改過的留著，系統估算的換新
- const mine=old.filter(p=>p.src==='自己填的'||!p.src);c.places=[...mine,...L.filter(p=>!mine.some(x=>x.n===p.n))];c.auto=3;S.relo=false;
+ const mine=old.filter(p=>p.src==='自己填的'||!p.src);c.places=[...mine,...L.filter(p=>!mine.some(x=>x.n===p.n))];c.auto=4;S.relo=false;
  S.facts=facts.map(([t,src])=>({t,src,on:true}))}
 // 已選用的地點，依吸引力排序。s＝吸引力分數，k＝種類，est＝估算時間（文案會寫「約」）
 const MODES=['下樓就是','第一排','正對','走路','開車','鄰近'],TOP=['下樓就是','第一排','正對'];
@@ -131,7 +131,7 @@ const LIKE={'近公園':['公園','小公園','河岸'],'近學校':['學校','�
 const spots=()=>{const a=S.ang&&S.c?cur():null,w=p=>(p.s??60)*(a?.like?.includes(p.k)?1.8:1);
  return(S.c.places||[]).filter(p=>p.ok&&valid(p)).map(p=>({...p,n:p.n.trim()})).sort((a,b)=>{const x=TOP.indexOf(a.m),y=TOP.indexOf(b.m);return(x<0?9:x)-(y<0?9:y)||(a.m==='開車')-(b.m==='開車')||w(b)-w(a)||a.t-b.t})};
 const say=p=>p.m==='鄰近'?'鄰近'+p.n:p.m==='下樓就是'?'下樓就是'+p.n:p.m==='正對'?'正對'+p.n:p.m==='第一排'?p.n+'第一排':`${p.m}${p.est?'約':''}${+p.t}分鐘到${p.n}`;
-const gain=p=>{const n=p.n,far=p.m==='開車'||p.m==='走路'&&+p.t>15;if(far)return'';return/公園|綠地|園道|步道/.test(n)?'，想散步、運動，出門就能去':/市場|全聯|超市|量販|家樂福|好市多|超商|7-11|全家/.test(n)?'，臨時缺什麼，走過去就買得到':/站$|輕軌|捷運|車站/.test(n)?'，出門不一定要開車':/國小|國中|學校|幼兒園/.test(n)?'，接送省下不少時間':/醫院|診所/.test(n)?'，看診拿藥都方便':''};
+const gain=p=>{const n=p.n,far=p.m==='開車'||p.m==='走路'&&+p.t>15;if(far)return'';return/公園|綠地|園道|步道/.test(n)?'，想散步、運動，出門就能去':/市場|全聯|超市|量販|萬家福|樂家康|好市多|超商|7-11|全家/.test(n)?'，臨時缺什麼，走過去就買得到':/站$|輕軌|捷運|車站/.test(n)?'，出門不一定要開車':/國小|國中|學校|幼兒園/.test(n)?'，接送省下不少時間':/醫院|診所/.test(n)?'，看診拿藥都方便':''};
 // 主打方向：依案件資料和已選用的地點挑出適合的，只使用資料裡有的事實。g＝類別（每類先取最合適的一個），sc＝符合程度
 const N=x=>{const m=String(x??'').replace(/,/g,'').match(/\d+(\.\d+)?/);return m?+m[0]:0};
 const at=(L,max=15,car)=>(S.c.places||[]).filter(p=>p.ok&&valid(p)&&L.includes(p.k)&&(p.m!=='開車'||car)&&(!p.t||+p.t<=max)).sort((a,b)=>(a.m==='開車')-(b.m==='開車')||(+a.t||4)-(+b.t||4))[0];
@@ -354,7 +354,7 @@ document.addEventListener('input',e=>{const t=e.target,i=t.id,v=t.value,ds=t.dat
 function loadMe(){const no=()=>{EXTMSG='沒有讀到上架工具的登記資料。請用電腦版 Chrome 開啟，並把「澄果上架」更新到 2.15.0；手機請自己填，填一次就會記住。';done()},done=()=>{if(S.step===0&&!$('paste').value)draw();if(S.step!==3)return;for(const k in S.docs)S.docs[k].b=wf(S.docs[k].b);draw()};
  if(!window.chrome?.runtime?.sendMessage)return no();
  try{chrome.runtime.sendMessage(EXT_ID,{type:'profile'},r=>{if(chrome.runtime.lastError||!r||/^(forbidden|unknown)$/.test(r.error))return no();if(r.ok){EXT=r.profile;EXTMSG='已從上架工具帶入你的登記資料。要修改請洽管理者。'}else EXTMSG=r.error+' 也可以先自己填。';done()})}catch{no()}}
-const start=d=>{if(d&&d.step!==undefined){S={...S,...d};if(S.c){S.c.places??=[];S.shown??=listed();if(S.c.auto!==3&&S.step<3)loading.then(()=>autofill(S.c)).then(()=>{S.shown=listed();draw()})}}draw()};
+const start=d=>{if(d&&d.step!==undefined){S={...S,...d};if(S.c){S.c.places??=[];S.shown??=listed();if(S.c.auto!==4&&S.step<3)loading.then(()=>autofill(S.c)).then(()=>{S.shown=listed();draw()})}}draw()};
 const jump=()=>{const id=(location.hash.match(/^#([A-Z]{2}\d{6,})$/)||[])[1];if(id){history.replaceState(null,'',location.pathname);fromExt(id)}};
 const boot=()=>{const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);jump();addEventListener('hashchange',jump)};
 // 正式網站上，只有管理者啟用過的帳號才能使用；由「澄果上架」依 Chrome 登入帳號查名單
